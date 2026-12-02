@@ -180,6 +180,7 @@ const cardStyle = (rawCardStyle === "flat" && !hasAnyImage) ? "box" : rawCardSty
 		object-position: center;
 		display: block;
 		margin: 0 !important;
+		border-radius: 0 !important;
 	}
 	.cms-col-card__media.is-svg-icon {
 		background: rgba(255, 255, 255, 0.03);
@@ -267,23 +268,32 @@ const cardStyle = (rawCardStyle === "flat" && !hasAnyImage) ? "box" : rawCardSty
 		flex: 1;
 	}
 	.cms-col-card__footer {
-		margin-top: 1.25rem;
-		padding-top: 0.9rem;
-		border-top: 1px solid var(--cms-card-border, rgba(128, 128, 128, 0.2));
+		margin-top: 1.4rem;
+		padding-top: 0;
+		border-top: none;
 	}
 	.cms-col-card__btn {
 		display: inline-flex;
 		align-items: center;
-		font-size: 0.875rem;
+		justify-content: center;
+		padding: 10px 22px;
+		font-size: 0.85rem;
 		font-weight: 600;
-		color: var(--color-nicole-red, #e60012) !important;
-		text-decoration: underline !important;
-		text-underline-offset: 3px;
-		transition: opacity 0.2s ease, color 0.2s ease;
+		letter-spacing: 0.04em;
+		line-height: 1.35;
+		color: #ffffff !important;
+		background: rgba(255, 255, 255, 0.06);
+		border: 1px solid rgba(255, 255, 255, 0.34);
+		border-radius: var(--radius-action, 9999px);
+		text-decoration: none !important;
+		white-space: nowrap;
+		transition: background 0.22s ease, color 0.22s ease, border-color 0.22s ease, transform 0.22s ease;
 	}
 	.cms-col-card__btn:hover {
-		opacity: 0.8;
-		color: var(--color-nicole-red-hover, #d60000) !important;
+		background: #ffffff;
+		border-color: #ffffff;
+		color: #000000 !important;
+		transform: translateY(-1px);
 	}
 
 	/* 明るい背景（白・ライトグレー背景帯）の中にある場合のカード配色 */
@@ -300,6 +310,13 @@ const cardStyle = (rawCardStyle === "flat" && !hasAnyImage) ? "box" : rawCardSty
 	}
 	:global(.cms-bg-band.is-dark-text) .cms-col-card__btn {
 		color: #111113 !important;
+		background: transparent;
+		border-color: rgba(17, 17, 19, 0.32);
+	}
+	:global(.cms-bg-band.is-dark-text) .cms-col-card__btn:hover {
+		background: #111113;
+		border-color: #111113;
+		color: #ffffff !important;
 	}
 
 	@media (max-width: 1024px) {

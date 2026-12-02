@@ -1,6 +1,9 @@
 ---
 // src/pages/design-system.astro
-// Nicole Group Luxury Design System & Component Guidelines (Internal Master)
+// Nicole Group Luxury Design System & Component Guidelines (Internal Master / 開発環境専用)
+if (!import.meta.env.DEV) {
+	return new Response(null, { status: 404 });
+}
 ---
 
 <!DOCTYPE html>

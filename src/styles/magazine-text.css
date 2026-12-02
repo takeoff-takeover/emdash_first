@@ -31,7 +31,7 @@
 }
 
 .title-phrase {
-	display: inline-block !important;
+	display: inline;
 }
 
 /* スマホ幅では長いカタカナ語連続時の不自然な右側余白を防ぐため、本文見出しは自然なフル幅折り返し（禁則処理は維持） */
@@ -145,10 +145,11 @@
 	color: #e4e4e7 !important;
 }
 
-/* キャプション */
+/* キャプション（原則左揃え） */
 .is-magazine-page .cms-table-caption,
 .is-magazine-page .article-rich-text figcaption {
 	color: var(--magazine-text-muted) !important;
+	text-align: left;
 }
 
 /* 5. メタ情報・パンくず・補助情報（控えめなグレーで主役を邪魔しない） */
@@ -179,11 +180,12 @@
 	color: #e4e4e7 !important;
 }
 
-/* 6. 引用ブロック（上品なグレー） */
+/* 6. 引用ブロック（原則13: 左ボーダー・安易な箱化を排し、余白とテキスト明度で品格を表現） */
 .is-magazine-page .article-rich-text blockquote {
 	color: #d1d1d6 !important;
-	border-left-color: rgba(255, 255, 255, 0.25) !important;
-	background: rgba(255, 255, 255, 0.03) !important;
+	border-left: none !important;
+	background: transparent !important;
+	padding: 4px 0 4px 1.25em !important;
 }
 
 /* 7. 本文内インラインリンク（自動ボタン化は廃止・上品なリンクデザインに統一） */
@@ -205,7 +207,7 @@
 .is-magazine-page .article-rich-text p[data-pt-style="note"],
 .is-magazine-page .article-rich-text .article-note,
 .is-magazine-page .cms-notes-text {
-	font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+	font-family: var(--font-body);
 	font-size: 12.5px !important;
 	line-height: 1.45 !important;
 	color: var(--magazine-text-note) !important;

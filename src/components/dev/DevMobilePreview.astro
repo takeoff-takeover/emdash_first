@@ -42,8 +42,8 @@ const isDev = import.meta.env.DEV;
 		/* フローティングトグルボタン */
 		#dev-mobile-trigger-btn {
 			position: fixed;
-			bottom: 24px;
-			right: 24px;
+			bottom: 88px;
+			right: 20px;
 			z-index: 999999;
 			display: flex;
 			align-items: center;
@@ -73,6 +73,13 @@ const isDev = import.meta.env.DEV;
 		#dev-mobile-trigger-btn .icon {
 			font-size: 16px;
 			line-height: 1;
+		}
+
+		/* 実スマホ幅（768px以下）ではプレビュー切替トグルを非表示にし、フローティングドックとの重複を防止 */
+		@media (max-width: 768px) {
+			#dev-mobile-trigger-btn {
+				display: none !important;
+			}
 		}
 
 		/* オーバーレイ全画面 */

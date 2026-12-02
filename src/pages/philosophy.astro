@@ -2,6 +2,7 @@
 // src/pages/philosophy.astro
 // ニコル・グループ 企業理念（公式本番完全準拠・文字被り完全解消・公式アセット）
 import NicoleLayout from "../layouts/NicoleLayout.astro";
+import Breadcrumbs from "../components/Breadcrumbs.astro";
 
 const pageTitle = "企業理念 - ニコル・グループ";
 const pageDescription = "ニコル・グループを形作っているもの。それは、単なる事業の集合体ではなく、共通の意志です。私たちが社会に対して約束する、3つの核心についてご説明します。";
@@ -50,15 +51,14 @@ const valuesList = [
 			</div>
 
 			<div class="ph-container-max ph-hero__inner">
-				<nav class="ph-breadcrumbs" aria-label="パンくずリスト">
-					<ol class="ph-breadcrumbs__list">
-						<li class="ph-breadcrumbs__item"><a href="/" class="ph-breadcrumbs__link">ホーム</a></li>
-						<li class="ph-breadcrumbs__separator" aria-hidden="true">/</li>
-						<li class="ph-breadcrumbs__item"><a href="/corporate" class="ph-breadcrumbs__link">会社概要</a></li>
-						<li class="ph-breadcrumbs__separator" aria-hidden="true">/</li>
-						<li class="ph-breadcrumbs__item" aria-current="page">企業理念</li>
-					</ol>
-				</nav>
+				<Breadcrumbs
+					items={[
+						{ label: "HOME", href: "/" },
+						{ label: "会社概要", href: "/corporate" },
+						{ label: "企業理念" },
+					]}
+					class="ph-breadcrumbs"
+				/>
 
 				<h1 class="ph-hero__title js-reveal">企業理念</h1>
 			</div>
@@ -369,10 +369,10 @@ const valuesList = [
 		text-align: center;
 	}
 
-	/* MISSION & VISION：大きな文字（VALUESと同一スケール） */
+	/* MISSION & VISION：H1（32-54px）より確実に小さい見出し階層を維持（原則7） */
 	.ph-mv-title {
 		font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
-		font-size: clamp(38px, 4.8vw, 56px);
+		font-size: clamp(26px, 3.4vw, 44px);
 		font-weight: 800;
 		letter-spacing: 0.12em;
 		color: #ffffff;
@@ -416,7 +416,7 @@ const valuesList = [
 		filter: drop-shadow(0 12px 32px rgba(0, 0, 0, 0.5));
 	}
 
-	/* VALUES：オプティカル（視覚的重心）を意識し、円弧の開口部の真ん中に完璧に落ち着かせる */
+	/* VALUES：オプティカル（視覚的重心）を意識し、円弧の開口部の真ん中に落ち着かせつつH1より小さい階層を維持 */
 	.ph-diagram-title {
 		position: absolute;
 		bottom: 2%;
@@ -426,7 +426,7 @@ const valuesList = [
 		width: auto;
 		white-space: nowrap;
 		font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
-		font-size: clamp(38px, 4.8vw, 56px);
+		font-size: clamp(26px, 3.4vw, 44px);
 		font-weight: 800;
 		letter-spacing: 0.12em;
 		color: #ffffff;

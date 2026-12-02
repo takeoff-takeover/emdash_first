@@ -59,12 +59,27 @@ function parseCsvLine(line: string, delimiter: string): string[] {
 	return result;
 }
 
-// 1. node.rows が存在する場合は最優先でパース（構造化データを最優先）
-if (Array.isArray(node.headers) && node.headers.length > 0) {
-	headers = node.headers.map(h => String(h || "").trim());
-}
-
-if (Array.isArray(node.rows) && node.rows.length > 0) {
+// 1. 管理画面（editorial-tools:table）で編集される raw_csv が存在する場合は最優先でパース
+//    （管理画面でのセル編集が確実にフロント側へ反映されるようにするため）
+const rawCsvText = String(node.raw_csv || node.csv || node.tsv || "").trim();
+if (rawCsvText) {
+	const rawLines = rawCsvText.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+	if (rawLines.length > 0) {
+		const firstLine = rawLines[0];
+		const delimiter = firstLine.includes("\t") ? "\t" : ",";
+		headers = parseCsvLine(firstLine, delimiter);
+		for (let i = 1; i < rawLines.length; i++) {
+			const cellTexts = parseCsvLine(rawLines[i], delimiter);
+			rows.push({
+				cells: cellTexts.map(t => ({ text: t }))
+			});
+		}
+	}
+} else if (Array.isArray(node.rows) && node.rows.length > 0) {
+	// 2. raw_csv がない場合の構造化 rows フォールバック
+	if (Array.isArray(node.headers) && node.headers.length > 0) {
+		headers = node.headers.map(h => String(h || "").trim());
+	}
 	node.rows.forEach((r: any, rIdx: number) => {
 		const rawCells = Array.isArray(r.cells) ? r.cells : [];
 		const parsedCells = rawCells.map((c: any) => {
@@ -91,33 +106,16 @@ if (Array.isArray(node.rows) && node.rows.length > 0) {
 			rows.push({ cells: parsedCells });
 		}
 	});
-} else {
-	// 2. node.rows がない場合の raw_csv / csv パース
-	const rawCsvText = String(node.raw_csv || node.csv || node.tsv || "").trim();
-	if (rawCsvText) {
-		const rawLines = rawCsvText.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
-		if (rawLines.length > 0) {
-			const firstLine = rawLines[0];
-			const delimiter = firstLine.includes("\t") ? "\t" : ",";
-			headers = parseCsvLine(firstLine, delimiter);
-			for (let i = 1; i < rawLines.length; i++) {
-				const cellTexts = parseCsvLine(rawLines[i], delimiter);
-				rows.push({
-					cells: cellTexts.map(t => ({ text: t }))
-				});
+} else if (Array.isArray(node.items)) {
+	node.items.forEach((it: any) => {
+		if (typeof it === "object") {
+			const cellList = Object.values(it).map(val => ({ text: String(val || "").trim() }));
+			rows.push({ cells: cellList });
+			if (headers.length === 0) {
+				headers = Object.keys(it);
 			}
 		}
-	} else if (Array.isArray(node.items)) {
-		node.items.forEach((it: any) => {
-			if (typeof it === "object") {
-				const cellList = Object.values(it).map(val => ({ text: String(val || "").trim() }));
-				rows.push({ cells: cellList });
-				if (headers.length === 0) {
-					headers = Object.keys(it);
-				}
-			}
-		});
-	}
+	});
 }
 
 const title = (node.title || "").trim();

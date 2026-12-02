@@ -1,6 +1,9 @@
 ---
 // src/pages/gallery-preview.astro
-// ギャラリーデザイン候補 5パターン比較プレビューページ
+// ギャラリーデザイン候補 5パターン比較プレビューページ（開発環境専用）
+if (!import.meta.env.DEV) {
+	return new Response(null, { status: 404 });
+}
 import NicoleLayout from "../layouts/NicoleLayout.astro";
 
 // サンプル写真データ（BMW iX4公式高解像度写真）

@@ -63,9 +63,9 @@ const isDetailPage = Boolean(currentSlug);
 		width: 100%;
 		height: 62px;
 		z-index: 10005;
-		background: rgba(10, 12, 16, 0.75);
-		backdrop-filter: saturate(180%) blur(20px);
-		-webkit-backdrop-filter: saturate(180%) blur(20px);
+		background: rgba(0, 0, 0, 0.94);
+		backdrop-filter: blur(8px);
+		-webkit-backdrop-filter: blur(8px);
 		border-bottom: 1px solid rgba(255, 255, 255, 0.12);
 		box-shadow: 0 4px 24px rgba(0, 0, 0, 0.7);
 
@@ -236,15 +236,14 @@ const isDetailPage = Boolean(currentSlug);
 		const SCROLL_THRESHOLD = 520;
 
 		let ticking = false;
+		let lastVisible = null;
 
 		const handleScroll = () => {
-			const currentY = window.scrollY;
-			if (currentY > SCROLL_THRESHOLD) {
-				subnav.classList.add('is-visible');
-				document.body.classList.add('subnav-active');
-			} else {
-				subnav.classList.remove('is-visible');
-				document.body.classList.remove('subnav-active');
+			const shouldShow = window.scrollY > SCROLL_THRESHOLD;
+			if (shouldShow !== lastVisible) {
+				lastVisible = shouldShow;
+				subnav.classList.toggle('is-visible', shouldShow);
+				document.body.classList.toggle('subnav-active', shouldShow);
 			}
 			ticking = false;
 		};

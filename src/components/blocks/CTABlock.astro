@@ -35,9 +35,15 @@ const leadText = (node.lead_text || (node.buttonText && node.text ? node.text : 
 const subtitle = (node.subtitle || "").trim();
 
 const align = node.align || "center";
-const styleType = node.style || node.theme || "secondary";
+const rawStyle = node.style || node.theme || "secondary";
+// 旧スタイル名からの安全な後方互換マッピング（公式3タイプへ統合）
+const styleType =
+	rawStyle === "bezel" || rawStyle === "accent-c" || rawStyle === "accent-a" || rawStyle === "brand"
+		? "primary"
+		: rawStyle === "accent-b" || rawStyle === "dark-red"
+			? "border-red"
+			: rawStyle;
 const customColor = (node.custom_color || "").trim();
-const shape = node.shape || "pill";
 const showArrow = node.has_arrow !== "false" && node.has_arrow !== false;
 
 // リンクの開き方の判定
@@ -68,7 +74,7 @@ if (styleType === "custom" && customColor) {
 
 		<a
 			href={url}
-			class={`cms-cta-btn cms-cta-btn--${styleType} cms-cta-shape--${shape} ${align === "full" ? "cms-cta-btn--full" : ""}`}
+			class={`cms-cta-btn cms-cta-btn--${styleType} ${align === "full" ? "cms-cta-btn--full" : ""}`}
 			style={customInlineStyle || undefined}
 			target={isTargetBlank ? "_blank" : undefined}
 			rel={isTargetBlank ? "noopener noreferrer" : undefined}

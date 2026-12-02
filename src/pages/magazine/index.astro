@@ -331,17 +331,26 @@ const archiveArticles = Astro.url.searchParams.get("view") === "latest"
 
 					<!-- 2. 画面左側に並ぶ最新記事情報（文字サイズ縮小・エディトリアル左揃え） -->
 					<div class="hero-featured-story">
+						<div class="hero-story-meta">
+							{coverArticle.brand && (
+								<span class="hero-story-brand">{coverArticle.brand}</span>
+							)}
+							{coverArticle.date && (
+								<time class="hero-story-date">{coverArticle.date}</time>
+							)}
+							{coverArticle.date && coverArticle.topic && (
+								<span class="hero-story-divider">/</span>
+							)}
+							{coverArticle.topic && (
+								<span class="hero-story-topic">{coverArticle.topic}</span>
+							)}
+						</div>
+
 						<h2 class="hero-story-title">
 							{coverArticle.id === "2027_new_bmw_ix4_neue_klasse" || coverArticle.slug === "2027_new_bmw_ix4_neue_klasse" 
 								? "THE ALL-NEW BMW iX4." 
 								: coverArticle.title}
 						</h2>
-
-						<p class="hero-story-lead">
-							{coverArticle.id === "2027_new_bmw_ix4_neue_klasse" || coverArticle.slug === "2027_new_bmw_ix4_neue_klasse"
-								? "【世界初公開】BMWノイエ・クラッセ初の完全電動スポーツ・アクティビティ・クーペ。流麗なファストバック造形、最高出力612馬力のM60 xDrive、そして航続828kmが切り拓く新時代。"
-								: coverArticle.lead}
-						</p>
 
 						<!-- 左寄せのアクションボタン -->
 						<div class="hero-story-actions">
@@ -418,12 +427,6 @@ const archiveArticles = Astro.url.searchParams.get("view") === "latest"
 												“{story.title}”
 											</a>
 										</h3>
-
-										{story.lead && (
-											<p class="latest-card__lead">
-												{story.lead}
-											</p>
-										)}
 
 										<div class="latest-card__cta-wrap">
 											<a href={story.url} class="latest-card__cta-btn">
@@ -1479,14 +1482,66 @@ const archiveArticles = Astro.url.searchParams.get("view") === "latest"
 		text-shadow: 0 2px 8px rgba(0, 0, 0, 0.9);
 	}
 
+	.hero-story-meta {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 8px;
+		margin-bottom: 12px;
+		font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+		font-size: 11.5px;
+		letter-spacing: 0.02em;
+		color: rgba(255, 255, 255, 0.7);
+		text-shadow: 0 2px 10px rgba(0, 0, 0, 0.9);
+	}
+
+	.hero-story-brand {
+		display: inline-flex;
+		align-items: center;
+		margin-right: 4px;
+		padding: 5px 14px;
+		font-size: 11px;
+		font-weight: 700;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+		white-space: nowrap;
+		color: #ffffff;
+		background: rgba(7, 8, 10, 0.75);
+		backdrop-filter: blur(10px);
+		-webkit-backdrop-filter: blur(10px);
+		border: 1px solid rgba(255, 255, 255, 0.22);
+		border-radius: var(--radius-meta, 0);
+		text-shadow: none;
+	}
+
+	.hero-story-date {
+		font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+		font-size: 11.5px;
+		font-weight: 500;
+		color: rgba(255, 255, 255, 0.65);
+		letter-spacing: 0.02em;
+	}
+
+	.hero-story-divider {
+		opacity: 0.4;
+		font-size: 10px;
+		color: rgba(255, 255, 255, 0.5);
+	}
+
+	.hero-story-topic {
+		color: rgba(255, 255, 255, 0.85);
+		font-weight: 600;
+		letter-spacing: 0.02em;
+	}
+
 	.hero-story-title {
-		font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif;
+		font-family: "Helvetica Neue", Helvetica, -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
 		font-size: clamp(24px, 2.8vw, 36px);
 		font-weight: 700;
 		letter-spacing: -0.015em;
 		line-height: 1.35;
 		color: var(--mag-color-heading) !important;
-		margin: 0 0 14px 0;
+		margin: 0 0 22px 0;
 		text-shadow: 0 4px 20px rgba(0, 0, 0, 0.95);
 	}
 
@@ -1611,7 +1666,7 @@ const archiveArticles = Astro.url.searchParams.get("view") === "latest"
 	/* ============================================================== */
 	.latest-carousel-section {
 		padding: 90px 0 80px 0;
-		background: #06070a;
+		background: #000000;
 		border-bottom: 1px solid rgba(255, 255, 255, 0.08);
 		overflow: hidden;
 	}
@@ -2124,34 +2179,48 @@ const archiveArticles = Astro.url.searchParams.get("view") === "latest"
 			width: 90vw;
 		}
 		.latest-card {
-			height: 440px;
+			display: flex;
+			flex-direction: column;
+			height: auto;
+			background: #08090b;
+		}
+		.latest-card__media-link {
+			position: relative;
+			inset: auto;
+			width: 100%;
+			height: auto;
+			aspect-ratio: 16 / 9;
+			flex-shrink: 0;
+			overflow: hidden;
 		}
 		.latest-card__overlay {
 			background: linear-gradient(180deg, 
-				rgba(5, 7, 10, 0.15) 0%, 
-				rgba(5, 7, 10, 0.35) 40%, 
-				rgba(5, 7, 10, 0.94) 80%
+				rgba(0, 0, 0, 0.08) 0%, 
+				rgba(0, 0, 0, 0.0) 65%, 
+				rgba(8, 9, 11, 0.45) 100%
 			);
 		}
 		.latest-card__top-badge {
-			top: 22px;
-			left: 22px;
+			top: 14px;
+			left: 14px;
 		}
 		.latest-card__brand-tag {
 			padding: 4px 10px;
 			font-size: 10.5px;
 			white-space: nowrap !important;
 		}
-		/* 写真の中のパディングは下の記事（22px）と統一 */
+		/* 写真下のテキストエリア */
 		.latest-card__content {
-			justify-content: flex-end;
-			padding: 22px !important;
+			position: relative;
+			height: auto;
+			justify-content: flex-start;
+			padding: 18px 20px 22px !important;
 			max-width: 100%;
 		}
 		.latest-card__headline {
-			font-size: 18px;
-			line-height: 1.35;
-			margin-bottom: 12px;
+			font-size: 17.5px;
+			line-height: 1.4;
+			margin-bottom: 14px;
 		}
 		/* スマホ時は中身テキスト（リード文）を非表示にして写真を美しく主役に */
 		.latest-card__lead {
@@ -2164,13 +2233,13 @@ const archiveArticles = Astro.url.searchParams.get("view") === "latest"
 			padding: 9px 20px;
 			font-size: 12.5px;
 		}
-		/* 左右移動丸ボタンはカードの上下完全中央配置（padding-top 8px + カード高さ440px / 2 = 228px） */
+		/* 左右移動丸ボタンは写真エリアの上下中央に配置 */
 		.latest-carousel__arrow {
 			width: 34px !important;
 			height: 34px !important;
 			min-width: 34px !important;
 			max-width: 34px !important;
-			top: calc(8px + 220px) !important;
+			top: calc(8px + 25vw) !important;
 			transform: translateY(-50%) !important;
 		}
 		.latest-carousel__arrow svg {
@@ -2662,7 +2731,7 @@ const archiveArticles = Astro.url.searchParams.get("view") === "latest"
 	}
 
 	.article-item {
-		background: #090b0e;
+		background: #08090b;
 		border: 1px solid var(--mag-color-border);
 		border-radius: var(--radius-card, 4px);
 		overflow: hidden;
@@ -3019,7 +3088,7 @@ const archiveArticles = Astro.url.searchParams.get("view") === "latest"
 	.no-articles-state {
 		text-align: center;
 		padding: 80px 20px;
-		background: #090b0e;
+		background: #08090b;
 		border: 1px solid rgba(255, 255, 255, 0.08);
 		border-radius: var(--radius-card, 4px);
 		margin-top: 20px;

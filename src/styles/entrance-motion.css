@@ -8,34 +8,8 @@
    ============================================================== */
 
 /* -------------------------------------------------------------
-   1. Lenis Smooth Scroll Foundation
+   1. Native Smooth Scroll Foundation（OSネイティブの高速慣性スクロールを優先）
    ------------------------------------------------------------- */
-html.lenis,
-html.lenis body {
-	height: auto;
-}
-
-.lenis.lenis-smooth {
-	scroll-behavior: auto !important;
-}
-
-.lenis.lenis-smooth [data-lenis-prevent] {
-	overscroll-behavior: contain;
-}
-
-.lenis.lenis-stopped {
-	overflow: hidden;
-}
-
-/* スクロール中のホバー誤爆・再描画チラつき防止 */
-html.lenis-scrolling a:not(.no-hover-disable),
-html.lenis-scrolling button:not(.no-hover-disable),
-html.lenis-scrolling img:not(.no-hover-disable),
-html.lenis-scrolling .article-item,
-html.lenis-scrolling .insight-featured-card,
-html.lenis-scrolling .insight-sub-card {
-	pointer-events: none !important;
-}
 
 /* -------------------------------------------------------------
    2. Master Reveal Primitives

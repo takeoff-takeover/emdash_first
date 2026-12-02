@@ -4,6 +4,7 @@
 // 会社案内（corporate.astro）準拠：黒ベース（#000000）＆チャコールグレー帯（#08090b）・1440pxワイド1カラム構成
 // formrun API連携対応ネイティブHTMLフォーム
 import NicoleLayout from "../layouts/NicoleLayout.astro";
+import PageHero from "../components/PageHero.astro";
 
 const pageTitle = "お問い合わせ | Nicole Group 公式";
 const pageDescription = "ニコル・グループへのお問い合わせ・ご相談窓口。試乗・商談・点検整備など各ショールームへのお問い合わせはこちらから。";
@@ -67,34 +68,20 @@ const jsonLd = {
 
 	<main class="contact-dark-main">
 		<!-- 1. ヒーローヘッダー（会社案内準拠・写真背景＋ダークグラデーション） -->
-		<header class="corp-hero">
-			<div class="corp-hero__media">
-				<img
-					src="/uploads/2026/02/DSC3504.jpg"
-					alt="ニコル・グループ お問い合わせ"
-					class="corp-hero__img"
-					loading="eager"
-					decoding="async"
-				/>
-				<div class="corp-hero__gradient"></div>
-				<div class="corp-hero__side-vignette"></div>
-			</div>
-
-			<div class="corp-container corp-hero__inner">
-				<nav class="corp-breadcrumbs" aria-label="パンくずリスト">
-					<ol class="corp-breadcrumbs__list">
-						<li class="corp-breadcrumbs__item"><a href="/" class="corp-breadcrumbs__link">HOME</a></li>
-						<li class="corp-breadcrumbs__separator" aria-hidden="true">/</li>
-						<li class="corp-breadcrumbs__item" aria-current="page" id="contact-breadcrumb-current">お問い合わせ</li>
-					</ol>
-				</nav>
-
-				<h1 class="corp-hero__title" id="contact-heading">お問い合わせ</h1>
-				<p class="corp-hero__subtitle">
-					<span class="corp-hero__phrase">試乗・商談のご予約、車両に関するご質問、</span><span class="corp-hero__phrase">ニコル・グループ各ブランドへのお問い合わせを承っております。</span>
-				</p>
-			</div>
-		</header>
+		<PageHero
+			imageSrc="/uploads/2026/02/DSC3504.jpg"
+			imageAlt="ニコル・グループ お問い合わせ"
+			breadcrumbs={[
+				{ label: "HOME", href: "/" },
+				{ label: "お問い合わせ", id: "contact-breadcrumb-current" },
+			]}
+			title="お問い合わせ"
+			titleId="contact-heading"
+		>
+			<Fragment slot="subtitle">
+				<span class="corp-hero__phrase">試乗・商談のご予約、車両に関するご質問、</span><span class="corp-hero__phrase">ニコル・グループ各ブランドへのお問い合わせを承っております。</span>
+			</Fragment>
+		</PageHero>
 
 		<!-- 2. ご案内・注意事項セクション（#000000 ベース） -->
 		<section class="corp-section corp-section--compact">
@@ -946,6 +933,30 @@ const jsonLd = {
 		.form-row-2col {
 			grid-template-columns: 1fr;
 			gap: 20px;
+		}
+
+		.form-radio-grid {
+			display: grid;
+			grid-template-columns: 1fr;
+			gap: 10px;
+		}
+
+		.form-radio-grid .form-radio-option {
+			width: 100%;
+		}
+
+		.form-radio-inline {
+			display: grid;
+			grid-template-columns: repeat(3, 1fr);
+			gap: 8px;
+		}
+
+		.form-radio-inline .form-radio-option {
+			width: 100%;
+			padding: 10px 8px;
+			justify-content: center;
+			font-size: 13px;
+			gap: 6px;
 		}
 
 		.form-submit-btn {

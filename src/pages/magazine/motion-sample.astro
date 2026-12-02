@@ -1,6 +1,9 @@
 ---
 // src/pages/magazine/motion-sample.astro
-// LATEST STORIES モーション演出 比較検証サンプルページ
+// LATEST STORIES モーション演出 比較検証サンプルページ（開発環境専用）
+if (!import.meta.env.DEV) {
+	return new Response(null, { status: 404 });
+}
 import NicoleLayout from "../../layouts/NicoleLayout.astro";
 
 const demoStories = [

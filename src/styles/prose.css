@@ -179,7 +179,7 @@
 		color: var(--color-muted);
 		font-size: var(--font-size-sm);
 		line-height: var(--leading-normal);
-		text-align: center;
+		text-align: left;
 	}
 
 	.prose :is(.emdash-embed-video, .emdash-iframe),

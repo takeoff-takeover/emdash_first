@@ -74,6 +74,7 @@ const portableTextComponents = {
 		"editorial-tools:table": TableBlock,
 		spec_table: TableBlock,
 		image: CustomImageBlock,
+		customImage: CustomImageBlock,
 		"editorial-tools:image": CustomImageBlock,
 	},
 };
@@ -93,9 +94,20 @@ function hexLuminance(hex: string): number {
 	return (0.299 * r + 0.587 * g + 0.114 * b) / 255;
 }
 
+function sanitizeHexColor(raw: unknown, fallback = "#08090b"): string {
+	const s = String(raw || "").trim();
+	if (/^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/.test(s)) {
+		return s;
+	}
+	if (/^([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/.test(s)) {
+		return `#${s}`;
+	}
+	return fallback;
+}
+
 function buildBandStyle(settings: any): { styleAttr: string; isDarkText: boolean } {
-	const startColor = (settings?.color || "#141418").trim();
-	const endColor = (settings?.end_color || startColor).trim();
+	const startColor = sanitizeHexColor(settings?.color, "#08090b");
+	const endColor = sanitizeHexColor(settings?.end_color, startColor);
 	const gradType = settings?.gradient_type || "vertical";
 	const textColorPref = settings?.text_color || "auto";
 
@@ -153,6 +165,13 @@ for (const blk of blocks) {
 			currentBand = null;
 		}
 		continue;
+	}
+	// 安全ガード：終了マーカーを入れ忘れた場合でも末尾の注釈ブロックを背景帯に巻き込まないよう自動クローズ
+	if (currentBand && (bType === "notes" || bType.endsWith(":notes") || bType === "annotation")) {
+		if (currentBand.items.length > 0) {
+			segments.push(currentBand);
+		}
+		currentBand = null;
 	}
 	if (currentBand) {
 		currentBand.items.push(blk);
@@ -249,9 +268,19 @@ if (currentBand && currentBand.items.length > 0) {
 		padding: 0 !important;
 	}
 	@media (max-width: 768px) {
+		.cms-bg-band,
 		:global(.article-two-col-layout:not(.is-one-column)) .cms-bg-band {
-			padding: 2rem 1.25rem !important;
-			border-radius: var(--radius-card, 4px) !important;
+			width: 100vw !important;
+			max-width: 100vw !important;
+			position: relative !important;
+			left: 50% !important;
+			right: auto !important;
+			transform: translateX(-50%) !important;
+			margin-left: 0 !important;
+			margin-right: 0 !important;
+			padding: 2.25rem 16px !important;
+			border-radius: 0 !important;
+			overflow: hidden !important;
 		}
 	}
 	/* 背景エリアが連続する時だけ、間の余白（黒い隙間）をなくして隙間なく接続する */

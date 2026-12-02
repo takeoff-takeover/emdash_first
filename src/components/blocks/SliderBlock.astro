@@ -145,6 +145,7 @@ const blockId = `slider-${node._key || Math.random().toString(36).slice(2, 9)}`;
 	.cms-photo-grid {
 		display: grid;
 		grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+		align-items: start;
 		gap: 1.25rem;
 		margin: clamp(28px, 4vw, 44px) 0;
 	}
@@ -156,18 +157,17 @@ const blockId = `slider-${node._key || Math.random().toString(36).slice(2, 9)}`;
 	}
 	.cms-photo-grid__media {
 		width: 100%;
-		aspect-ratio: 16 / 10;
 		overflow: hidden;
 		border-radius: var(--radius-card, 4px);
-		background: #09090d;
-		border: 1px solid rgba(255, 255, 255, 0.08);
+		background: transparent;
+		border: none;
 	}
 	.cms-photo-grid__media img {
 		width: 100% !important;
-		height: 100% !important;
-		object-fit: contain !important;
+		height: auto !important;
 		margin: 0 !important;
 		display: block !important;
+		border-radius: var(--radius-card, 4px);
 	}
 	.cms-photo-grid__caption {
 		font-size: 0.8125rem;

@@ -3,6 +3,7 @@
 // ニコル・グループ お客さま本位の業務運営方針（FD宣言）
 // 会社案内（corporate.astro）準拠：黒ベース（#000000）・1440pxワイド1カラム構成
 import NicoleLayout from "../layouts/NicoleLayout.astro";
+import PageHero from "../components/PageHero.astro";
 
 const pageTitle = "お客さま本位の業務運営方針（FD宣言） | Nicole Group 公式";
 const pageDescription = "ニコル・グループ各社が定める「お客さま本位の業務運営方針（FD宣言）」をご案内いたします。";
@@ -137,50 +138,26 @@ const jsonLd = {
 
 	<main class="policy-dark-main">
 		<!-- 1. ヒーローヘッダー（会社案内準拠・写真背景＋ダークグラデーション） -->
-		<header class="corp-hero">
-			<div class="corp-hero__media">
-				<img
-					src="/uploads/2026/02/DSC3504.jpg"
-					alt="ニコル・グループ お客さま本位の業務運営方針（FD宣言）"
-					class="corp-hero__img"
-					loading="eager"
-					decoding="async"
-				/>
-				<div class="corp-hero__gradient"></div>
-				<div class="corp-hero__side-vignette"></div>
-			</div>
-
-			<div class="corp-container corp-hero__inner">
-				<nav class="corp-breadcrumbs" aria-label="パンくずリスト">
-					<ol class="corp-breadcrumbs__list">
-						<li class="corp-breadcrumbs__item"><a href="/" class="corp-breadcrumbs__link">HOME</a></li>
-						<li class="corp-breadcrumbs__separator" aria-hidden="true">/</li>
-						<li class="corp-breadcrumbs__item"><a href="/corporate" class="corp-breadcrumbs__link">会社概要</a></li>
-						<li class="corp-breadcrumbs__separator" aria-hidden="true">/</li>
-						<li class="corp-breadcrumbs__item" aria-current="page">お客さま本位の業務運営方針（FD宣言）</li>
-					</ol>
-				</nav>
-
-				<h1 class="corp-hero__title">
-					<span class="title-phrase">お客さま本位の業務運営方針</span><span class="title-phrase">（FD宣言）</span>
-				</h1>
-				<p class="corp-hero__subtitle">
-					<span class="corp-hero__phrase">私たち、Nicole Groupは、</span><span class="corp-hero__phrase">経営理念に「私達は共に働く仲間・お客様・パートナーの期待を超える喜びをお届けします。」を掲げ、</span><br class="corp-hero__br" /><span class="corp-hero__phrase">お客様本位の業務運営方針を策定・公表・実践してまいります。</span>
-				</p>
-
-				<!-- ページ内クイックナビゲーション -->
-				<nav class="corp-subnav" aria-label="ページ内目次">
-					<ul class="corp-subnav__list">
-						{policies.map((p) => (
-							<li>
-								<a href={`#${p.id}`} class="corp-subnav__pill">{p.shortLabel}</a>
-							</li>
-						))}
-						<li><a href="#policy-companies" class="corp-subnav__pill">対象会社・制定日</a></li>
-					</ul>
-				</nav>
-			</div>
-		</header>
+		<PageHero
+			imageSrc="/uploads/2026/02/DSC3504.jpg"
+			imageAlt="ニコル・グループ お客さま本位の業務運営方針（FD宣言）"
+			breadcrumbs={[
+				{ label: "HOME", href: "/" },
+				{ label: "会社概要", href: "/corporate" },
+				{ label: "お客さま本位の業務運営方針（FD宣言）" },
+			]}
+			subnav={[
+				...policies.map((p) => ({ label: p.shortLabel, href: `#${p.id}` })),
+				{ label: "対象会社・制定日", href: "#policy-companies" },
+			]}
+		>
+			<Fragment slot="title">
+				<span class="title-phrase">お客さま本位の業務運営方針</span><span class="title-phrase">（FD宣言）</span>
+			</Fragment>
+			<Fragment slot="subtitle">
+				<span class="corp-hero__phrase">私たち、Nicole Groupは、</span><span class="corp-hero__phrase">経営理念に「私達は共に働く仲間・お客様・パートナーの期待を超える喜びをお届けします。」を掲げ、</span><br class="corp-hero__br" /><span class="corp-hero__phrase">お客様本位の業務運営方針を策定・公表・実践してまいります。</span>
+			</Fragment>
+		</PageHero>
 
 		<!-- 2. 各方針 ＆ 制定情報（チャコールグレー一色・1440px ワイド 1カラム） -->
 		<section class="corp-section corp-section--charcoal">

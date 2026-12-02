@@ -3,6 +3,7 @@
 // ニコル・グループ お問い合わせ完了
 // 会社案内（corporate.astro）準拠：黒ベース（#000000）＆チャコールグレー帯（#08090b）・1440pxワイド1カラム構成
 import NicoleLayout from "../layouts/NicoleLayout.astro";
+import PageHero from "../components/PageHero.astro";
 
 const pageTitle = "お問い合わせ完了 | Nicole Group 公式";
 const pageDescription = "お問い合わせを受け付けいたしました。担当者より順次ご連絡差し上げます。";
@@ -34,33 +35,16 @@ const referenceId = /^NC-\d{8}-[A-Z0-9]{4}$/.test(rawRef) ? rawRef : "";
 
 	<main class="thanks-dark-main">
 		<!-- 1. ヒーローヘッダー（会社案内準拠・写真背景＋ダークグラデーション） -->
-		<header class="corp-hero">
-			<div class="corp-hero__media">
-				<img
-					src="/uploads/2026/02/DSC3504.jpg"
-					alt="ニコル・グループ お問い合わせ完了"
-					class="corp-hero__img"
-					loading="eager"
-					decoding="async"
-				/>
-				<div class="corp-hero__gradient"></div>
-				<div class="corp-hero__side-vignette"></div>
-			</div>
-
-			<div class="corp-container corp-hero__inner">
-				<nav class="corp-breadcrumbs" aria-label="パンくずリスト">
-					<ol class="corp-breadcrumbs__list">
-						<li class="corp-breadcrumbs__item"><a href="/" class="corp-breadcrumbs__link">HOME</a></li>
-						<li class="corp-breadcrumbs__separator" aria-hidden="true">/</li>
-						<li class="corp-breadcrumbs__item"><a href="/contact" class="corp-breadcrumbs__link">お問い合わせ</a></li>
-						<li class="corp-breadcrumbs__separator" aria-hidden="true">/</li>
-						<li class="corp-breadcrumbs__item" aria-current="page">お問い合わせ完了</li>
-					</ol>
-				</nav>
-
-				<h1 class="corp-hero__title">お問い合わせ完了</h1>
-			</div>
-		</header>
+		<PageHero
+			imageSrc="/uploads/2026/02/DSC3504.jpg"
+			imageAlt="ニコル・グループ お問い合わせ完了"
+			breadcrumbs={[
+				{ label: "HOME", href: "/" },
+				{ label: "お問い合わせ", href: "/contact" },
+				{ label: "お問い合わせ完了" },
+			]}
+			title="お問い合わせ完了"
+		/>
 
 		<!-- 2. 完了メッセージセクション（チャコールグレー帯・1440pxワイド1カラム） -->
 		<section class="corp-section corp-section--alt">

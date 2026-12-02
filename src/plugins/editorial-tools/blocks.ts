@@ -25,7 +25,7 @@ export const editorialBlocks = [
 				initial_value: "box",
 				options: [
 					{ label: "ボックス型（枠線・背景あり：特典やポイント紹介に最適）", value: "box" },
-					{ label: "フラット型（枠なし・雑誌風：写真と文章をすっきり見せる）", value: "flat" },
+					{ label: "フラット型（枠なし・写真あり専用 ※写真なし時は自動でボックス型）", value: "flat" },
 					{ label: "ステップ・番号付き（01 / 02 / 03… を自動表示）", value: "step" }
 				]
 			},
@@ -373,44 +373,20 @@ export const editorialBlocks = [
 				label: "【配置】ボタンの揃え位置",
 				initial_value: "center",
 				options: [
-					{ label: "中央揃え（区切りや記事末尾の勝負CTAに最適）", value: "center" },
+					{ label: "中央揃え（区切りや記事末尾のCTAに最適）", value: "center" },
 					{ label: "左寄せ（文章の流れのまま自然に誘導）", value: "left" },
-					{ label: "右寄せ（補足・次のアクション）", value: "right" },
-					{ label: "幅いっぱい（100%ワイド・スマホでも迫力大）", value: "full" }
+					{ label: "幅いっぱい（100%ワイド）", value: "full" }
 				]
 			},
 			{
 				type: "select",
 				action_id: "style",
-				label: "【デザイン・色】ボタンの基本色（任意カラーも選択可）",
+				label: "【デザイン・色】ボタンの種類",
 				initial_value: "secondary",
 				options: [
-					{ label: "★ 公式B：ダークシャシー（漆黒背景 × 1.5px真紅枠・ドットなし）", value: "border-red" },
-					{ label: "★ 公式C：サテンマット真紅（薄型ソリッド真紅・控えめハイライト）", value: "bezel" },
-					{ label: "シックブラック（黒背景 / 白文字）", value: "black" },
-					{ label: "ピュアホワイト（白背景 / 黒文字・高コントラスト）", value: "white" },
-					{ label: "シックグレー（上品なグレー背景 / 白文字・基本）", value: "secondary" },
-					{ label: "アウトライン（上品な白枠線 / 背景透過）", value: "outline" },
-					{ label: "アクセントレッド（精密エッジ・ソリッド真紅）", value: "primary" },
-					{ label: "ブランドブルー（BMW / MINIブルー #0066b1）", value: "blue" },
-					{ label: "任意カラー（下のカラーコード／カラーピッカーで自由指定）", value: "custom" }
-				]
-			},
-			{
-				type: "text_input",
-				action_id: "custom_color",
-				label: "【任意カラー】カラーコード（スタイルで「任意カラー」を選んだ場合に有効）",
-				placeholder: "例：#0066b1（ブルー） / #28a745（グリーン） / #ff6600（オレンジ）"
-			},
-			{
-				type: "select",
-				action_id: "shape",
-				label: "【形状】ボタンの角丸デザイン",
-				initial_value: "rounded",
-				options: [
-					{ label: "スクエア型（角丸8px：基本・高級感のあるシャープな印象）", value: "rounded" },
-					{ label: "ピル型（丸み・ラウンド：現代的でクリックしやすい）", value: "pill" },
-					{ label: "完全スクエア（角丸なし・シャープな四角）", value: "square" }
+					{ label: "標準（グレー・通常誘導）", value: "secondary" },
+					{ label: "真紅（赤塗り・最重要CTA）", value: "primary" },
+					{ label: "赤枠（黒塗り×赤枠・重要導線）", value: "border-red" }
 				]
 			},
 			{

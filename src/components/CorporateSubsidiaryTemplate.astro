@@ -1,0 +1,1073 @@
+---
+/**
+ * CorporateSubsidiaryTemplate.astro
+ * ニコル・グループ 5大事業会社ページの共通テンプレート
+ * （nicole-automobiles / nicole-cars / nicole-competizione / nicole-motorcars / nicole-racing-japan）
+ */
+import { getEmDashEntry, getEmDashCollection, getTermsForEntries } from "emdash";
+import NicoleLayout from "../layouts/NicoleLayout.astro";
+import PageHero, { type SubnavItem } from "./PageHero.astro";
+import ArticleCard from "./ArticleCard.astro";
+import MapBadge from "./MapBadge.astro";
+import RichPortableText from "./blocks/RichPortableText.astro";
+import svgs from "../data/corporate-svgs.json";
+import {
+	SUBSIDIARY_CONFIGS,
+	type SubsidiarySlug,
+	type FacilityItem,
+	type NetworkSection,
+	type GalleryItem,
+} from "../data/corporateSubsidiaries";
+import "../styles/corporate.css";
+
+export interface Props {
+	slug: SubsidiarySlug;
+}
+
+const { slug } = Astro.props;
+const config = SUBSIDIARY_CONFIGS[slug];
+
+// 1. CMS 'companies' コレクションからデータを優先取得
+let companyEntry: any = null;
+try {
+	const res = await getEmDashEntry("companies" as any, slug);
+	if (res?.entry) {
+		companyEntry = res.entry.data || res.entry;
+	}
+} catch {}
+
+// 管理画面で追加された自由ブロック（Portable Text）のパース
+let parsedContent: any[] = [];
+if (companyEntry?.content) {
+	if (Array.isArray(companyEntry.content)) {
+		parsedContent = companyEntry.content;
+	} else if (typeof companyEntry.content === "string") {
+		try {
+			const parsed = JSON.parse(companyEntry.content);
+			if (Array.isArray(parsed)) parsedContent = parsed;
+		} catch {}
+	}
+}
+
+const companyTitle = companyEntry?.title || config.defaultTitle;
+const pageTitle = companyEntry?.title
+	? `${companyEntry.title} | ${config.pageTitleSuffix}`
+	: `${config.defaultTitle} | ${config.pageTitleSuffix}`;
+const pageDescription = companyEntry?.hero_phrase || config.defaultDescription;
+
+// ヒーロー
+const heroImageSrc = companyEntry?.hero_image?.src || config.defaultHeroImage;
+const heroPhrase = companyEntry?.hero_phrase || config.defaultHeroPhrase;
+
+// 会社紹介
+const aboutTitle = companyEntry?.about_title || config.defaultAboutTitle;
+const aboutLead = companyEntry?.about_lead || config.defaultAboutLead;
+const aboutImageSrc = companyEntry?.about_image?.src || config.defaultAboutImage;
+const aboutImageCaption = companyEntry?.about_image_caption || config.defaultAboutImageCaption;
+const aboutText = companyEntry?.about_text || config.defaultAboutText;
+
+// 画像URL抽出ヘルパー
+function extractFeaturedImageSrc(rawImg: unknown, fallback: string): string {
+	if (!rawImg) return fallback;
+	if (typeof rawImg === "string") {
+		try {
+			const parsed = JSON.parse(rawImg);
+			if (parsed?.src) return parsed.src;
+		} catch {
+			if (rawImg.trim()) return rawImg.trim();
+		}
+		return fallback;
+	}
+	if (typeof rawImg === "object" && rawImg !== null && typeof (rawImg as any).src === "string" && (rawImg as any).src) {
+		return (rawImg as any).src;
+	}
+	return fallback;
+}
+
+// 2. ギャラリー写真（CMS 'companies' コレクションから動的生成）
+let galleryItems: GalleryItem[] = [...config.defaultGallery];
+if (companyEntry) {
+	const dynamicGallery: GalleryItem[] = [];
+	for (let i = 1; i <= 6; i++) {
+		const rawImg = companyEntry[`gallery_image_${i}`];
+		if (rawImg) {
+			let src = "";
+			let alt = companyEntry[`gallery_title_${i}`] || `${companyTitle} 写真 ${i}`;
+			if (typeof rawImg === "string") {
+				try {
+					const parsed = JSON.parse(rawImg);
+					src = parsed.src || rawImg;
+					if (parsed.alt) alt = parsed.alt;
+				} catch {
+					src = rawImg;
+				}
+			} else if (typeof rawImg === "object" && rawImg !== null) {
+				src = rawImg.src || "";
+				if (rawImg.alt) alt = rawImg.alt;
+			}
+			if (src) {
+				const num = String(dynamicGallery.length + 1).padStart(2, "0");
+				dynamicGallery.push({
+					src,
+					alt,
+					num,
+					title: companyEntry[`gallery_title_${i}`] || `ギャラリー ${num}`,
+					caption: companyEntry[`gallery_caption_${i}`] || "",
+				});
+			}
+		}
+	}
+	if (dynamicGallery.length > 0) {
+		galleryItems = dynamicGallery;
+	}
+}
+
+// 3. CMS 'locations' コレクションから拠点データを動的同期
+let facilities: FacilityItem[] = config.defaultFacilities ? [...config.defaultFacilities] : [];
+let networkSections: NetworkSection[] = config.defaultNetworkSections
+	? config.defaultNetworkSections.map((s) => ({ ...s, locations: [...s.locations] }))
+	: [];
+
+try {
+	const locResult = await getEmDashCollection("locations" as any, { limit: 50 });
+	const entries = locResult?.entries || [];
+	if (entries.length > 0) {
+		if (slug === "nicole-automobiles") {
+			facilities = facilities.map((sh) => {
+				const found = entries.find((e: any) => {
+					const s = (e.id || e.slug || "").toLowerCase();
+					return (s.includes("setagaya") && sh.name.includes("世田谷")) || (s.includes("aoyama") && sh.name.includes("青山"));
+				});
+				if (!found) return sh;
+				const d = found.data || found;
+				return {
+					...sh,
+					name: d.title || sh.name,
+					postal: d.postal || sh.postal,
+					address: d.address || sh.address,
+					tel: d.sales_tel || d.tel || sh.tel,
+					fax: d.sales_fax || d.fax || sh.fax,
+					hours: d.sales_hours || sh.hours,
+					closed: d.sales_closed || sh.closed,
+					image: extractFeaturedImageSrc(d.featured_image, sh.image),
+					mapUrl: d.google_maps_url || sh.mapUrl,
+					desc: d.sales_desc || d.concept_text || sh.desc,
+				};
+			});
+		} else if (slug === "nicole-cars") {
+			networkSections = networkSections.map((sec) => ({
+				...sec,
+				locations: sec.locations.map((loc) => {
+					const found = entries.find((e: any) => {
+						const s = (e.id || e.slug || "").toLowerCase();
+						const t = (e.data?.title || e.title || "").toLowerCase();
+						const cleanName = loc.name.replace(/Nicole BMW|MINI NEXT|MINI|BMW Premium Selection|BMW|\s+/g, "");
+						return t.includes(cleanName) || (cleanName.length > 2 && s.includes(cleanName));
+					});
+					if (!found) return loc;
+					const d = found.data || found;
+					return {
+						...loc,
+						name: d.title || loc.name,
+						postal: d.postal || loc.postal,
+						address: d.address || loc.address,
+						tel: d.sales_tel || d.tel || loc.tel,
+						fax: d.sales_fax || d.fax || loc.fax,
+						hours: d.sales_hours || loc.hours,
+						closed: d.sales_closed || loc.closed,
+						image: extractFeaturedImageSrc(d.featured_image, loc.image),
+						mapUrl: d.google_maps_url || loc.mapUrl,
+					};
+				}),
+			}));
+		} else if (slug === "nicole-competizione") {
+			const ferrariLocs = entries.filter((entry: any) => {
+				const d = entry.data || entry;
+				const brand = (d.brand || "").toLowerCase();
+				const s = (entry.id || entry.slug || "").toLowerCase();
+				const t = (d.title || "").toLowerCase();
+				return brand.includes("ferrari") || s.includes("competizione") || t.includes("competizione");
+			});
+			const showroomEntry = ferrariLocs.find((l: any) => {
+				const s = (l.id || l.slug || "").toLowerCase();
+				return s.includes("showroom") && !s.includes("preowned");
+			});
+			const preownedEntry = ferrariLocs.find((l: any) => (l.id || l.slug || "").toLowerCase().includes("preowned"));
+			const dynamicFacilities: FacilityItem[] = [];
+			if (showroomEntry && facilities[0]) {
+				const d = showroomEntry.data || showroomEntry;
+				dynamicFacilities.push({
+					name: d.sales_subtitle || d.title || facilities[0].name,
+					type: "新車ショールーム",
+					postal: d.postal || facilities[0].postal,
+					address: d.address || facilities[0].address,
+					tel: d.sales_tel || d.tel || facilities[0].tel,
+					fax: d.sales_fax || d.fax || facilities[0].fax,
+					hours: d.sales_hours || facilities[0].hours,
+					closed: d.sales_closed || facilities[0].closed,
+					image: extractFeaturedImageSrc(d.featured_image, facilities[0].image),
+					mapUrl: d.google_maps_url || facilities[0].mapUrl,
+					desc: d.sales_desc || d.concept_text || facilities[0].desc,
+				});
+			}
+			if (preownedEntry && facilities[1] && facilities[2]) {
+				const d = preownedEntry.data || preownedEntry;
+				dynamicFacilities.push({
+					name: d.used_subtitle || facilities[1].name,
+					type: "認定中古車ショールーム",
+					postal: d.postal || facilities[1].postal,
+					address: d.address || facilities[1].address,
+					tel: d.used_tel || d.tel || facilities[1].tel,
+					fax: d.used_fax || d.fax || facilities[1].fax,
+					hours: d.used_hours || facilities[1].hours,
+					closed: d.used_closed || facilities[1].closed,
+					image: extractFeaturedImageSrc(d.featured_image, facilities[1].image),
+					mapUrl: d.google_maps_url || facilities[1].mapUrl,
+					desc: d.used_desc || facilities[1].desc,
+				});
+				dynamicFacilities.push({
+					name: d.service_subtitle || facilities[2].name,
+					type: "指定サービス工場",
+					postal: d.postal || facilities[2].postal,
+					address: d.address || facilities[2].address,
+					tel: d.service_tel || facilities[2].tel,
+					fax: d.service_fax || facilities[2].fax,
+					hours: d.service_hours || facilities[2].hours,
+					closed: d.service_closed || facilities[2].closed,
+					image: facilities[2].image,
+					mapUrl: d.google_maps_url || facilities[2].mapUrl,
+					desc: d.service_desc || facilities[2].desc,
+				});
+			}
+			if (dynamicFacilities.length > 0) facilities = dynamicFacilities;
+		} else if (slug === "nicole-motorcars" && facilities[0]) {
+			const rrLoc = entries.find((e: any) => {
+				const s = (e.id || e.slug || "").toLowerCase();
+				const b = (e.data?.brand || e.brand || "").toLowerCase();
+				return s.includes("rolls-royce") || b.includes("rolls-royce");
+			});
+			if (rrLoc) {
+				const d = rrLoc.data || rrLoc;
+				const base = facilities[0];
+				facilities = [
+					{
+						name: d.title || base.name,
+						type: base.type,
+						postal: d.postal || base.postal,
+						address: d.address || base.address,
+						tel: d.sales_tel || d.tel || base.tel,
+						fax: d.sales_fax || d.fax || base.fax,
+						hours: d.sales_hours || base.hours,
+						closed: d.sales_closed || base.closed,
+						image: extractFeaturedImageSrc(d.featured_image, base.image),
+						mapUrl: d.google_maps_url || `https://maps.google.com/?q=${encodeURIComponent(`${d.title} ${d.address}`)}`,
+						desc: d.sales_desc || d.concept_text || base.desc,
+					},
+				];
+			}
+		} else if (slug === "nicole-racing-japan") {
+			facilities = facilities.map((ofc) => {
+				const found = entries.find((e: any) => {
+					const s = (e.id || e.slug || "").toLowerCase();
+					return (
+						((s.includes("yokohama") || s.includes("office-yokohama")) && ofc.name.includes("横浜")) ||
+						((s.includes("kawasaki") || s.includes("office-kawasaki")) && ofc.name.includes("川崎"))
+					);
+				});
+				if (!found) return ofc;
+				const d = found.data || found;
+				return {
+					...ofc,
+					name: d.title || ofc.name,
+					postal: d.postal || ofc.postal,
+					address: d.address || ofc.address,
+					tel: d.sales_tel || d.tel || ofc.tel,
+					fax: d.sales_fax || d.fax || ofc.fax,
+					hours: d.sales_hours || ofc.hours,
+					closed: d.sales_closed || ofc.closed,
+					image: extractFeaturedImageSrc(d.featured_image, ofc.image),
+					mapUrl: d.google_maps_url || ofc.mapUrl,
+					desc: d.sales_desc || d.concept_text || ofc.desc,
+				};
+			});
+		}
+	}
+} catch {}
+
+// 4. 会社基本データ
+const primaryFacility = config.facilitiesMode === "network" ? networkSections[0]?.locations[0] : facilities[0];
+const companyNameEn = companyEntry?.name_en || config.defaultNameEn;
+const established = companyEntry?.established || config.defaultEstablished;
+const representative = companyEntry?.representative || config.defaultRepresentative;
+const postal = companyEntry?.postal || primaryFacility?.postal || config.defaultPostal;
+const address = companyEntry?.address || primaryFacility?.address || config.defaultAddress;
+const tel =
+	companyEntry?.tel ||
+	(primaryFacility?.tel
+		? `${primaryFacility.tel}（代表） / FAX：${primaryFacility.fax || config.defaultFax}`
+		: `${config.defaultTel}（代表） / FAX：${config.defaultFax}`);
+const telDisplay = tel.startsWith("TEL") ? tel : `TEL：${tel}`;
+const businessList: string[] = companyEntry?.business_desc
+	? companyEntry.business_desc.split("\n").filter(Boolean)
+	: config.defaultBusinessList;
+
+// 受賞実績（Competizioneの国内最優秀賞はCMSフィールド優先、複数受賞をすべて保持）
+const resolvedAwards =
+	slug === "nicole-competizione" && config.awardsList && config.awardsList.length > 0
+		? config.awardsList.map((award) =>
+				award.svgIndex === 17
+					? {
+							...award,
+							title: companyEntry?.award_title || award.title,
+							badge: companyEntry?.award_badge || award.badge,
+							desc: companyEntry?.award_desc || award.desc,
+						}
+					: award
+			)
+		: config.awardsList || [];
+
+// 5. 記事カテゴリー判定ヘルパー（マガジン「Nicole Connect」と完全共通）
+function determineArticleCategory(p: any): string {
+	const s = (p.slug || p.id || "").toLowerCase();
+	const t = (p.title || p.data?.title || "").toLowerCase();
+	const topic = (p.topic || "").toLowerCase();
+
+	if (s.includes("campaign") || s.includes("fair") || s.includes("debut") || t.includes("フェア") || t.includes("キャンペーン")) {
+		return "Campaign";
+	}
+	if (s.includes("guide") || s.includes("buyer") || t.includes("ガイド") || t.includes("選び方") || t.includes("購入") || topic === "guide") {
+		return "Buyer's Guide";
+	}
+	const esgKeywords = [
+		"tamagawa", "cleanup", "japanesenight", "inspire_hub", "traffic-safety",
+		"food-for-community", "sustainable", "emergency", "kids-mechanic", "haruhinofes",
+		"norimonofes", "sdgs", "summerconference", "esg", "美化活動", "クリーンアップ", "交通安全", "防災", "寄付",
+	];
+	if (esgKeywords.some((kw) => s.includes(kw) || t.includes(kw)) || topic.includes("esg") || topic.includes("sdgs")) {
+		return "ESG";
+	}
+	const peopleKeywords = [
+		"people", "interview", "staff", "mechanic", "craft", "職人", "社員", "インタビュー",
+		"ストーリー", "story", "マイスター", "junior_high", "work-experience", "international-employee",
+		"fire-department", "mochitsuki", "餅つき", "交流会", "感謝状", "職場体験", "alpina-heritage", "rolls-royce-bespoke",
+	];
+	if (peopleKeywords.some((kw) => s.includes(kw) || t.includes(kw)) || topic === "people") {
+		return "People";
+	}
+	return "Cars";
+}
+
+// マガジンコレクションから関連最新記事4件を動的取得
+let relatedArticles: Array<{
+	title: string;
+	date: string;
+	category: string;
+	brand: string;
+	url: string;
+	img: string;
+}> = [];
+
+try {
+	const magResult = await getEmDashCollection("magazine" as any, {
+		orderBy: { published_at: "desc" },
+		limit: 100,
+	});
+	if (magResult?.entries && magResult.entries.length > 0) {
+		const entries = magResult.entries;
+		let selectedEntries: any[] = [];
+
+		if (slug === "nicole-automobiles") {
+			selectedEntries = entries
+				.filter((entry: any) => {
+					const s = (entry.id || entry.slug || "").toLowerCase();
+					const t = (entry.data?.title || entry.title || "").toLowerCase();
+					return s.includes("alpina") || t.includes("alpina") || t.includes("アルピナ") || s.includes("buchloe");
+				})
+				.slice(0, 4);
+		} else if (slug === "nicole-cars") {
+			const exclusive = entries.filter((entry: any) => {
+				const s = (entry.id || entry.slug || "").toLowerCase();
+				const t = (entry.data?.title || entry.title || "").toLowerCase();
+				const isBmwOrMini = s.includes("bmw") || s.includes("mini") || t.includes("bmw") || t.includes("mini");
+				const isExcl = !s.includes("ferrari") && !s.includes("rolls-royce") && !t.includes("フェラーリ") && !t.includes("ロールス");
+				return isBmwOrMini && isExcl;
+			});
+			selectedEntries = (
+				exclusive.length >= 4
+					? exclusive
+					: entries.filter((e: any) => {
+							const s = (e.id || e.slug || "").toLowerCase();
+							const t = (e.data?.title || e.title || "").toLowerCase();
+							return s.includes("bmw") || s.includes("mini") || t.includes("bmw") || t.includes("mini");
+						})
+			).slice(0, 4);
+		} else if (slug === "nicole-competizione") {
+			const exclusive = entries.filter((entry: any) => {
+				const s = (entry.id || entry.slug || "").toLowerCase();
+				const t = (entry.data?.title || entry.title || "").toLowerCase();
+				const isFerrari = s.includes("ferrari") || t.includes("ferrari") || t.includes("フェラーリ");
+				const isMixed = s.includes("bmw") || s.includes("mini") || t.includes("bmw") || t.includes("mini");
+				return isFerrari && !isMixed;
+			});
+			selectedEntries = (
+				exclusive.length >= 4
+					? exclusive
+					: entries.filter((e: any) => {
+							const s = (e.id || e.slug || "").toLowerCase();
+							const t = (e.data?.title || e.title || "").toLowerCase();
+							return s.includes("ferrari") || t.includes("ferrari") || t.includes("フェラーリ");
+						})
+			).slice(0, 4);
+		} else if (slug === "nicole-motorcars") {
+			const strict = entries.filter((entry: any) => {
+				const s = (entry.id || entry.slug || "").toLowerCase();
+				const t = (entry.data?.title || entry.title || "").toLowerCase();
+				return s.includes("rolls-royce") || s.includes("rollsroyce") || t.includes("ロールス") || t.includes("rolls-royce");
+			});
+			selectedEntries = (
+				strict.length >= 4
+					? strict
+					: entries.filter((e: any) => {
+							const s = (e.id || e.slug || "").toLowerCase();
+							const t = (e.data?.title || e.title || "").toLowerCase();
+							return s.includes("rolls") || t.includes("ロールス");
+						})
+			).slice(0, 4);
+		} else {
+			const groupEntries = entries.filter((entry: any) => {
+				const s = (entry.id || entry.slug || "").toLowerCase();
+				const t = (entry.data?.title || entry.title || "").toLowerCase();
+				return s.includes("nicole") || s.includes("welcome") || s.includes("award") || t.includes("ニコル") || t.includes("グループ") || t.includes("認定中古車");
+			});
+			selectedEntries = (groupEntries.length >= 4 ? groupEntries : entries).slice(0, 4);
+		}
+
+		const entryIds = selectedEntries.map((e: any) => e.data?.id || e.id).filter(Boolean);
+		let categoryTermsByEntry = new Map<string, any[]>();
+		try {
+			if (entryIds.length > 0) {
+				categoryTermsByEntry = await getTermsForEntries("magazine", entryIds, "category");
+			}
+		} catch {}
+
+		relatedArticles = selectedEntries.map((entry: any) => {
+			const artSlug = entry.id || entry.slug;
+			const title = entry.data?.title || entry.title || config.defaultArticleTitle;
+			const entryDbId = entry.data?.id || entry.id;
+			const publishedAt = new Date(entry.data?.publishedAt ?? entry.data?.createdAt ?? entry.published_at ?? 0).getTime() || 0;
+			const dateStr = publishedAt
+				? new Date(publishedAt).toLocaleDateString("sv-SE", { timeZone: "Asia/Tokyo" }).replace(/-/g, ".")
+				: config.defaultArticleDate;
+
+			let imgPath = entry.data?.featured_image?.src || entry.featured_image?.src || config.defaultArticleImage;
+			if (imgPath.includes("nicole.co.jp/wp/wp-content")) {
+				imgPath = imgPath.replace(/https?:\/\/[^\/]+\/wp\/wp-content/, "/uploads/wp");
+			}
+
+			const assignedCategories = (categoryTermsByEntry.get(entryDbId) || []).map((term: any) => term.label).filter(Boolean);
+			const inferredCat = determineArticleCategory({ slug: artSlug, title, topic: entry.data?.topic || entry.topic });
+			const category = assignedCategories.length > 0 ? assignedCategories[0] : inferredCat;
+
+			const brand =
+				slug === "nicole-cars"
+					? artSlug.includes("mini") || title.toLowerCase().includes("mini")
+						? "MINI"
+						: "BMW"
+					: config.defaultArticleBrand;
+
+			return {
+				title,
+				date: dateStr,
+				category,
+				brand,
+				url: `/magazine/${artSlug}/`,
+				img: imgPath,
+			};
+		});
+	}
+} catch {}
+
+if (relatedArticles.length === 0) {
+	relatedArticles = config.fallbackArticles;
+}
+
+// 6. サブナビゲーション構築
+const subnavItems: SubnavItem[] = [
+	{ label: "会社紹介", href: "#about" },
+	...(parsedContent.length > 0 ? [{ label: "詳細情報", href: "#additional-content" }] : []),
+	{ label: config.facilitiesNavLabel, href: `#${config.facilitiesSectionId}` },
+	{ label: "会社基本データ", href: "#profile" },
+	...(resolvedAwards.length > 0 ? [{ label: "受賞実績", href: "#awards" }] : []),
+	...(galleryItems.length > 0 ? [{ label: "ギャラリー", href: "#gallery" }] : []),
+	{ label: "関連記事", href: "#articles" },
+];
+
+// 7. Schema.org 構造化データ（JSON-LD）
+const canonicalUrl = `https://www.nicole.co.jp/corporate/${slug}`;
+const orgSchema: Record<string, unknown> = {
+	"@type": config.orgType,
+	"@id": `${canonicalUrl}/#organization`,
+	name: config.defaultTitle,
+	alternateName: config.orgAlternateName,
+	url: canonicalUrl,
+	telephone: config.orgTelephone,
+	address: {
+		"@type": "PostalAddress",
+		postalCode: config.orgPostalCode,
+		addressRegion: config.orgAddressRegion,
+		addressLocality: config.orgAddressLocality,
+		streetAddress: config.orgStreetAddress,
+	},
+	parentOrganization: {
+		"@type": "Organization",
+		name: "ニコル・グループ",
+		url: "https://www.nicole.co.jp/",
+	},
+};
+if (config.orgLogo) orgSchema.logo = config.orgLogo;
+if (config.orgImage) orgSchema.image = config.orgImage;
+
+const jsonLd = {
+	"@context": "https://schema.org",
+	"@graph": [
+		{
+			"@type": "AboutPage",
+			"@id": `${canonicalUrl}/#webpage`,
+			url: canonicalUrl,
+			name: pageTitle,
+			description: pageDescription,
+			breadcrumb: { "@id": `${canonicalUrl}/#breadcrumb` },
+		},
+		{
+			"@type": "BreadcrumbList",
+			"@id": `${canonicalUrl}/#breadcrumb`,
+			itemListElement: [
+				{ "@type": "ListItem", position: 1, name: "HOME", item: "https://www.nicole.co.jp/" },
+				{ "@type": "ListItem", position: 2, name: "会社概要", item: "https://www.nicole.co.jp/corporate" },
+				{ "@type": "ListItem", position: 3, name: config.defaultTitle, item: canonicalUrl },
+			],
+		},
+		orgSchema,
+	],
+};
+
+const totalNetworkCount = networkSections.reduce((sum, sec) => sum + sec.locations.length, 0);
+---
+
+<NicoleLayout title={pageTitle} description={pageDescription}>
+	<Fragment slot="head">
+		<script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+	</Fragment>
+
+	<main class="corporate-magazine-main">
+		<!-- 1. HERO COVER -->
+		<PageHero
+			imageSrc={heroImageSrc}
+			imageAlt={config.heroAlt}
+			breadcrumbs={[
+				{ label: "HOME", href: "/" },
+				{ label: "会社概要", href: "/corporate" },
+				{ label: companyTitle },
+			]}
+			title={companyTitle}
+			subnav={subnavItems}
+		>
+			<Fragment slot="subtitle">
+				{heroPhrase
+					.split("。")
+					.filter(Boolean)
+					.map((phrase: string) => (
+						<span class="corp-hero__phrase">{phrase}。</span>
+					))}
+			</Fragment>
+		</PageHero>
+
+		<!-- 2. 会社紹介（ABOUT & PHILOSOPHY） -->
+		<section id="about" class="corp-section corp-section--bordered">
+			<div class="corp-container">
+				<div class="corp-narrative-grid">
+					<div class="corp-narrative-visual">
+						<div class="corp-narrative-card">
+							<img
+								src={aboutImageSrc}
+								alt={aboutImageCaption}
+								class="corp-narrative-img"
+								width="1024"
+								height="683"
+								loading="lazy"
+								decoding="async"
+							/>
+						</div>
+					</div>
+
+					<div class="corp-narrative-content">
+						<header class="corp-section-header">
+							<h2 class="corp-section-title" set:html={aboutTitle} />
+							<p class="corp-section-lead">{aboutLead}</p>
+						</header>
+
+						<div class="corp-narrative-body">
+							{aboutText.split("\n\n").map((para: string) => (
+								<p>{para}</p>
+							))}
+						</div>
+					</div>
+				</div>
+			</div>
+		</section>
+
+		<!-- 自由ブロック（Portable Text: 管理画面から自由に追加・上下並び替え可能） -->
+		{parsedContent.length > 0 && (
+			<section id="additional-content" class="corp-section corp-section--bordered">
+				<div class="corp-container">
+					<div class="corp-additional-blocks">
+						<RichPortableText value={parsedContent} />
+					</div>
+				</div>
+			</section>
+		)}
+
+		<!-- 3. 拠点案内（ショールーム / 拠点ネットワーク / オフィス） -->
+		<section id={config.facilitiesSectionId} class="corp-section corp-section--bordered">
+			<div class="corp-container">
+				<header class="corp-section-header">
+					<h2 class="corp-section-title">{config.facilitiesTitle}</h2>
+					<p class="corp-section-subtitle">{config.facilitiesSubtitle}</p>
+				</header>
+
+				{config.facilitiesMode === "network" ? (
+					<div class="corp-network-stack">
+						{networkSections.map((sec) => (
+							<div class="corp-network-group">
+								<div class="corp-network-group__header">
+									<h3 class="corp-network-group__title">{sec.category}</h3>
+									<span class="corp-network-group__sub">{sec.categorySub}</span>
+								</div>
+
+								<div class="corp-locations-grid">
+									{sec.locations.map((loc) => (
+										<article class="corp-loc-card">
+											<div class="corp-loc-card__media">
+												<img
+													src={loc.image}
+													alt={`${loc.name} 外観写真`}
+													class="corp-loc-card__img"
+													loading="lazy"
+													decoding="async"
+												/>
+											</div>
+
+											<div class="corp-loc-card__content">
+												<h4 class="corp-loc-card__name">{loc.name}</h4>
+												<p class="corp-loc-card__addr">
+													<span class="corp-loc-card__postal">{loc.postal}</span><br />
+													{loc.address}
+												</p>
+
+												<dl class="corp-loc-card__meta">
+													<div class="corp-loc-card__row">
+														<dt>TEL</dt>
+														<dd>
+															<a href={`tel:${loc.tel.replace(/[^0-9]/g, "")}`} class="corp-loc-card__tel">
+																{loc.tel}
+															</a>
+															{loc.fax && <span class="corp-loc-card__fax">/ FAX：{loc.fax}</span>}
+														</dd>
+													</div>
+													<div class="corp-loc-card__row">
+														<dt>営業時間</dt>
+														<dd>{loc.hours}</dd>
+													</div>
+													<div class="corp-loc-card__row">
+														<dt>定休日</dt>
+														<dd>{loc.closed}</dd>
+													</div>
+												</dl>
+
+												<div class="corp-loc-card__actions">
+													<MapBadge href={loc.mapUrl} title="Googleマップで地図を見る" ariaLabel={`${loc.name}の地図をGoogleマップで開く`} />
+												</div>
+											</div>
+										</article>
+									))}
+								</div>
+							</div>
+						))}
+					</div>
+				) : (
+					<div class="corp-showrooms-stack">
+						{facilities.map((fac) => (
+							<div class="corp-showroom-grid">
+								<div class="corp-showroom-visual">
+									<div class="corp-showroom-photo-wrap">
+										<img
+											src={fac.image}
+											alt={`${fac.name} 外観写真`}
+											class="corp-showroom-photo"
+											loading="lazy"
+											decoding="async"
+										/>
+									</div>
+								</div>
+
+								<div class="corp-showroom-info">
+									<header class="corp-showroom-header">
+										<div>
+											<span class="corp-showroom-type">{fac.type}</span>
+											<h3 class="corp-showroom-name">{fac.name}</h3>
+										</div>
+									</header>
+
+									{config.showFacilityDesc && fac.desc && (
+										<p class="corp-showroom-desc">{fac.desc}</p>
+									)}
+
+									<dl class="corp-showroom-details">
+										<div class="corp-showroom-row">
+											<dt class="corp-showroom-dt">所在地</dt>
+											<dd class="corp-showroom-dd">
+												<span>{fac.postal} {fac.address}</span>
+												<MapBadge href={fac.mapUrl} title="Googleマップで地図を見る" ariaLabel={`${fac.name}の地図をGoogleマップで開く`} />
+											</dd>
+										</div>
+
+										<div class="corp-showroom-row">
+											<dt class="corp-showroom-dt">連絡先</dt>
+											<dd class="corp-showroom-dd">
+												<div class="corp-showroom-contacts">
+													<a href={`tel:${fac.tel.replace(/[^0-9]/g, "")}`} class="corp-tel-link">TEL：{fac.tel}</a>
+													{fac.fax && <span class="corp-contact-sep">/</span>}
+													{fac.fax && <span class="corp-fax-text">FAX：{fac.fax}</span>}
+												</div>
+											</dd>
+										</div>
+
+										<div class="corp-showroom-row">
+											<dt class="corp-showroom-dt">営業時間</dt>
+											<dd class="corp-showroom-dd">{fac.hours}</dd>
+										</div>
+
+										<div class="corp-showroom-row">
+											<dt class="corp-showroom-dt">定休日</dt>
+											<dd class="corp-showroom-dd">{fac.closed}</dd>
+										</div>
+									</dl>
+								</div>
+							</div>
+						))}
+					</div>
+				)}
+
+				{config.actionBanner && (
+					<div class="corp-brand-action-banner">
+						<div class="corp-brand-action-banner__inner">
+							<div>
+								<h3 class="corp-brand-action-title">{config.actionBanner.title}</h3>
+								<p class="corp-brand-action-desc">{config.actionBanner.desc}</p>
+							</div>
+							<div class="corp-brand-action-links">
+								{config.actionBanner.links.map((link) => (
+									<a
+										href={link.href}
+										target="_blank"
+										rel="noopener noreferrer"
+										class={`corp-btn corp-btn--${link.variant}`}
+									>
+										<span>{link.label}</span>
+										<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="arrow-svg" aria-hidden="true">
+											<path d="M5 12h14M12 5l7 7-7 7" />
+										</svg>
+									</a>
+								))}
+							</div>
+						</div>
+					</div>
+				)}
+			</div>
+		</section>
+
+		<!-- 4. 会社基本データ -->
+		<section id="profile" class="corp-section corp-section--bordered">
+			<div class="corp-container">
+				<header class="corp-section-header">
+					<h2 class="corp-section-title">会社基本データ</h2>
+					<p class="corp-section-subtitle">{companyTitle}の企業概要データです。</p>
+				</header>
+
+				<div class="corp-profile-card">
+					<table class="corp-profile-table">
+						<tbody>
+							<tr>
+								<th scope="row">会社名</th>
+								<td>{companyTitle}（{companyNameEn}）</td>
+							</tr>
+							<tr>
+								<th scope="row">設立</th>
+								<td>{established}</td>
+							</tr>
+							<tr>
+								<th scope="row">代表者</th>
+								<td>{representative}</td>
+							</tr>
+							<tr>
+								<th scope="row">所在地</th>
+								<td>
+									<span>{postal} {address}</span>
+									{primaryFacility?.mapUrl && (
+										<MapBadge href={primaryFacility.mapUrl} title="Googleマップで地図を見る" ariaLabel="本社の地図をGoogleマップで開く" />
+									)}
+								</td>
+							</tr>
+							<tr>
+								<th scope="row">電話番号</th>
+								<td>{telDisplay}</td>
+							</tr>
+							<tr>
+								<th scope="row">事業内容</th>
+								<td>
+									<ul class="corp-business-list">
+										{businessList.map((item: string) => (
+											<li>{item}</li>
+										))}
+									</ul>
+								</td>
+							</tr>
+
+							{config.facilitiesMode === "network" && config.profileAreaLabel && (
+								<tr>
+									<th scope="row">運営拠点</th>
+									<td>
+										<span class="corp-facility-summary">全{totalNetworkCount}拠点（{config.profileAreaLabel}）</span>
+										<ul class="corp-profile-facilities">
+											{networkSections.map((sec) => (
+												<li>
+													<span class="corp-facility-type">{sec.category}：</span>
+													<strong class="corp-facility-name">{sec.locations.map((l) => l.name).join(" / ")}</strong>
+												</li>
+											))}
+										</ul>
+									</td>
+								</tr>
+							)}
+
+							{config.facilitiesMode === "stack" && config.profileAreaLabel && facilities.length > 0 && (
+								<tr>
+									<th scope="row">運営拠点</th>
+									<td>
+										<span class="corp-facility-summary">全{facilities.length}拠点（{config.profileAreaLabel}）</span>
+										<ul class="corp-profile-facilities">
+											{facilities.map((fac) => (
+												<li>
+													<span class="corp-facility-type">{fac.type}：</span>
+													<strong class="corp-facility-name">{fac.name}</strong>
+													<span class="corp-facility-addr">（{fac.postal} {fac.address}）</span>
+													<MapBadge href={fac.mapUrl} title="Googleマップで地図を見る" ariaLabel={`${fac.name}の地図をGoogleマップで開く`} />
+												</li>
+											))}
+										</ul>
+									</td>
+								</tr>
+							)}
+
+							{config.profileBrandLabel && (
+								<tr>
+									<th scope="row">取扱ブランド</th>
+									<td>{config.profileBrandLabel}</td>
+								</tr>
+							)}
+
+							<tr>
+								<th scope="row">関連ページ</th>
+								<td>
+									<div class="corp-related-links">
+										<a href="/corporate" class="corp-inline-link">会社概要（グループ総合）</a>
+										<span class="corp-inline-link-sep">/</span>
+										<a href="/philosophy" class="corp-inline-link">企業理念</a>
+										<span class="corp-inline-link-sep">/</span>
+										<a href="/locations" class="corp-inline-link">グループ拠点一覧</a>
+										<span class="corp-inline-link-sep">/</span>
+										<a href="/magazine" class="corp-inline-link">Web Magazine</a>
+									</div>
+								</td>
+							</tr>
+						</tbody>
+					</table>
+				</div>
+			</div>
+		</section>
+
+		<!-- 5. 受賞実績（AWARDS） -->
+		{resolvedAwards.length > 0 && (
+			<section id="awards" class="corp-section corp-section--bordered">
+				<div class="corp-container">
+					<header class="corp-section-header">
+						<h2 class="corp-section-title">受賞実績</h2>
+						{config.awardsSubtitle && (
+							<p class="corp-section-subtitle">{config.awardsSubtitle}</p>
+						)}
+					</header>
+
+					{config.awardsLayout === "featured" ? (
+						<div class="corp-awards-panel">
+							{resolvedAwards.map((award) => (
+								<div class="corp-award-card corp-award-card--featured">
+									<div class="corp-award-card__content">
+										<span class="corp-award-card__badge">{award.badge}</span>
+										<h3 class="corp-award-card__title">{award.title}</h3>
+										<p class="corp-award-card__desc">{award.desc}</p>
+									</div>
+								</div>
+							))}
+						</div>
+					) : (
+						<div class="corp-awards-grid">
+							{resolvedAwards.map((award) => (
+								<div class="corp-award-card">
+									{typeof award.svgIndex === "number" && (
+										<div class="corp-award-card__wreath" set:html={svgs[award.svgIndex]} />
+									)}
+									<div class="corp-award-card__info">
+										<div class="corp-award-card__badge-tag">{award.badge}</div>
+										<h3 class="corp-award-card__title">{award.title}</h3>
+										<p class="corp-award-card__desc">{award.desc}</p>
+									</div>
+								</div>
+							))}
+						</div>
+					)}
+				</div>
+			</section>
+		)}
+
+		<!-- 6. ギャラリー（GALLERY - カルーセルスライダー） -->
+		{galleryItems.length > 0 && (
+			<section id="gallery" class="corp-section corp-section--bordered">
+				<div class="corp-container">
+					<header class="corp-section-header">
+						<h2 class="corp-section-title">ギャラリー</h2>
+						<p class="corp-section-subtitle">{config.gallerySubtitle}</p>
+					</header>
+
+					<div class="corp-slider-wrapper">
+						<div class="corp-slider-viewport">
+							<div class="corp-slider-track" id="corpSliderTrack">
+								{galleryItems.map((item, idx) => (
+									<div class={`corp-slider-slide ${idx === 0 ? "is-active" : ""}`} data-slide-index={idx}>
+										<div class="corp-slider-media">
+											<img
+												src={item.src}
+												alt={item.alt}
+												class="corp-slider-img"
+												loading={idx === 0 ? "eager" : "lazy"}
+												decoding="async"
+											/>
+											<span class="corp-slider-badge">
+												{item.num} / {String(galleryItems.length).padStart(2, "0")}
+											</span>
+										</div>
+										<div class="corp-slider-caption">
+											<h3 class="corp-slider-title">{item.title}</h3>
+											<p class="corp-slider-desc">{item.caption}</p>
+										</div>
+									</div>
+								))}
+							</div>
+
+							<button type="button" class="corp-slider-btn corp-slider-btn--prev" id="corpSliderPrev" aria-label="前の写真へ">
+								<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+									<polyline points="15 18 9 12 15 6"></polyline>
+								</svg>
+							</button>
+							<button type="button" class="corp-slider-btn corp-slider-btn--next" id="corpSliderNext" aria-label="次の写真へ">
+								<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+									<polyline points="9 18 15 12 9 6"></polyline>
+								</svg>
+							</button>
+						</div>
+
+						<div class="corp-slider-thumbs" id="corpSliderThumbs" role="tablist" aria-label="サムネイル一覧">
+							{galleryItems.map((item, idx) => (
+								<button
+									type="button"
+									class={`corp-slider-thumb ${idx === 0 ? "is-active" : ""}`}
+									data-thumb-index={idx}
+									aria-label={`スライド ${idx + 1} (${item.title}) を表示`}
+								>
+									<img src={item.src} alt={item.title} class="corp-slider-thumb-img" loading="lazy" decoding="async" />
+								</button>
+							))}
+						</div>
+					</div>
+				</div>
+			</section>
+		)}
+
+		<!-- 7. 関連記事（RELATED ARTICLES） -->
+		<section id="articles" class="corp-section">
+			<div class="corp-container">
+				<header class="corp-section-header">
+					<h2 class="corp-section-title">関連記事</h2>
+					<p class="corp-section-subtitle">{config.articlesSubtitle}</p>
+				</header>
+
+				<div class="corp-articles-grid">
+					{relatedArticles.map((art) => (
+						<ArticleCard
+							title={art.title}
+							url={art.url}
+							image={art.img}
+							date={art.date}
+							topic={art.category}
+							brand={art.brand}
+							showBrandPill={false}
+						/>
+					))}
+				</div>
+			</div>
+		</section>
+	</main>
+</NicoleLayout>
+
+<script is:inline>
+	document.addEventListener("DOMContentLoaded", function () {
+		const track = document.getElementById("corpSliderTrack");
+		const prevBtn = document.getElementById("corpSliderPrev");
+		const nextBtn = document.getElementById("corpSliderNext");
+		const thumbs = document.querySelectorAll(".corp-slider-thumb");
+		const slides = document.querySelectorAll(".corp-slider-slide");
+
+		if (track && prevBtn && nextBtn && slides.length > 0) {
+			let currentIndex = 0;
+			const total = slides.length;
+
+			function goToSlide(idx) {
+				currentIndex = (idx + total) % total;
+				track.style.transform = `translateX(-${currentIndex * 100}%)`;
+
+				slides.forEach((s, i) => {
+					if (i === currentIndex) s.classList.add("is-active");
+					else s.classList.remove("is-active");
+				});
+
+				thumbs.forEach((t, i) => {
+					if (i === currentIndex) {
+						t.classList.add("is-active");
+						t.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "nearest" });
+					} else {
+						t.classList.remove("is-active");
+					}
+				});
+			}
+
+			prevBtn.addEventListener("click", () => goToSlide(currentIndex - 1));
+			nextBtn.addEventListener("click", () => goToSlide(currentIndex + 1));
+
+			thumbs.forEach((thumb) => {
+				thumb.addEventListener("click", () => {
+					const idx = parseInt(thumb.getAttribute("data-thumb-index") || "0", 10);
+					goToSlide(idx);
+				});
+			});
+		}
+	});
+</script>

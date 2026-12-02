@@ -159,16 +159,23 @@ import "../styles/entrance-motion.css";
 			width: 100% !important;
 		}
 
-		/* 2. 全体的な見出し・本文の不自然な改行・単語分断・孤立文字防止（デザイン原則順守） */
+		/* 2. 全体的な見出し・本文の不自然な改行・単語分断・孤立文字防止（原則7準拠） */
 		h1, h2, h3, h4, h5, h6,
 		.nicole-banner-heading,
 		.bmw-insights-title,
 		.nicole-group-title,
 		.nicole-brand-title {
-			text-wrap: balance;
-			overflow-wrap: break-word !important;
-			word-break: auto-phrase !important;
-			line-break: strict !important;
+			overflow-wrap: break-word;
+			word-break: auto-phrase;
+			line-break: strict;
+		}
+
+		@media (max-width: 768px) {
+			h2, h3, h4, h5, h6 {
+				word-break: normal;
+				line-break: strict;
+				text-wrap: wrap;
+			}
 		}
 
 		p, .nicole-banner-desc, .nicole-we-are-body {
@@ -218,7 +225,6 @@ import "../styles/entrance-motion.css";
 
 	<NicoleFloatingDock />
 	<DevMobilePreview />
-	<script is:inline src="/scripts/lenis.min.js"></script>
-	<script is:inline src="/scripts/entrance-motion-init.js"></script>
+	<script is:inline src="/scripts/entrance-motion-init.js?v=2"></script>
 </body>
 </html>

@@ -638,6 +638,19 @@ body:has(.corporate-magazine-main) .ast-container {
 		max-width: 100%;
 	}
 
+	.corp-awards-grid {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+		gap: 24px;
+	}
+
+	@media (max-width: 768px) {
+		.corp-awards-grid {
+			grid-template-columns: 1fr;
+			gap: 16px;
+		}
+	}
+
 	.corp-award-card {
 		display: flex;
 		flex-direction: column;
@@ -648,12 +661,102 @@ body:has(.corporate-magazine-main) .ast-container {
 		border-radius: var(--radius-card, 4px);
 		backdrop-filter: blur(12px);
 		-webkit-backdrop-filter: blur(12px);
+		transition: all 0.3s ease;
+		min-width: 0;
+		box-sizing: border-box;
+	}
+
+	.corp-awards-grid .corp-award-card {
+		flex-direction: row;
+		align-items: center;
+		gap: 24px;
+		padding: 28px 26px;
+	}
+
+	.corp-awards-grid .corp-award-card:hover {
+		background: rgba(255, 255, 255, 0.05);
+		border-color: rgba(255, 255, 255, 0.22);
+		transform: translateY(-2px);
 	}
 
 	@media (max-width: 768px) {
 		.corp-award-card {
 			padding: 28px 24px;
 		}
+		.corp-awards-grid .corp-award-card {
+			padding: 22px 18px;
+			gap: 16px;
+		}
+	}
+
+	.corp-award-card__wreath {
+		width: 96px;
+		height: 96px;
+		flex-shrink: 0;
+		color: #ffffff;
+		opacity: 0.95;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		overflow: hidden;
+	}
+
+	@media (max-width: 768px) {
+		.corp-award-card__wreath {
+			width: 76px;
+			height: 76px;
+		}
+	}
+
+	@media (max-width: 480px) {
+		.corp-award-card__wreath {
+			width: 64px;
+			height: 64px;
+		}
+	}
+
+	.corp-award-card__wreath svg {
+		width: 100%;
+		height: 100%;
+		max-width: 100%;
+		max-height: 100%;
+		display: block;
+		fill: currentColor;
+	}
+
+	.corp-award-card__info {
+		display: flex;
+		flex-direction: column;
+		flex: 1;
+		min-width: 0;
+	}
+
+	.corp-award-card__badge-tag {
+		align-self: flex-start;
+		font-size: 11.5px;
+		font-weight: 700;
+		padding: 4px 10px;
+		border-radius: var(--radius-meta, 0);
+		background: #E60012;
+		border: none;
+		color: #ffffff;
+		margin-bottom: 10px;
+		letter-spacing: 0.04em;
+		display: inline-block;
+		max-width: 100%;
+		white-space: nowrap;
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
+
+	.corp-awards-grid .corp-award-card__title {
+		font-size: clamp(17px, 1.5vw, 20px);
+		margin: 0 0 10px 0;
+	}
+
+	.corp-awards-grid .corp-award-card__desc {
+		font-size: 13.5px;
+		line-height: 1.75;
 	}
 
 	.corp-award-card__badge {
@@ -814,6 +917,7 @@ body:has(.corporate-magazine-main) .ast-container {
 	/* サムネイル一覧 */
 	.corp-slider-thumbs {
 		display: flex;
+		justify-content: center;
 		gap: 12px;
 		margin-top: 18px;
 		overflow-x: auto;

@@ -2,6 +2,7 @@
 // src/pages/corporate.astro
 // ニコル・グループ 会社概要（Nicole Connect マガジン同等の黒背景エディトリアルデザイン）
 import NicoleLayout from "../layouts/NicoleLayout.astro";
+import PageHero from "../components/PageHero.astro";
 import svgs from "../data/corporate-svgs.json";
 
 const pageTitle = "会社概要 | Nicole Group 公式";
@@ -119,6 +120,12 @@ const awardsList = [
 		badge: "2年連続受賞",
 		desc: "設立10年目の2024年に初の日本最優秀ディーラーを獲得後、2025年にも2年連続となる栄冠を獲得。",
 		svgIndex: 17
+	},
+	{
+		title: "フェラーリ サービス部門 世界一",
+		badge: "2025年度 世界一",
+		desc: "世界60以上の市場で展開されるフェラーリ正規ディーラーにおいて、2025年度サービス部門最高賞「Global Top Service Dealer Award 2025」を受賞。",
+		svgIndex: 34
 	}
 ];
 
@@ -259,48 +266,29 @@ const jsonLd = {
 
 	<main class="corporate-magazine-main">
 		<!-- 1. HERO COVER（元のDSC3504.jpg背景画像を活かした映画的大判カバー） -->
-		<header class="corp-hero">
-			<div class="corp-hero__media">
-				<img 
-					src="/uploads/2026/02/DSC3504.jpg" 
-					alt="ニコル・グループ 会社概要" 
-					class="corp-hero__img" 
-					loading="eager" 
-					decoding="async" 
-				/>
-				<div class="corp-hero__gradient"></div>
-				<div class="corp-hero__side-vignette"></div>
-			</div>
-
-			<div class="corp-container corp-hero__inner">
-				<nav class="corp-breadcrumbs" aria-label="パンくずリスト">
-					<ol class="corp-breadcrumbs__list">
-						<li class="corp-breadcrumbs__item"><a href="/" class="corp-breadcrumbs__link">HOME</a></li>
-						<li class="corp-breadcrumbs__separator" aria-hidden="true">/</li>
-						<li class="corp-breadcrumbs__item" aria-current="page">会社概要</li>
-					</ol>
-				</nav>
-
-				<h1 class="corp-hero__title">会社概要</h1>
-				<p class="corp-hero__subtitle">
-					<span class="corp-hero__phrase">東京・神奈川エリアを中心に、</span><span class="corp-hero__phrase">BMW、MINI、Rolls-Royce、Ferrariといった</span><span class="corp-hero__phrase">世界のプレミアム＆ラグジュアリーブランドを展開するニコル・グループ。</span><br class="corp-hero__br" /><span class="corp-hero__phrase">1977年の設立以来、</span><span class="corp-hero__phrase">卓越した実績と品質で</span><span class="corp-hero__phrase">お客様の期待を超える喜びをお届けしています。</span>
-				</p>
-
-				<!-- ページ内クイックナビゲーション -->
-				<nav class="corp-subnav" aria-label="ページ内目次">
-					<ul class="corp-subnav__list">
-						<li><a href="#message" class="corp-subnav__pill">代表メッセージ</a></li>
-						<li><a href="#movie" class="corp-subnav__pill">ブランドムービー</a></li>
-						<li><a href="#structure" class="corp-subnav__pill">5つの事業会社</a></li>
-						<li><a href="#corporatedata" class="corp-subnav__pill">企業データ</a></li>
-						<li><a href="#awards" class="corp-subnav__pill">受賞歴</a></li>
-						<li><a href="#culture" class="corp-subnav__pill">職場環境・福利厚生</a></li>
-						<li><a href="#faq" class="corp-subnav__pill">よくあるご質問</a></li>
-						<li><a href="#profile" class="corp-subnav__pill">会社基本データ</a></li>
-					</ul>
-				</nav>
-			</div>
-		</header>
+		<PageHero
+			imageSrc="/uploads/2026/02/DSC3504.jpg"
+			imageAlt="ニコル・グループ 会社概要"
+			breadcrumbs={[
+				{ label: "HOME", href: "/" },
+				{ label: "会社概要" },
+			]}
+			title="会社概要"
+			subnav={[
+				{ label: "代表メッセージ", href: "#message" },
+				{ label: "ブランドムービー", href: "#movie" },
+				{ label: "5つの事業会社", href: "#structure" },
+				{ label: "企業データ", href: "#corporatedata" },
+				{ label: "受賞歴", href: "#awards" },
+				{ label: "職場環境・福利厚生", href: "#culture" },
+				{ label: "よくあるご質問", href: "#faq" },
+				{ label: "会社基本データ", href: "#profile" },
+			]}
+		>
+			<Fragment slot="subtitle">
+				<span class="corp-hero__phrase">東京・神奈川エリアを中心に、</span><span class="corp-hero__phrase">BMW、MINI、Rolls-Royce、Ferrariといった</span><span class="corp-hero__phrase">世界のプレミアム＆ラグジュアリーブランドを展開するニコル・グループ。</span><br class="corp-hero__br" /><span class="corp-hero__phrase">1977年の設立以来、</span><span class="corp-hero__phrase">卓越した実績と品質で</span><span class="corp-hero__phrase">お客様の期待を超える喜びをお届けしています。</span>
+			</Fragment>
+		</PageHero>
 
 		<!-- 2. 代表メッセージ -->
 		<section id="message" class="corp-section">
@@ -1320,7 +1308,7 @@ const jsonLd = {
 		gap: 20px;
 	}
 
-	@media (max-width: 1100px) {
+	@media (max-width: 1180px) {
 		.corp-stats-grid {
 			grid-template-columns: repeat(2, 1fr);
 		}
@@ -1346,6 +1334,13 @@ const jsonLd = {
 		transition: all 0.3s ease;
 	}
 
+	@media (max-width: 1380px) and (min-width: 1181px) {
+		.corp-stat-card {
+			padding: 22px 16px;
+			gap: 14px;
+		}
+	}
+
 	.corp-stat-card:hover {
 		background: rgba(255, 255, 255, 0.05);
 		border-color: rgba(255, 255, 255, 0.22);
@@ -1368,6 +1363,13 @@ const jsonLd = {
 		box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
 	}
 
+	@media (max-width: 1380px) and (min-width: 1181px) {
+		.corp-stat-card__badge {
+			width: 80px;
+			height: 80px;
+		}
+	}
+
 	@media (max-width: 540px) {
 		.corp-stat-card__badge {
 			width: 82px;
@@ -1384,6 +1386,7 @@ const jsonLd = {
 	.corp-stat-card__content {
 		display: flex;
 		flex-direction: column;
+		min-width: 0;
 	}
 
 	.corp-stat-card__figure {
@@ -1412,11 +1415,15 @@ const jsonLd = {
 		font-weight: 700;
 		color: #ffffff;
 		margin-bottom: 2px;
+		word-break: auto-phrase;
+		line-break: strict;
 	}
 
 	.corp-stat-card__sub {
 		font-size: 12px;
 		color: rgba(255, 255, 255, 0.45);
+		word-break: auto-phrase;
+		line-break: strict;
 	}
 
 	/* ============================================================== */

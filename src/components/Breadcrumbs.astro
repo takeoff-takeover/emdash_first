@@ -1,0 +1,85 @@
+---
+/**
+ * Breadcrumbs.astro
+ * サイト共通のパンくずリストコンポーネント
+ */
+export interface BreadcrumbItem {
+	label: string;
+	href?: string;
+	id?: string;
+}
+
+export interface Props {
+	items: BreadcrumbItem[];
+	ariaLabel?: string;
+	class?: string;
+}
+
+const {
+	items,
+	ariaLabel = "パンくずリスト",
+	class: className = "",
+} = Astro.props;
+---
+
+<nav class:list={["nc-breadcrumbs", className]} aria-label={ariaLabel}>
+	<ol class="nc-breadcrumbs__list">
+		{items.map((item, index) => {
+			const isLast = index === items.length - 1;
+			return (
+				<>
+					{index > 0 && (
+						<li class="nc-breadcrumbs__separator" aria-hidden="true">/</li>
+					)}
+					{item.href && !isLast ? (
+						<li class="nc-breadcrumbs__item">
+							<a href={item.href} class="nc-breadcrumbs__link">{item.label}</a>
+						</li>
+					) : (
+						<li
+							class="nc-breadcrumbs__item"
+							aria-current={isLast ? "page" : undefined}
+							id={item.id}
+						>
+							{item.label}
+						</li>
+					)}
+				</>
+			);
+		})}
+	</ol>
+</nav>
+
+<style>
+	.nc-breadcrumbs {
+		margin-bottom: 28px;
+	}
+
+	.nc-breadcrumbs__list {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 8px;
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		font-family: "Helvetica Neue", Helvetica, Arial, -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+		font-size: 12px;
+		letter-spacing: 0.04em;
+		color: rgba(255, 255, 255, 0.5);
+	}
+
+	.nc-breadcrumbs__link {
+		color: rgba(255, 255, 255, 0.7);
+		text-decoration: none;
+		transition: color 0.2s ease;
+	}
+
+	.nc-breadcrumbs__link:hover {
+		color: #ffffff;
+	}
+
+	.nc-breadcrumbs__separator {
+		color: rgba(255, 255, 255, 0.3);
+	}
+</style>

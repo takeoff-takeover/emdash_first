@@ -6,6 +6,7 @@ import { env } from "cloudflare:workers";
 import { DatabaseSync } from "node:sqlite";
 import fs from "node:fs";
 import NicoleLayout from "../layouts/NicoleLayout.astro";
+import PageHero from "../components/PageHero.astro";
 import { isNoticeArticle, isESGArticle } from "../lib/magazinePolicy";
 
 const pageTitle = "ESG / SDGs活動（持続可能な未来への取り組み） | Nicole Group 公式";
@@ -221,37 +222,22 @@ const jsonLd = {
 	</Fragment>
 
 	<main class="esg-page">
-		<!-- 1. ヒーローセクション（会社概要完全準拠：大判写真カバー ＋ 高さ540px ＋ パンくず） -->
-		<header class="esg-hero">
-			<div class="esg-hero__media" aria-hidden="true">
-				<img 
-					src="/uploads/2026/04/DSC8667-scaled.jpg" 
-					alt="" 
-					class="esg-hero__img" 
-					loading="eager" 
-					decoding="async" 
-				/>
-				<div class="esg-hero__gradient"></div>
-				<div class="esg-hero__side-vignette"></div>
-			</div>
-
-			<div class="esg-container esg-hero__inner">
-				<nav class="esg-breadcrumbs" aria-label="パンくずリスト">
-					<ol class="esg-breadcrumbs__list">
-						<li class="esg-breadcrumbs__item"><a href="/" class="esg-breadcrumbs__link">HOME</a></li>
-						<li class="esg-breadcrumbs__separator" aria-hidden="true">/</li>
-						<li class="esg-breadcrumbs__item"><a href="/corporate" class="esg-breadcrumbs__link">会社概要</a></li>
-						<li class="esg-breadcrumbs__separator" aria-hidden="true">/</li>
-						<li class="esg-breadcrumbs__item" aria-current="page">ESG / SDGs活動</li>
-					</ol>
-				</nav>
-
-				<h1 class="esg-hero__title">持続可能な未来への取り組み</h1>
-				<p class="esg-hero__subtitle">
-					<span class="esg-hero__phrase">ニコル・グループは、</span><span class="esg-hero__phrase">半世紀近くにわたり培ってきた信頼と誇りを胸に、</span><br class="esg-hero__br" /><span class="esg-hero__phrase">環境保全、地域社会への貢献、誠実なガバナンス（ESG）を軸とした</span><span class="esg-hero__phrase">持続可能な社会の実現を推進しています。</span>
-				</p>
-			</div>
-		</header>
+		<!-- 1. ヒーローセクション（会社概要完全準拠：大判写真カバー ＋ パンくず） -->
+		<PageHero
+			imageSrc="/uploads/2026/04/DSC8667-scaled.jpg"
+			imageDecorative={true}
+			containerClass="esg-container"
+			breadcrumbs={[
+				{ label: "HOME", href: "/" },
+				{ label: "会社概要", href: "/corporate" },
+				{ label: "ESG / SDGs活動" },
+			]}
+			title="持続可能な未来への取り組み"
+		>
+			<Fragment slot="subtitle">
+				<span class="corp-hero__phrase">ニコル・グループは、</span><span class="corp-hero__phrase">半世紀近くにわたり培ってきた信頼と誇りを胸に、</span><br class="corp-hero__br" /><span class="corp-hero__phrase">環境保全、地域社会への貢献、誠実なガバナンス（ESG）を軸とした</span><span class="corp-hero__phrase">持続可能な社会の実現を推進しています。</span>
+			</Fragment>
+		</PageHero>
 
 		<!-- 2. 導入ステートメント（センター配置・品格あるエディトリアル） -->
 		<section class="esg-intro-section">

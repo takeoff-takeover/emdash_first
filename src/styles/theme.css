@@ -6,7 +6,7 @@
 	color-scheme: dark;
 
 	/* Nicole Group Luxury Dark Palette */
-	--color-bg: #0a0a0c; /* Deep luxury black */
+	--color-bg: #000000; /* Pure luxury black */
 	--color-surface: #141418; /* Surface cards */
 	--color-fill: #1e1e24; /* Button / tag fills */
 	--color-fill-strong: #2a2a32;
@@ -46,7 +46,7 @@
 
 	/* Premium subtle shadows */
 	--shadow-card: 0 0 0 1px var(--color-ring), 0 4px 20px -2px rgba(0, 0, 0, 0.7);
-	--shadow-card-hover: 0 0 0 1px rgba(255, 255 255, 0.18), 0 12px 32px -4px rgba(0, 0, 0, 0.9);
+	--shadow-card-hover: 0 0 0 1px rgba(255, 255, 255, 0.18), 0 12px 32px -4px rgba(0, 0, 0, 0.9);
 
 	/* Typography: Helvetica Neue / Helvetica as Primary Typeface（等幅フォントは完全排除しHelveticaに統一） */
 	--font-body: "Helvetica Neue", Helvetica, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
@@ -66,17 +66,18 @@ h1, h2, h3, h4, h5, h6,
 .cms-notes-title,
 .accordion-summary,
 .cms-col-card__title {
-	word-break: auto-phrase !important;
-	line-break: strict !important;
-	overflow-wrap: break-word !important;
+	word-break: auto-phrase;
+	line-break: strict;
+	overflow-wrap: break-word;
 }
 
 .title-phrase {
-	display: inline-block !important;
+	display: inline;
 }
 
-/* スマホ幅（768px以下）の本文見出し（H2〜H4）はカタカナ長語連続時の過度な右側余白を防ぎ、禁則処理を保ちつつフル幅で自然に折り返す */
+/* スマホ幅（768px以下）の見出し（H2〜H6）はカタカナ長語連続時の過度な右側余白を防ぎ、禁則処理を保ちつつフル幅で自然に折り返す（原則7） */
 @media (max-width: 768px) {
+	h2, h3, h4, h5, h6,
 	:is(.prose, .article-rich-text, .news-rich-text, .cms-page-body) :is(h2, h3, h4, h5, h6) {
 		word-break: normal !important;
 		line-break: strict !important;
@@ -102,7 +103,7 @@ h1, h2, h3, h4, h5, h6,
 	margin: 2.5rem 0 !important;
 	overflow-x: auto !important;
 	-webkit-overflow-scrolling: touch !important;
-	background: #0b0b0e !important;
+	background: #08090b !important;
 	border: 1px solid rgba(255, 255, 255, 0.12) !important;
 	border-radius: 0 !important;
 	box-shadow: 0 8px 30px rgba(0, 0, 0, 0.6) !important;
@@ -117,7 +118,7 @@ table.cms-table {
 	border-collapse: collapse !important;
 	font-size: 0.8125rem !important;
 	line-height: 1.55 !important;
-	background: #0b0b0e !important;
+	background: #08090b !important;
 	color: #e4e4e7 !important;
 	margin: 0 !important;
 }
@@ -193,7 +194,7 @@ table.cms-responsive-table,
 .emdash-table tbody tr,
 .prose table tr,
 .prose table tbody tr {
-	background: #0b0b0e !important;
+	background: #08090b !important;
 	border: none !important;
 }
 

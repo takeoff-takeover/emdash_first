@@ -3,6 +3,7 @@
 // ニコル・グループ プライバシー・ポリシー
 // 会社案内（corporate.astro）準拠：黒ベース（#000000）＆チャコールグレー帯（#08090b）・1440pxワイド1カラム構成
 import NicoleLayout from "../layouts/NicoleLayout.astro";
+import PageHero from "../components/PageHero.astro";
 
 const pageTitle = "プライバシー・ポリシー | Nicole Group 公式";
 const pageDescription = "ニコル・グループの個人情報保護方針、お客様情報の取り扱い方針について定めたプライバシーステートメントです。";
@@ -66,44 +67,25 @@ const jsonLd = {
 
 	<main class="legal-dark-main">
 		<!-- 1. ヒーローヘッダー（会社案内準拠・写真背景＋ダークグラデーション） -->
-		<header class="corp-hero">
-			<div class="corp-hero__media">
-				<img
-					src="/uploads/2026/02/DSC3504.jpg"
-					alt="ニコル・グループ プライバシー・ポリシー"
-					class="corp-hero__img"
-					loading="eager"
-					decoding="async"
-				/>
-				<div class="corp-hero__gradient"></div>
-				<div class="corp-hero__side-vignette"></div>
-			</div>
-
-			<div class="corp-container corp-hero__inner">
-				<nav class="corp-breadcrumbs" aria-label="パンくずリスト">
-					<ol class="corp-breadcrumbs__list">
-						<li class="corp-breadcrumbs__item"><a href="/" class="corp-breadcrumbs__link">HOME</a></li>
-						<li class="corp-breadcrumbs__separator" aria-hidden="true">/</li>
-						<li class="corp-breadcrumbs__item" aria-current="page">プライバシー・ポリシー</li>
-					</ol>
-				</nav>
-
-				<h1 class="corp-hero__title">プライバシー・ポリシー</h1>
-				<p class="corp-hero__subtitle">
-					<span class="corp-hero__phrase">ニコル・グループにおける個人情報保護方針および、</span><span class="corp-hero__phrase">当社グループウェブサイトにおける個人関連情報の取扱いについて定めています。</span>
-				</p>
-
-				<!-- ページ内クイックナビゲーション -->
-				<nav class="corp-subnav" aria-label="ページ内目次">
-					<ul class="corp-subnav__list">
-						<li><a href="#privacy-statement" class="corp-subnav__pill">プライバシー・ステートメント</a></li>
-						<li><a href="#privacy-contact" class="corp-subnav__pill">お問い合わせ・開示請求窓口</a></li>
-						<li><a href="#website-policy" class="corp-subnav__pill">ウェブサイトにおける個人関連情報の取扱い</a></li>
-						<li><a href="#legal-companies" class="corp-subnav__pill">対象会社</a></li>
-					</ul>
-				</nav>
-			</div>
-		</header>
+		<PageHero
+			imageSrc="/uploads/2026/02/DSC3504.jpg"
+			imageAlt="ニコル・グループ プライバシー・ポリシー"
+			breadcrumbs={[
+				{ label: "HOME", href: "/" },
+				{ label: "プライバシー・ポリシー" },
+			]}
+			title="プライバシー・ポリシー"
+			subnav={[
+				{ label: "プライバシー・ステートメント", href: "#privacy-statement" },
+				{ label: "お問い合わせ・開示請求窓口", href: "#privacy-contact" },
+				{ label: "ウェブサイトにおける個人関連情報の取扱い", href: "#website-policy" },
+				{ label: "対象会社", href: "#legal-companies" },
+			]}
+		>
+			<Fragment slot="subtitle">
+				<span class="corp-hero__phrase">ニコル・グループにおける個人情報保護方針および、</span><span class="corp-hero__phrase">当社グループウェブサイトにおける個人関連情報の取扱いについて定めています。</span>
+			</Fragment>
+		</PageHero>
 
 		<!-- 2. 第1部：プライバシー・ステートメント（#000000 ベース） -->
 		<section id="privacy-statement" class="corp-section">

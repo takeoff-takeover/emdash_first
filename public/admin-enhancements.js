@@ -2708,40 +2708,26 @@
 							if (noteContent) texts.push(...String(noteContent).split('\n').filter(Boolean));
 						} else if (blockType.endsWith('cta')) {
 							const alignLabel = data.align === 'left' ? '左寄せ' : data.align === 'right' ? '右寄せ' : data.align === 'full' ? '幅いっぱい' : '中央揃え';
-							const curStyle = data.style || 'secondary';
-							let styleLabel = 'シックブラック';
-							let dotColor = '#141418';
-							let previewBg = '#141418';
+							const rawStyle = data.style || 'secondary';
+							const curStyle = (rawStyle === 'bezel' || rawStyle === 'accent-c' || rawStyle === 'accent-a' || rawStyle === 'brand')
+								? 'primary'
+								: (rawStyle === 'accent-b' || rawStyle === 'dark-red')
+									? 'border-red'
+									: rawStyle;
+
+							let styleLabel = '標準';
+							let previewBg = '#2a2a32';
 							let previewTextColor = '#ffffff';
 							let previewBorder = '1px solid rgba(255,255,255,0.25)';
 
 							if (curStyle === 'primary') {
-								styleLabel = 'アクセントレッド';
-								dotColor = '#e52d27';
-								previewBg = '#e52d27';
-								previewBorder = '1px solid #e52d27';
-							} else if (curStyle === 'blue') {
-								styleLabel = 'ブランドブルー';
-								dotColor = '#0066b1';
-								previewBg = '#0066b1';
-								previewBorder = '1px solid #0066b1';
-							} else if (curStyle === 'white') {
-								styleLabel = 'ピュアホワイト';
-								dotColor = '#ffffff';
-								previewBg = '#ffffff';
-								previewTextColor = '#111111';
-								previewBorder = '1px solid #cccccc';
-							} else if (curStyle === 'outline') {
-								styleLabel = 'アウトライン';
-								dotColor = '#888888';
-								previewBg = 'transparent';
-								previewBorder = '1px solid rgba(255,255,255,0.4)';
-							} else if (curStyle === 'custom') {
-								const hex = data.custom_color || '#333333';
-								styleLabel = `任意カラー (${hex})`;
-								dotColor = hex;
-								previewBg = hex;
-								previewBorder = `1px solid ${hex}`;
+								styleLabel = '真紅';
+								previewBg = '#b81424';
+								previewBorder = '1px solid rgba(255,255,255,0.18)';
+							} else if (curStyle === 'border-red') {
+								styleLabel = '赤枠';
+								previewBg = '#14151a';
+								previewBorder = '1.5px solid #e11d48';
 							}
 
 							ctaPreviewStyles = {
@@ -2749,7 +2735,7 @@
 								color: previewTextColor,
 								border: previewBorder,
 								label: data.label || '詳細はこちら',
-								shape: data.shape || 'pill',
+								showArrow: data.has_arrow !== 'false' && data.has_arrow !== false,
 								align: data.align || 'center'
 							};
 
@@ -2815,7 +2801,7 @@
 								padding: 5px 14px;
 								font-size: 12px;
 								font-weight: 700;
-								border-radius: ${ctaPreviewStyles.shape === 'rounded' ? '6px' : '9999px'};
+								border-radius: 9999px;
 								background: ${ctaPreviewStyles.bg};
 								color: ${ctaPreviewStyles.color};
 								border: ${ctaPreviewStyles.border};
@@ -2824,7 +2810,9 @@
 								margin-bottom: 4px;
 								width: fit-content;
 							`;
-							ctaBtn.innerHTML = `<span>${ctaPreviewStyles.label}</span><span style="font-size:11px;">→</span>`;
+							ctaBtn.innerHTML = ctaPreviewStyles.showArrow
+								? `<span>${ctaPreviewStyles.label}</span><span style="font-size:11px;">→</span>`
+								: `<span>${ctaPreviewStyles.label}</span>`;
 							preview.appendChild(ctaBtn);
 						}
 

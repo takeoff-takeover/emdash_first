@@ -1162,27 +1162,31 @@ const newsList = liveNewsList.length > 0 ? liveNewsList : fallbackNewsList;
 <!-- ============================================================== -->
 <script is:inline>
 	document.addEventListener('DOMContentLoaded', function() {
-		// 1. スクロール監視による要素の順次フェードイン（事前に滑らかに展開）
+		// 1. スクロール監視による要素の順次フェードイン（通過済み要素の確実な表示フォールバック付き）
 		const reveals = document.querySelectorAll('.editorial-reveal');
+		const brandItems = document.querySelectorAll('.brand-reveal-item');
+
+		const showElement = (el) => {
+			if (el.classList.contains('is-visible')) return;
+			const delay = Math.min(Number(el.getAttribute('data-delay') || 0), 100);
+			if (delay > 0) {
+				setTimeout(() => el.classList.add('is-visible'), delay);
+			} else {
+				el.classList.add('is-visible');
+			}
+		};
+
 		const observerOptions = {
 			root: null,
-			rootMargin: '160px 0px 40px 0px',
+			rootMargin: '200px 0px 160px 0px',
 			threshold: 0.01
 		};
 
 		const revealObserver = new IntersectionObserver((entries, observer) => {
 			entries.forEach(entry => {
-				if (entry.isIntersecting) {
-					const el = entry.target;
-					const delay = Math.min(Number(el.getAttribute('data-delay') || 0), 120);
-					if (delay > 0) {
-						setTimeout(() => {
-							el.classList.add('is-visible');
-						}, delay);
-					} else {
-						el.classList.add('is-visible');
-					}
-					observer.unobserve(el);
+				if (entry.isIntersecting || entry.boundingClientRect.top < window.innerHeight + 160) {
+					showElement(entry.target);
+					observer.unobserve(entry.target);
 				}
 			});
 		}, observerOptions);
@@ -1190,24 +1194,34 @@ const newsList = liveNewsList.length > 0 ? liveNewsList : fallbackNewsList;
 		reveals.forEach(el => revealObserver.observe(el));
 
 		// ブランドカードのスタッガード出現
-		const brandItems = document.querySelectorAll(".brand-reveal-item");
 		const brandObserver = new IntersectionObserver((entries, observer) => {
 			entries.forEach(entry => {
-				if (entry.isIntersecting) {
-					const el = entry.target;
-					const delay = Math.min(Number(el.getAttribute("data-delay") || 0), 120);
-					if (delay > 0) {
-						setTimeout(() => {
-							el.classList.add("is-visible");
-						}, delay);
-					} else {
-						el.classList.add("is-visible");
-					}
-					observer.unobserve(el);
+				if (entry.isIntersecting || entry.boundingClientRect.top < window.innerHeight + 160) {
+					showElement(entry.target);
+					observer.unobserve(entry.target);
 				}
 			});
-		}, { root: null, rootMargin: "160px 0px 40px 0px", threshold: 0.05 });
+		}, observerOptions);
 		brandItems.forEach(el => brandObserver.observe(el));
+
+		// 高速スクロール・位置復元時に取りこぼした要素を確実に表示するフォールバック
+		const revealVisibleOnScroll = () => {
+			const cutoff = window.innerHeight + 140;
+			reveals.forEach(el => {
+				if (!el.classList.contains('is-visible') && el.getBoundingClientRect().top <= cutoff) {
+					el.classList.add('is-visible');
+					revealObserver.unobserve(el);
+				}
+			});
+			brandItems.forEach(el => {
+				if (!el.classList.contains('is-visible') && el.getBoundingClientRect().top <= cutoff) {
+					el.classList.add('is-visible');
+					brandObserver.unobserve(el);
+				}
+			});
+		};
+		window.addEventListener('scroll', revealVisibleOnScroll, { passive: true });
+		requestAnimationFrame(revealVisibleOnScroll);
 
 		// 2. ヒーロータイトルのスクロールパララックス（縦軸の動きのみ・中央移動や横ブレなし）
 		const heroTitleGroup = document.getElementById('hero-title-group');

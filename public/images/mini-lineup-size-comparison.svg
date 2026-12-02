@@ -1,0 +1,154 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 650" width="960" height="650" role="img" aria-labelledby="title desc">
+  <title id="title">MINI現行5モデル ボディサイズ比較図（日本仕様・掲載車両カラー連動）</title>
+  <desc id="desc">MINI Cooper 3 Door、Convertible、5 Door、MINI Aceman、MINI Countrymanの全長・全幅・全高を、記事内掲載モデルの実際のボディカラーに合わせて比較した図。</desc>
+  <defs>
+    <style>
+      .bg { fill: #08090b; }
+      .panel { fill: #141418; stroke: #222228; stroke-width: 1; }
+      .title { font-family: 'Helvetica Neue', Helvetica, 'Hiragino Kaku Gothic ProN', 'Yu Gothic', sans-serif; font-size: 20px; font-weight: 600; fill: #f4f4f6; letter-spacing: 0.02em; }
+      .subtitle { font-family: 'Helvetica Neue', Helvetica, 'Hiragino Kaku Gothic ProN', 'Yu Gothic', sans-serif; font-size: 12.5px; fill: #a0a0aa; }
+      .sec-label { font-family: 'Helvetica Neue', Helvetica, 'Hiragino Kaku Gothic ProN', 'Yu Gothic', sans-serif; font-size: 13px; font-weight: 600; fill: #f4f4f6; letter-spacing: 0.04em; }
+      .model-name { font-family: 'Helvetica Neue', Helvetica, 'Hiragino Kaku Gothic ProN', 'Yu Gothic', sans-serif; font-size: 13px; font-weight: 600; fill: #f4f4f6; }
+      .model-sub { font-family: 'Helvetica Neue', Helvetica, 'Hiragino Kaku Gothic ProN', 'Yu Gothic', sans-serif; font-size: 11px; fill: #a0a0aa; }
+      .val { font-family: 'Helvetica Neue', Helvetica, sans-serif; font-size: 13px; font-weight: 600; fill: #ffffff; }
+      .val-muted { font-family: 'Helvetica Neue', Helvetica, sans-serif; font-size: 11.5px; font-weight: 600; fill: #f4f4f6; }
+      .axis-label { font-family: 'Helvetica Neue', Helvetica, 'Hiragino Kaku Gothic ProN', 'Yu Gothic', sans-serif; font-size: 11px; fill: #a0a0aa; }
+      .ref-label { font-family: 'Helvetica Neue', Helvetica, 'Hiragino Kaku Gothic ProN', 'Yu Gothic', sans-serif; font-size: 11px; font-weight: 600; fill: #e11d48; }
+      .grid-line { stroke: #222228; stroke-width: 1; }
+      .ref-line { stroke: #e11d48; stroke-width: 1.25; stroke-dasharray: 4 4; }
+      .bar-base { fill: #1f1f27; }
+      .note { font-family: 'Helvetica Neue', Helvetica, 'Hiragino Kaku Gothic ProN', 'Yu Gothic', sans-serif; font-size: 11px; fill: #71717a; }
+      /* Colors matched 1:1 to each model's actual configurator body color */
+      .c-3door { fill: #2563eb; }                                /* Blazing Blue */
+      .c-conv  { fill: #d4c241; }                                /* Sunny Side Yellow */
+      .c-5door { fill: #e4e4e7; }                                /* Nanuq White */
+      .c-ace   { fill: #c84b36; }                                /* Rebel Red */
+      .c-ctry  { fill: #688277; }                                /* Smokey Green */
+    </style>
+  </defs>
+
+  <!-- Outer Canvas -->
+  <rect class="bg" x="0" y="0" width="960" height="650" rx="4" />
+
+  <!-- Header -->
+  <text class="title" x="36" y="42">MINI 現行5モデル ボディサイズ比較（日本仕様）</text>
+  <text class="subtitle" x="36" y="64">各モデルの掲載ボディカラーに合わせたサイズ比較と、立体駐車場の目安</text>
+
+  <!-- Color Legend Strip -->
+  <circle class="c-3door" cx="42" cy="88" r="5" />
+  <text class="axis-label" x="53" y="92">3 Door（ブルー）</text>
+  <circle class="c-conv" cx="174" cy="88" r="5" />
+  <text class="axis-label" x="185" y="92">Convertible（イエロー）</text>
+  <circle class="c-5door" cx="342" cy="88" r="5" />
+  <text class="axis-label" x="353" y="92">5 Door（ホワイト）</text>
+  <circle class="c-ace" cx="482" cy="88" r="5" />
+  <text class="axis-label" x="493" y="92">Aceman（レッド）</text>
+  <circle class="c-ctry" cx="618" cy="88" r="5" />
+  <text class="axis-label" x="629" y="92">Countryman（スモーキーグリーン）</text>
+
+  <!-- Panel 1: Length (全長) -->
+  <rect class="panel" x="36" y="108" width="888" height="236" rx="4" />
+  <text class="sec-label" x="56" y="136">全長（mm）</text>
+  <text class="axis-label" x="896" y="136" text-anchor="end">最小 3,875mm — 最大 4,445mm（差 570mm）</text>
+
+  <line class="grid-line" x1="250" y1="152" x2="250" y2="326" />
+  <line class="grid-line" x1="728" y1="152" x2="728" y2="326" />
+  <text class="axis-label" x="728" y="149" text-anchor="middle">4,000 mm</text>
+
+  <!-- Row 1: 3 Door (3,875mm) -->
+  <circle class="c-3door" cx="62" cy="171" r="4" />
+  <text class="model-name" x="74" y="176">MINI Cooper 3 Door</text>
+  <rect class="bar-base" x="250" y="163" width="550" height="18" rx="2" />
+  <rect class="c-3door" x="250" y="163" width="463" height="18" rx="2" />
+  <text class="val" x="896" y="177" text-anchor="end">3,875 mm</text>
+
+  <!-- Row 2: Convertible (3,880mm) -->
+  <circle class="c-conv" cx="62" cy="205" r="4" />
+  <text class="model-name" x="74" y="210">MINI Cooper Convertible</text>
+  <rect class="bar-base" x="250" y="197" width="550" height="18" rx="2" />
+  <rect class="c-conv" x="250" y="197" width="464" height="18" rx="2" />
+  <text class="val" x="896" y="211" text-anchor="end">3,880 mm</text>
+
+  <!-- Row 3: 5 Door (4,035mm) -->
+  <circle class="c-5door" cx="62" cy="239" r="4" />
+  <text class="model-name" x="74" y="244">MINI Cooper 5 Door</text>
+  <rect class="bar-base" x="250" y="231" width="550" height="18" rx="2" />
+  <rect class="c-5door" x="250" y="231" width="482" height="18" rx="2" />
+  <text class="val" x="896" y="245" text-anchor="end">4,035 mm</text>
+
+  <!-- Row 4: Aceman (4,080mm) -->
+  <circle class="c-ace" cx="62" cy="273" r="4" />
+  <text class="model-name" x="74" y="278">MINI Aceman（EV）</text>
+  <rect class="bar-base" x="250" y="265" width="550" height="18" rx="2" />
+  <rect class="c-ace" x="250" y="265" width="488" height="18" rx="2" />
+  <text class="val" x="896" y="279" text-anchor="end">4,080 mm</text>
+
+  <!-- Row 5: Countryman (4,445mm) -->
+  <circle class="c-ctry" cx="62" cy="307" r="4" />
+  <text class="model-name" x="74" y="312">MINI Countryman</text>
+  <rect class="bar-base" x="250" y="299" width="550" height="18" rx="2" />
+  <rect class="c-ctry" x="250" y="299" width="531" height="18" rx="2" />
+  <text class="val" x="896" y="313" text-anchor="end">4,445 mm</text>
+
+  <!-- Panel 2 (Bottom Left): Height (全高) -->
+  <rect class="panel" x="36" y="364" width="434" height="238" rx="4" />
+  <text class="sec-label" x="56" y="392">全高（mm）と立体駐車場目安</text>
+
+  <line class="grid-line" x1="56" y1="556" x2="450" y2="556" />
+  <line class="ref-line" x1="56" y1="477" x2="450" y2="477" />
+  <text class="ref-label" x="56" y="470">立体駐車場 目安 1,550 mm</text>
+
+  <!-- Col 1: Convertible (1,435) -->
+  <rect class="c-conv" x="72" y="503" width="46" height="53" rx="2" />
+  <text class="val-muted" x="95" y="496" text-anchor="middle">1,435</text>
+  <text class="axis-label" x="95" y="576" text-anchor="middle">Convertible</text>
+
+  <!-- Col 2: 3 Door (1,455) -->
+  <rect class="c-3door" x="148" y="498" width="46" height="58" rx="2" />
+  <text class="val-muted" x="171" y="491" text-anchor="middle">1,455</text>
+  <text class="axis-label" x="171" y="576" text-anchor="middle">3 Door</text>
+
+  <!-- Col 3: 5 Door (1,470) -->
+  <rect class="c-5door" x="224" y="495" width="46" height="61" rx="2" />
+  <text class="val-muted" x="247" y="488" text-anchor="middle">1,470</text>
+  <text class="axis-label" x="247" y="576" text-anchor="middle">5 Door</text>
+
+  <!-- Col 4: Aceman (1,515) -->
+  <rect class="c-ace" x="300" y="485" width="46" height="71" rx="2" />
+  <text class="val-muted" x="323" y="478" text-anchor="middle">1,515</text>
+  <text class="axis-label" x="323" y="576" text-anchor="middle">Aceman</text>
+
+  <!-- Col 5: Countryman (1,660) -->
+  <rect class="c-ctry" x="376" y="452" width="46" height="104" rx="2" />
+  <text class="val" x="399" y="444" text-anchor="middle">1,660</text>
+  <text class="axis-label" x="399" y="576" text-anchor="middle">Countryman</text>
+
+  <!-- Panel 3 (Bottom Right): Width (全幅) -->
+  <rect class="panel" x="490" y="364" width="434" height="238" rx="4" />
+  <text class="sec-label" x="510" y="392">全幅（mm）と車幅目安</text>
+
+  <line class="grid-line" x1="636" y1="420" x2="636" y2="574" />
+  <line class="ref-line" x1="816" y1="420" x2="816" y2="574" />
+  <text class="ref-label" x="816" y="414" text-anchor="middle">目安 1,800 mm</text>
+
+  <!-- Row 1: 3 Door / 5 Door / Convertible (1,745) -->
+  <text class="model-name" x="510" y="448">3 Door / 5 Door</text>
+  <text class="model-sub" x="510" y="463">/ Convertible</text>
+  <rect class="c-3door" x="636" y="438" width="147" height="18" rx="2" />
+  <text class="val" x="790" y="452">1,745</text>
+
+  <!-- Row 2: Aceman (1,755) -->
+  <text class="model-name" x="510" y="504">MINI Aceman</text>
+  <text class="model-sub" x="510" y="519">（EV専用）</text>
+  <rect class="c-ace" x="636" y="494" width="153" height="18" rx="2" />
+  <text class="val" x="796" y="508">1,755</text>
+
+  <!-- Row 3: Countryman (1,845) -->
+  <text class="model-name" x="510" y="558">MINI Countryman</text>
+  <text class="model-sub" x="510" y="573">（SUV）</text>
+  <rect class="c-ctry" x="636" y="548" width="207" height="18" rx="2" />
+  <text class="val" x="851" y="562">1,845</text>
+
+  <!-- Footer Note -->
+  <text class="note" x="36" y="628">※数値は日本仕様の代表値（ガソリンモデル基準）。MINI Cooper 3 Door EVは全長3,860×全幅1,755×全高1,460mm、MINI Countrymanはグレードにより全高1,640〜1,660mm。</text>
+</svg>

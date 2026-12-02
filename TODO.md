@@ -1,59 +1,37 @@
 # プロジェクト・やることリスト（TODO LIST）
 
-最終更新: 2026年11月9日
+最終更新: 2026年12月2日
 
 ---
 
-## 📌 デザインシステム＆UI移行タスク（最優先バックログ）
+## 📌 完了済みマイルストーン
 
-### 【完了済み】
-- [x] **デザインシステム基本仕様の策定・マニュアル化**
-  - カラーパレット（深黒 `#0a0a0c`、プラチナブランド `#ffffff`、勝負所の赤 `#e11d48`）
-  - 機能アクション色（電話発信用青 `#60a5fa`、ルート案内用緑 `#6ee7b7`）の公式認可・定義
-  - デザイントークン体系（フォント、サイズスケール、8点グリッド余白、同心円角丸比率）
-  - マニュアル文書 [`DESIGN_MANUAL.md`](file:///Users/kazumasatakemoto/dev/my-emdash-site/DESIGN_MANUAL.md) 作成
-- [x] **社内確認用スタイルガイドページ構築**
-  - [http://localhost:4321/design-system](http://localhost:4321/design-system)（完全独立レイアウトで構築・カラーコード即時コピー対応）
-- [x] **主要ページのデザイントークン連動化（フェーズ1）**
-  - 拠点詳細ページ（`src/pages/location/[slug].astro`）: 電話・ルートボタンの完全トークン化
-  - キャンペーン詳細ページ（`src/pages/campaigns/[slug].astro`）: 最重要CTAボタン（勝負所の赤）のトークン化
-  - トップページ（`src/components/NicoleHomeMain.astro`）: マガジンボタン・会社案内ボタン等のトークン化
-  - 会社概要ページ（`src/pages/corporate.astro`）: 黒背景・フォント・会社データテーブルの完全トークン化
-
----
-
-### 【今後のやること（未着手・順次対応）】
-
-#### 1. 固定ページのモダンAstro構造への順次移行（Elementor旧コードの脱却）
-現在、旧WordPress / Elementorの静的HTML・CSS（`elementorHtml`）を忠実に再現している以下の固定ページについて、リニューアルやコンテンツ改定のタイミングに合わせて、会社概要（`/corporate`）と同等の「黒背景エディトリアル・独自Astroコンポーネント」へ順次移行・トークン連動化する。
-
-- [ ] **`/philosophy`（企業理念）**
-  - MISSION / VISION / VALUES の3つの核心カードをモダンなAstroコンポーネントへ再構築
-  - デザイントークン（`var(--color-bg)`, `var(--color-surface)`, `var(--spacing-*)` 等）へ完全連動化
-- [ ] **`/esg_sdgs`（ESG / SDGs活動）**
-  - 環境保全・社会貢献・ガバナンスのコンテンツブロックをAstroコンポーネント化
-- [ ] **`/customer-policy`（カスタマーポリシー）**
-  - ポリシー規定・番号付きリストのセマンティックHTML化
-- [ ] **`/privacystatement`（プライバシーステートメント）**
-  - 個人情報保護方針テキストの構造化・可読性向上
-- [ ] **5大事業会社の個別詳細ページ（`/corporate/*`）**
-  - [ ] `nicole-cars.astro`（ニコル・カーズ合同会社）
-  - [ ] `nicole-automobiles.astro`（ニコル・オートモビルズ合同会社）
-  - [ ] `nicole-motorcars.astro`（Nicole MotorCars合同会社）
-  - [ ] `nicole-competizione.astro`（Nicole Competizione合同会社）
-  - [ ] `nicole-racing-japan.astro`（ニコル・レーシング・ジャパン合同会社）
-- [ ] **ブランド紹介ページ（`/bmw`, `/mini`）**
-  - 旧Elementorの静的HTMLから、モダンなブランド紹介レイアウトへの刷新
-
-#### 2. サイト全体の直書き数値（マジックナンバー）点検・リファクタリング
-- [ ] 各種Astroコンポーネント内に残る細かな直書きピクセル・カラーコードを、`DESIGN_MANUAL.md` 記載のCSS変数へ順次統一。
+- [x] **デザインシステム刷新・漆黒モノトーン統一**
+  - ベース背景 `#000000`・交互帯 `#08090b`・角丸役割分担（アクション `9999px` / メタ `0` / カード `4px`）・赤グロー影撤廃
+  - `DESIGN_MANUAL.md` および `tokens.css` / `theme.css` 最新同期完了
+- [x] **全主要ページのモダンAstro化 ＆ リダイレクト整備**
+  - `/corporate`・`/philosophy`・`/esg_sdgs`・`/customer-policy`・`/privacystatement`・`/contact`・5大事業会社ページ（`/corporate/nicole-*`）
+  - `/bmw`, `/mini` は各公式ディーラーサイトへの恒久301リダイレクトへ移行済み
+- [x] **サイト全体 デザイン・UI・レスポンシブ総点検（P0〜P3）完了**
+  - CMS編集ボタンの開発環境限定化、キャンペーン4ブランドの正規写真・窓口番号動的化、見出し階層・SPレイアウト整備
+- [x] **全マガジン記事（88公開本）の品質・構造・注釈一斉整備**
+  - コード/Markdown露出解消、未登録ブロック正規化、連続CTA解消、全記事末尾の単一 `notes` ブロック配備＆記事種別整合性確立
+- [x] **中長期リファクタリング ＆ 公開前スラッグ整備（全4項目）完了**
+  - 日本語スラッグ3記事の英数字スラッグ化（`202610_bmw-*`）＋ `src/middleware.ts` 恒久301リダイレクト整備
+  - 共通ページヒーロー（`PageHero.astro`）＆パンくず（`Breadcrumbs.astro`）のコンポーネント化と主要ページ適用
+  - 5大事業会社ページ（計4,340行）の共通テンプレート統合（`CorporateSubsidiaryTemplate.astro` ＋ `corporateSubsidiaries.ts`）
+  - `public/css/nicole-core.css` の旧WordPress / Elementor未使用CSS削減（348KB → 78KB、77.6%削減）
 
 ---
 
-## 🖥 開発環境（会社のWindows）
+## 📋 今後の対応バックログ（優先度順）
 
-- [ ] **Claude Codeでスキルとルールが読み込まれるか確認・修正**
-  - `.claude/skills` と `.claude/rules` は `.agents/` へのシンボリックリンクのため、WindowsのGit標準設定では小さなテキストファイルになり、読み込まれない可能性がある（2026年11月9日時点で未確認）
-  - 会社のPCのClaude Codeで最初に「`.claude/skills` と `.claude/rules` のリンクがWindowsで動くように直して」と依頼する
-  - Windowsの「開発者モード」が必要になる場合あり。会社の管理設定でオンにできない場合は別の方法を検討する
-  - 修正後、`npm run dev` と `npm run db:restore` がWindowsで動くことも確認する
+### 1. 本番公開前チェック（必須）
+- [ ] **デフォルトOGP画像（`public/images/og-default.png`）の差し替え**（1200×630px の本番用ビジュアルへ）
+- [ ] **Cloudflare本番環境変数の最終確認**
+  - `PUBLIC_ALLOW_INDEXING=true`（検索エンジン公開時）
+  - `FORMRUN_ENDPOINT_*`（全6ブランド分のお問い合わせ送信先）
+- [ ] **ESG記事16本の仮画像（`/images/placeholder-replace.jpg`）の実写真差し替え**
+
+### 2. 開発環境（会社のWindows）
+- [ ] `.claude/skills` と `.claude/rules` のシンボリックリンク動作確認

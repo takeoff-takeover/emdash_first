@@ -34,22 +34,11 @@ let rawLines = rawText
 	? rawText.split("\n").map((l: string) => l.trim()).filter((l: string) => l.length > 0)
 	: [];
 
-// すでに入っている内容とかぶる場合は入れない（重複防止）
+// 注釈が空のときのみ初期設定値（標準免責文3行）を表示。
+// すでに記事内容に合わせて注釈が設定されている場合は、非車両記事（ESG・イベント・インタビュー等）へ
+// 車両仕様の免責文が誤って自動追記されないよう、登録された注釈内容をそのまま尊重する。
 if (rawLines.length === 0) {
 	rawLines = [...DEFAULT_DISCLAIMER_LINES];
-} else {
-	const hasJapanSpec = rawText.includes("日本仕様とは異なる場合");
-	const hasPublishDate = rawText.includes("投稿日時点のものであり") || rawText.includes("掲載されている情報は");
-	const hasAccuracy = rawText.includes("正確性や完全性を保証");
-
-	const missingDisclaimers: string[] = [];
-	if (!hasJapanSpec) missingDisclaimers.push(DEFAULT_DISCLAIMER_LINES[0]);
-	if (!hasPublishDate) missingDisclaimers.push(DEFAULT_DISCLAIMER_LINES[1]);
-	if (!hasAccuracy) missingDisclaimers.push(DEFAULT_DISCLAIMER_LINES[2]);
-
-	if (missingDisclaimers.length > 0) {
-		rawLines = [...rawLines, ...missingDisclaimers];
-	}
 }
 
 // 最初の行が「本記事について」などの見出し的タイトルの場合
