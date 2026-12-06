@@ -1,0 +1,949 @@
+---
+/**
+ * QuickLeadModal.astro
+ * マガジン記事末尾CTA等から起動する、名前・メール・関心度（熱量3択）のみの簡易登録モーダル。
+ * 漆黒モノトーン＋勝負所の赤のデザイン規約に準拠し、ブランド担当formrunへ記事文脈付きで転送する。
+ */
+interface Props {
+	articleTitle?: string;
+	articleBrands?: string[];
+	articleUrl?: string;
+}
+
+const {
+	articleTitle = "",
+	articleBrands = [],
+	articleUrl = "",
+} = Astro.props;
+
+function detectSingleBrandSlug(brands: string[]): string {
+	const cleaned = (brands || [])
+		.map((b) => String(b || "").trim())
+		.filter((b) => b && b.toUpperCase() !== "ALL BRANDS");
+	if (cleaned.length !== 1) return "";
+	const lower = cleaned[0].toLowerCase();
+	if (lower.includes("rolls") || lower.includes("ロールス")) return "rolls-royce";
+	if (lower.includes("ferrari") || lower.includes("competizione") || lower.includes("フェラーリ")) return "ferrari";
+	if (lower.includes("mini")) return "mini";
+	if (lower.includes("alpina") || lower.includes("アルピナ")) return "alpina";
+	if (lower.includes("bmw")) return "bmw";
+	return "";
+}
+
+const defaultBrandSlug = detectSingleBrandSlug(articleBrands);
+const brandLabels: Record<string, string> = {
+	bmw: "BMW",
+	mini: "MINI",
+	"rolls-royce": "ロールス・ロイス",
+	ferrari: "フェラーリ",
+	alpina: "アルピナ（1965-2025）",
+	nicole: "ニコル・グループ",
+	other: "その他",
+};
+---
+
+<div
+	id="nicole-quick-lead-modal"
+	class="qlm-backdrop"
+	role="dialog"
+	aria-modal="true"
+	aria-labelledby="qlm-title"
+	aria-hidden="true"
+	data-default-title={articleTitle}
+	data-default-brand-slug={defaultBrandSlug}
+	data-default-url={articleUrl}
+>
+	<div class="qlm-panel" tabindex="-1">
+		{/* フォーム画面 */}
+		<div class="qlm-view" data-qlm-form-view>
+			<div class="qlm-header">
+				<div class="qlm-top-row">
+					<h2 id="qlm-title" class="qlm-title" data-qlm-title>この記事についてのお問い合わせ</h2>
+					<button type="button" class="qlm-close" aria-label="閉じる" data-qlm-close>
+						<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+							<line x1="18" y1="6" x2="6" y2="18"></line>
+							<line x1="6" y1="6" x2="18" y2="18"></line>
+						</svg>
+					</button>
+				</div>
+
+				{articleTitle && (
+					<div class="qlm-article-ref">
+						<span class="qlm-article-ref-title">{articleTitle}</span>
+					</div>
+				)}
+				<p class="qlm-desc" data-qlm-desc hidden></p>
+			</div>
+
+			<form class="qlm-form" data-qlm-form novalidate>
+				{/* ハニーポット（スパム対策） */}
+				<div class="qlm-hp" aria-hidden="true">
+					<label for="qlm-hp-input">Company Website</label>
+					<input id="qlm-hp-input" type="text" name="company_website" tabindex="-1" autocomplete="off" />
+				</div>
+
+				{/* 熱量・希望3択（3選択時のみ自由記入欄を展開） */}
+				<fieldset class="qlm-fieldset">
+					<legend class="qlm-label">
+						ご希望の内容 <span class="qlm-req">必須</span>
+					</legend>
+					<div class="qlm-interest-list">
+						<label class="qlm-interest-option">
+							<input type="radio" name="interest_level" value="detail" required />
+							<span class="qlm-interest-card">
+								<span class="qlm-radio-dot" aria-hidden="true"></span>
+								<span class="qlm-interest-text">まずは詳しい情報がほしい</span>
+							</span>
+						</label>
+						<label class="qlm-interest-option">
+							<input type="radio" name="interest_level" value="consult" required />
+							<span class="qlm-interest-card">
+								<span class="qlm-radio-dot" aria-hidden="true"></span>
+								<span class="qlm-interest-text">具体的に相談したい</span>
+							</span>
+						</label>
+						<label class="qlm-interest-option">
+							<input type="radio" name="interest_level" value="other" required />
+							<span class="qlm-interest-card">
+								<span class="qlm-radio-dot" aria-hidden="true"></span>
+								<span class="qlm-interest-text">その他（内容を記入する）</span>
+							</span>
+						</label>
+					</div>
+					<div class="qlm-other-box" data-qlm-other-box hidden>
+						<textarea
+							id="qlm-message"
+							name="message"
+							rows="2"
+							class="qlm-textarea"
+							placeholder="ご要望やご質問をご記入ください"
+						></textarea>
+					</div>
+				</fieldset>
+
+				{/* ブランド選択（ALL BRANDS等、記事が単一ブランドでない場合のみ任意項目として表示） */}
+				<div class="qlm-field" data-qlm-brand-picker hidden>
+					<label for="qlm-brand-select" class="qlm-label">
+						ご関心のあるブランド <span class="qlm-opt">任意</span>
+					</label>
+					<select id="qlm-brand-select" name="brand_slug" class="qlm-select">
+						<option value="">選択してください（未選択可）</option>
+						<option value="bmw">BMW</option>
+						<option value="mini">MINI</option>
+						<option value="rolls-royce">ロールス・ロイス</option>
+						<option value="ferrari">フェラーリ</option>
+						<option value="alpina">アルピナ（1965-2025）</option>
+						<option value="nicole">ニコル・グループ</option>
+						<option value="other">その他</option>
+					</select>
+				</div>
+
+				<div class="qlm-grid-2">
+					<div class="qlm-field">
+						<label for="qlm-name" class="qlm-label">
+							お名前 <span class="qlm-req">必須</span>
+						</label>
+						<input
+							id="qlm-name"
+							type="text"
+							name="name"
+							class="qlm-input"
+							placeholder="山田 太郎"
+							autocomplete="name"
+							required
+						/>
+					</div>
+
+					<div class="qlm-field">
+						<label for="qlm-email" class="qlm-label">
+							メールアドレス <span class="qlm-req">必須</span>
+						</label>
+						<input
+							id="qlm-email"
+							type="email"
+							name="email"
+							class="qlm-input"
+							placeholder="name@example.com"
+							autocomplete="email"
+							inputmode="email"
+							required
+						/>
+					</div>
+				</div>
+
+				<label class="qlm-consent">
+					<input type="checkbox" name="privacy_agreed" value="1" required />
+					<span class="qlm-consent-text">
+						<a href="/privacystatement/" target="_blank" rel="noopener noreferrer">プライバシー・ポリシー</a>およびメール案内に同意する
+					</span>
+				</label>
+
+				<p class="qlm-error" data-qlm-error role="alert" hidden></p>
+
+				<div class="qlm-actions">
+					<button type="submit" class="qlm-submit" data-qlm-submit>
+						<span data-qlm-submit-label>送信する</span>
+					</button>
+				</div>
+			</form>
+		</div>
+
+		{/* 送信完了画面 */}
+		<div class="qlm-view qlm-success" data-qlm-success-view hidden>
+			<div class="qlm-success-top">
+				<button type="button" class="qlm-close" aria-label="閉じる" data-qlm-close>
+					<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+						<line x1="18" y1="6" x2="6" y2="18"></line>
+						<line x1="6" y1="6" x2="18" y2="18"></line>
+					</svg>
+				</button>
+			</div>
+			<div class="qlm-success-icon" aria-hidden="true">
+				<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+					<polyline points="20 6 9 17 4 12"></polyline>
+				</svg>
+			</div>
+			<h2 class="qlm-title">受け付けました</h2>
+			<p class="qlm-desc qlm-success-desc">
+				<span data-qlm-success-brand>担当窓口</span>よりメールにてご案内いたします。
+			</p>
+			<div class="qlm-ref-box">
+				<span class="qlm-ref-label">受付番号</span>
+				<span class="qlm-ref-value" data-qlm-ref-id>—</span>
+			</div>
+			<div class="qlm-actions">
+				<button type="button" class="qlm-done-btn" data-qlm-close>記事へ戻る</button>
+			</div>
+		</div>
+	</div>
+</div>
+
+<script is:inline define:vars={{ brandLabels }}>
+	(() => {
+		const modal = document.getElementById("nicole-quick-lead-modal");
+		if (!modal || modal.dataset.initialized === "1") return;
+		modal.dataset.initialized = "1";
+
+		// 親要素のスタッキングコンテキストの影響を受けないよう body 直下へ移動
+		if (modal.parentElement !== document.body) {
+			document.body.appendChild(modal);
+		}
+
+		const panel = modal.querySelector(".qlm-panel");
+		const formView = modal.querySelector("[data-qlm-form-view]");
+		const successView = modal.querySelector("[data-qlm-success-view]");
+		const form = modal.querySelector("[data-qlm-form]");
+		const titleEl = modal.querySelector("[data-qlm-title]");
+		const descEl = modal.querySelector("[data-qlm-desc]");
+		const brandPicker = modal.querySelector("[data-qlm-brand-picker]");
+		const brandSelect = modal.querySelector("#qlm-brand-select");
+		const otherBox = modal.querySelector("[data-qlm-other-box]");
+		const messageInput = modal.querySelector("#qlm-message");
+		const errorEl = modal.querySelector("[data-qlm-error]");
+		const submitBtn = modal.querySelector("[data-qlm-submit]");
+		const submitLabel = modal.querySelector("[data-qlm-submit-label]");
+		const successBrandEl = modal.querySelector("[data-qlm-success-brand]");
+		const refIdEl = modal.querySelector("[data-qlm-ref-id]");
+
+		let activeBrandSlug = modal.dataset.defaultBrandSlug || "";
+		let lastFocused = null;
+
+		const DEFAULT_TITLE = "この記事についてのお問い合わせ";
+
+		function showError(msg) {
+			if (!errorEl) return;
+			errorEl.textContent = msg;
+			errorEl.hidden = false;
+		}
+
+		function clearError() {
+			if (!errorEl) return;
+			errorEl.textContent = "";
+			errorEl.hidden = true;
+		}
+
+		function openModal(trigger) {
+			lastFocused = document.activeElement;
+			clearError();
+			if (form) form.reset();
+			if (otherBox) otherBox.hidden = true;
+			if (formView) formView.hidden = false;
+			if (successView) successView.hidden = true;
+
+			const customTitle = (trigger?.dataset?.modalTitle || "").trim();
+			const customDesc = (trigger?.dataset?.modalDescription || "").trim();
+
+			if (titleEl) titleEl.textContent = customTitle || DEFAULT_TITLE;
+			if (descEl) {
+				if (customDesc) {
+					descEl.textContent = customDesc;
+					descEl.hidden = false;
+				} else {
+					descEl.textContent = "";
+					descEl.hidden = true;
+				}
+			}
+
+			// 単一ブランド記事は自動振り分け、ALL BRANDS等のみ任意ブランド選択を表示
+			const resolvedBrand = modal.dataset.defaultBrandSlug || "";
+			activeBrandSlug = resolvedBrand;
+
+			if (resolvedBrand && brandLabels[resolvedBrand]) {
+				if (brandPicker) brandPicker.hidden = true;
+			} else {
+				if (brandPicker) brandPicker.hidden = false;
+				if (brandSelect) brandSelect.value = "";
+			}
+
+			modal.classList.add("is-open");
+			modal.setAttribute("aria-hidden", "false");
+			document.body.style.overflow = "hidden";
+			requestAnimationFrame(() => {
+				if (panel) panel.focus();
+			});
+		}
+
+		function closeModal() {
+			modal.classList.remove("is-open");
+			modal.setAttribute("aria-hidden", "true");
+			document.body.style.overflow = "";
+			if (lastFocused && typeof lastFocused.focus === "function") {
+				lastFocused.focus();
+			}
+		}
+
+		// トリガーボタン・閉じる操作の委譲リスナー
+		document.addEventListener("click", (e) => {
+			const target = e.target;
+			if (!(target instanceof Element)) return;
+
+			const trigger = target.closest("[data-quick-lead-trigger]");
+			if (trigger) {
+				e.preventDefault();
+				openModal(trigger);
+				return;
+			}
+
+			if (target.closest("[data-qlm-close]") || target === modal) {
+				closeModal();
+			}
+		});
+
+		document.addEventListener("keydown", (e) => {
+			if (e.key === "Escape" && modal.classList.contains("is-open")) {
+				closeModal();
+			}
+		});
+
+		if (form) {
+			form.addEventListener("change", (e) => {
+				const target = e.target;
+				if (target instanceof HTMLInputElement && target.name === "interest_level") {
+					const isOther = target.value === "other";
+					if (otherBox) otherBox.hidden = !isOther;
+					if (isOther && messageInput) {
+						requestAnimationFrame(() => messageInput.focus());
+					}
+				}
+			});
+
+			form.addEventListener("submit", async (e) => {
+				e.preventDefault();
+				clearError();
+
+				const fd = new FormData(form);
+				const interestLevel = String(fd.get("interest_level") || "").trim();
+				const message = String(fd.get("message") || "").trim();
+				const name = String(fd.get("name") || "").trim();
+				const email = String(fd.get("email") || "").trim();
+				const privacyAgreed = fd.get("privacy_agreed") === "1";
+				const companyWebsite = String(fd.get("company_website") || "").trim();
+
+				if (!interestLevel) {
+					showError("ご希望の内容を選択してください。");
+					return;
+				}
+				if (interestLevel === "other" && !message) {
+					showError("お問い合わせ内容をご記入ください。");
+					if (messageInput) messageInput.focus();
+					return;
+				}
+				if (!name) {
+					showError("お名前をご入力ください。");
+					return;
+				}
+				if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+					showError("正しいメールアドレスをご入力ください。");
+					return;
+				}
+				if (!privacyAgreed) {
+					showError("プライバシー・ポリシーおよびメール案内への同意が必要です。");
+					return;
+				}
+
+				const brandSlug =
+					activeBrandSlug ||
+					(brandSelect ? String(brandSelect.value || "nicole") : "nicole");
+				const brandName = brandLabels[brandSlug] || "ニコル・グループ";
+
+				if (submitBtn) submitBtn.disabled = true;
+				if (submitLabel) submitLabel.textContent = "送信中...";
+
+				try {
+					const res = await fetch("/api/quick-lead", {
+						method: "POST",
+						headers: { "Content-Type": "application/json" },
+						body: JSON.stringify({
+							interest_level: interestLevel,
+							message: interestLevel === "other" ? message : "",
+							brand_slug: brandSlug,
+							brand: brandName,
+							name,
+							email,
+							article_title: modal.dataset.defaultTitle || document.title,
+							source_url: modal.dataset.defaultUrl || window.location.href,
+							privacy_agreed: true,
+							company_website: companyWebsite,
+						}),
+					});
+
+					const json = await res.json().catch(() => ({}));
+					if (!res.ok || !json.ok) {
+						showError(json.error || "送信に失敗しました。時間をおいて再度お試しください。");
+						return;
+					}
+
+					const displayBrand = json.brand || brandName;
+					if (successBrandEl) {
+						successBrandEl.textContent =
+							displayBrand === "その他" ? "担当窓口" : `${displayBrand} 担当`;
+					}
+					if (refIdEl) refIdEl.textContent = json.referenceId || "受付完了";
+					if (formView) formView.hidden = true;
+					if (successView) successView.hidden = false;
+				} catch {
+					showError("通信エラーが発生しました。ネットワークをご確認のうえ再度お試しください。");
+				} finally {
+					if (submitBtn) submitBtn.disabled = false;
+					if (submitLabel) submitLabel.textContent = "送信する";
+				}
+			});
+		}
+	})();
+</script>
+
+<style>
+	.qlm-backdrop [hidden] {
+		display: none !important;
+	}
+
+	.qlm-backdrop {
+		position: fixed;
+		inset: 0;
+		z-index: 99999;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		padding: 1rem;
+		background: rgba(0, 0, 0, 0.84);
+		backdrop-filter: blur(8px);
+		-webkit-backdrop-filter: blur(8px);
+		opacity: 0;
+		visibility: hidden;
+		pointer-events: none;
+		transition: opacity 0.22s ease, visibility 0.22s ease;
+	}
+
+	.qlm-backdrop.is-open {
+		opacity: 1;
+		visibility: visible;
+		pointer-events: auto;
+	}
+
+	.qlm-panel {
+		position: relative;
+		width: 100%;
+		max-width: 500px;
+		max-height: calc(100dvh - 2rem);
+		overflow-y: auto;
+		background: #141418;
+		border: 1px solid #26262e;
+		border-radius: 4px;
+		padding: 1.5rem 1.6rem 1.45rem;
+		color: #f4f4f6;
+		font-family: "Helvetica Neue", Helvetica, "Hiragino Kaku Gothic ProN", "Yu Gothic", "Noto Sans JP", sans-serif;
+		box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7);
+		transform: translateY(10px);
+		transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+		outline: none;
+		box-sizing: border-box;
+	}
+
+	.qlm-backdrop.is-open .qlm-panel {
+		transform: translateY(0);
+	}
+
+	.qlm-header {
+		margin-bottom: 1rem;
+	}
+
+	.qlm-top-row {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.75rem;
+		margin-bottom: 0.7rem;
+	}
+
+	.qlm-close {
+		flex-shrink: 0;
+		width: 32px;
+		height: 32px;
+		padding: 0;
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		background: #1d1d24;
+		border: 1px solid #32323d;
+		border-radius: 4px;
+		color: #f4f4f6;
+		cursor: pointer;
+		transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+	}
+
+	.qlm-close svg {
+		display: block;
+		width: 14px;
+		height: 14px;
+	}
+
+	.qlm-close:hover {
+		color: #ffffff;
+		background: #2a2a35;
+		border-color: #525262;
+	}
+
+	.qlm-title {
+		margin: 0 !important;
+		font-size: 1.08rem;
+		font-weight: 600;
+		line-height: 1.3;
+		letter-spacing: 0.02em;
+		color: #ffffff;
+	}
+
+	/* 他の入力箱・選択カードと左右幅を完全一致させる */
+	.qlm-article-ref {
+		width: 100%;
+		box-sizing: border-box;
+		display: flex;
+		flex-direction: column;
+		padding: 0.6rem 0.85rem;
+		background: #0d0d10;
+		border: 1px solid #26262e;
+		border-radius: 4px;
+	}
+
+	.qlm-article-ref-title {
+		display: -webkit-box;
+		-webkit-line-clamp: 2;
+		-webkit-box-orient: vertical;
+		overflow: hidden;
+		font-size: 0.8rem;
+		line-height: 1.45;
+		color: #c8c8d2;
+	}
+
+	.qlm-desc {
+		margin: 0.55rem 0 0;
+		font-size: 0.8rem;
+		line-height: 1.5;
+		color: #a0a0aa;
+	}
+
+	.qlm-hp {
+		position: absolute;
+		left: -9999px;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+	}
+
+	.qlm-form {
+		display: flex;
+		flex-direction: column;
+		gap: 0.9rem;
+	}
+
+	.qlm-fieldset {
+		border: none;
+		padding: 0;
+		margin: 0;
+	}
+
+	.qlm-label {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.4rem;
+		margin-bottom: 0.4rem;
+		font-size: 0.78rem;
+		font-weight: 600;
+		letter-spacing: 0.03em;
+		color: #e4e4ea;
+	}
+
+	.qlm-req {
+		font-size: 0.66rem;
+		font-weight: 600;
+		color: #e11d48;
+		letter-spacing: 0.04em;
+	}
+
+	.qlm-opt {
+		font-size: 0.66rem;
+		font-weight: 500;
+		color: #71717a;
+		letter-spacing: 0.04em;
+	}
+
+	.qlm-interest-list {
+		display: flex;
+		flex-direction: column;
+		gap: 0.42rem;
+	}
+
+	.qlm-interest-option {
+		position: relative;
+		display: block;
+		cursor: pointer;
+	}
+
+	.qlm-interest-option input[type="radio"] {
+		position: absolute;
+		opacity: 0;
+		pointer-events: none;
+	}
+
+	.qlm-interest-card {
+		width: 100%;
+		box-sizing: border-box;
+		display: flex;
+		align-items: center;
+		gap: 0.65rem;
+		padding: 0.64rem 0.85rem;
+		background: #0d0d10;
+		border: 1px solid #26262e;
+		border-radius: 4px;
+		transition: border-color 0.18s ease, background 0.18s ease;
+	}
+
+	.qlm-interest-option:hover .qlm-interest-card {
+		border-color: #3f3f4a;
+		background: #111116;
+	}
+
+	.qlm-interest-option input[type="radio"]:checked + .qlm-interest-card {
+		border-color: #e11d48;
+		background: rgba(225, 29, 72, 0.08);
+	}
+
+	.qlm-interest-option input[type="radio"]:focus-visible + .qlm-interest-card {
+		outline: 2px solid #ffffff;
+		outline-offset: 2px;
+	}
+
+	.qlm-radio-dot {
+		flex-shrink: 0;
+		width: 15px;
+		height: 15px;
+		border-radius: 50%;
+		border: 1.5px solid #6b6b78;
+		position: relative;
+		transition: border-color 0.18s ease;
+	}
+
+	.qlm-interest-option input[type="radio"]:checked + .qlm-interest-card .qlm-radio-dot {
+		border-color: #e11d48;
+	}
+
+	.qlm-interest-option input[type="radio"]:checked + .qlm-interest-card .qlm-radio-dot::after {
+		content: "";
+		position: absolute;
+		inset: 3px;
+		border-radius: 50%;
+		background: #e11d48;
+	}
+
+	.qlm-interest-text {
+		font-size: 0.85rem;
+		line-height: 1.35;
+		color: #f4f4f6;
+	}
+
+	.qlm-other-box {
+		margin-top: 0.5rem;
+	}
+
+	.qlm-textarea {
+		width: 100%;
+		box-sizing: border-box;
+		padding: 0.6rem 0.85rem;
+		font-size: 0.86rem;
+		line-height: 1.5;
+		font-family: inherit;
+		color: #ffffff;
+		background-color: #0d0d10;
+		border: 1px solid #2a2a33;
+		border-radius: 4px;
+		resize: vertical;
+		min-height: 64px;
+		transition: border-color 0.18s ease, background-color 0.18s ease;
+	}
+
+	.qlm-textarea::placeholder {
+		color: #63636e;
+	}
+
+	.qlm-textarea:focus {
+		outline: none;
+		border-color: #8a8a98;
+		background-color: #101014;
+	}
+
+	.qlm-grid-2 {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: 0.75rem;
+	}
+
+	.qlm-field {
+		display: flex;
+		flex-direction: column;
+	}
+
+	.qlm-input,
+	.qlm-select {
+		width: 100%;
+		min-height: 40px;
+		box-sizing: border-box;
+		padding: 0.58rem 0.85rem;
+		font-size: 0.88rem;
+		line-height: 1.4;
+		font-family: inherit;
+		color: #ffffff;
+		background-color: #0d0d10;
+		border: 1px solid #2a2a33;
+		border-radius: 4px;
+		transition: border-color 0.18s ease, background-color 0.18s ease;
+	}
+
+	.qlm-select {
+		cursor: pointer;
+	}
+
+	.qlm-select option {
+		background: #141418;
+		color: #f4f4f6;
+	}
+
+	.qlm-input::placeholder {
+		color: #63636e;
+	}
+
+	.qlm-input:focus,
+	.qlm-select:focus {
+		outline: none;
+		border-color: #8a8a98;
+		background-color: #101014;
+	}
+
+	.qlm-consent {
+		display: flex;
+		align-items: center;
+		gap: 0.55rem;
+		cursor: pointer;
+	}
+
+	.qlm-consent input[type="checkbox"] {
+		width: 15px;
+		height: 15px;
+		accent-color: #e11d48;
+		flex-shrink: 0;
+		cursor: pointer;
+	}
+
+	.qlm-consent-text {
+		font-size: 0.76rem;
+		line-height: 1.45;
+		color: #a0a0aa;
+	}
+
+	.qlm-consent-text a {
+		color: #f4f4f6;
+		text-decoration: underline;
+		text-underline-offset: 3px;
+	}
+
+	.qlm-consent-text a:hover {
+		color: #ffffff;
+	}
+
+	.qlm-error {
+		margin: 0;
+		padding: 0.55rem 0.75rem;
+		font-size: 0.8rem;
+		line-height: 1.45;
+		color: #fecdd3;
+		background: rgba(184, 20, 36, 0.16);
+		border: 1px solid rgba(225, 29, 72, 0.45);
+		border-radius: 4px;
+	}
+
+	.qlm-actions {
+		margin-top: 0.15rem;
+		display: flex;
+		justify-content: center;
+	}
+
+	.qlm-submit,
+	.qlm-done-btn {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		min-width: 200px;
+		padding: 0.76rem 1.8rem;
+		font-size: 0.9rem;
+		font-weight: 600;
+		font-family: inherit;
+		letter-spacing: 0.04em;
+		border-radius: 9999px;
+		cursor: pointer;
+		transition: background 0.2s ease, border-color 0.2s ease, transform 0.18s ease, opacity 0.2s ease;
+	}
+
+	.qlm-submit {
+		color: #ffffff;
+		background: #b81424;
+		border: 1px solid #b81424;
+	}
+
+	.qlm-submit:hover:not(:disabled) {
+		background: #d1182a;
+		border-color: #d1182a;
+		transform: translateY(-1px);
+	}
+
+	.qlm-submit:disabled {
+		opacity: 0.6;
+		cursor: wait;
+	}
+
+	.qlm-done-btn {
+		color: #f4f4f6;
+		background: #1f1f26;
+		border: 1px solid #383844;
+	}
+
+	.qlm-done-btn:hover {
+		background: #2a2a33;
+		border-color: #525260;
+	}
+
+	.qlm-success {
+		text-align: center;
+		padding: 0.25rem 0;
+	}
+
+	.qlm-success-top {
+		display: flex;
+		justify-content: flex-end;
+		margin-bottom: 0.25rem;
+	}
+
+	.qlm-success-icon {
+		width: 46px;
+		height: 46px;
+		margin: 0 auto 0.85rem;
+		border-radius: 50%;
+		border: 1px solid #2e2e38;
+		background: #1b1b22;
+		color: #f4f4f6;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+	}
+
+	.qlm-success-desc {
+		margin-bottom: 1.1rem;
+	}
+
+	.qlm-ref-box {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.65rem;
+		padding: 0.45rem 0.95rem;
+		margin-bottom: 1.2rem;
+		background: #0d0d10;
+		border: 1px solid #26262e;
+		border-radius: 4px;
+	}
+
+	.qlm-ref-label {
+		font-size: 0.72rem;
+		color: #71717a;
+	}
+
+	.qlm-ref-value {
+		font-size: 0.85rem;
+		font-weight: 600;
+		letter-spacing: 0.05em;
+		color: #f4f4f6;
+	}
+
+	@media (max-width: 640px) {
+		.qlm-backdrop {
+			padding: 0.65rem;
+			align-items: center;
+		}
+
+		.qlm-panel {
+			padding: 1.15rem 1.05rem 1.1rem;
+			max-height: calc(100dvh - 1.3rem);
+		}
+
+		.qlm-header {
+			margin-bottom: 0.75rem;
+		}
+
+		.qlm-top-row {
+			margin-bottom: 0.5rem;
+		}
+
+		.qlm-title {
+			font-size: 1rem;
+		}
+
+		.qlm-article-ref {
+			padding: 0.5rem 0.75rem;
+		}
+
+		.qlm-form {
+			gap: 0.72rem;
+		}
+
+		.qlm-interest-card {
+			padding: 0.56rem 0.75rem;
+		}
+
+		.qlm-grid-2 {
+			grid-template-columns: 1fr;
+			gap: 0.65rem;
+		}
+
+		.qlm-submit,
+		.qlm-done-btn {
+			width: 100%;
+			padding: 0.72rem 1.5rem;
+		}
+	}
+</style>

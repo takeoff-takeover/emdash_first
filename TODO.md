@@ -32,6 +32,7 @@
   - `PUBLIC_ALLOW_INDEXING=true`（検索エンジン公開時）
   - `FORMRUN_ENDPOINT_*`（全6ブランド分のお問い合わせ送信先）
 - [ ] **ESG記事16本の仮画像（`/images/placeholder-replace.jpg`）の実写真差し替え**
+- [ ] **川崎本社オフィス・横浜本社オフィスの詳細ページ作成**（完成後に `src/pages/locations.astro` の詳細ボタン有効化 ＆ `src/pages/sitemap.xml.ts` のオフィス除外解除）
 
 ### 2. 開発環境（会社のWindows）
 - [ ] `.claude/skills` と `.claude/rules` のシンボリックリンク動作確認

@@ -12,7 +12,7 @@ const rawRef = Astro.url.searchParams.get("ref") || "";
 const referenceId = /^NC-\d{8}-[A-Z0-9]{4}$/.test(rawRef) ? rawRef : "";
 ---
 
-<NicoleLayout title={pageTitle} description={pageDescription}>
+<NicoleLayout title={pageTitle} description={pageDescription} noindex={true}>
 	<Fragment slot="head">
 		<style is:global>
 			body:has(.thanks-dark-main),

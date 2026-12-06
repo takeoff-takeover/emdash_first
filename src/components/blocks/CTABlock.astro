@@ -23,16 +23,26 @@ interface Props {
 		shape?: "pill" | "rounded" | string;
 		has_arrow?: boolean | string;
 		target_blank?: "auto" | "blank" | "self" | string;
+		action_type?: "link" | "quick_modal" | string;
+		modal_title?: string;
+		modal_description?: string;
 		[key: string]: any;
 	};
 }
 
 const { node } = Astro.props;
 
-const label = (node.label || node.button_label || node.buttonText || node.title || node.text || "詳細はこちら").trim();
+const isQuickModal = node.action_type === "quick_modal";
+const rawLabel = (node.label || node.button_label || node.buttonText || node.title || node.text || "").trim();
+const label =
+	isQuickModal && (!rawLabel || rawLabel === "詳細はこちら")
+		? "簡単お問い合わせ"
+		: rawLabel || "詳細はこちら";
 const url = (node.url || node.href || node.button_url || node.buttonUrl || "https://www.nicole.co.jp/contact/?form_type=inquiry").trim();
 const leadText = (node.lead_text || (node.buttonText && node.text ? node.text : "") || "").trim();
 const subtitle = (node.subtitle || "").trim();
+const modalTitle = (node.modal_title || "").trim();
+const modalDescription = (node.modal_description || "").trim();
 
 const align = node.align || "center";
 const rawStyle = node.style || node.theme || "secondary";
@@ -72,23 +82,44 @@ if (styleType === "custom" && customColor) {
 			<p class="cms-cta-lead-text">{leadText}</p>
 		)}
 
-		<a
-			href={url}
-			class={`cms-cta-btn cms-cta-btn--${styleType} ${align === "full" ? "cms-cta-btn--full" : ""}`}
-			style={customInlineStyle || undefined}
-			target={isTargetBlank ? "_blank" : undefined}
-			rel={isTargetBlank ? "noopener noreferrer" : undefined}
-		>
-			<span class="cms-cta-label">{label}</span>
-			{showArrow && (
-				<span class="cms-cta-arrow" aria-hidden="true">
-					<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-						<line x1="5" y1="12" x2="19" y2="12"></line>
-						<polyline points="12 5 19 12 12 19"></polyline>
-					</svg>
-				</span>
-			)}
-		</a>
+		{isQuickModal ? (
+			<button
+				type="button"
+				class={`cms-cta-btn cms-cta-btn--${styleType} ${align === "full" ? "cms-cta-btn--full" : ""}`}
+				style={customInlineStyle || undefined}
+				data-quick-lead-trigger
+				data-modal-title={modalTitle || undefined}
+				data-modal-description={modalDescription || undefined}
+			>
+				<span class="cms-cta-label">{label}</span>
+				{showArrow && (
+					<span class="cms-cta-arrow" aria-hidden="true">
+						<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+							<line x1="5" y1="12" x2="19" y2="12"></line>
+							<polyline points="12 5 19 12 12 19"></polyline>
+						</svg>
+					</span>
+				)}
+			</button>
+		) : (
+			<a
+				href={url}
+				class={`cms-cta-btn cms-cta-btn--${styleType} ${align === "full" ? "cms-cta-btn--full" : ""}`}
+				style={customInlineStyle || undefined}
+				target={isTargetBlank ? "_blank" : undefined}
+				rel={isTargetBlank ? "noopener noreferrer" : undefined}
+			>
+				<span class="cms-cta-label">{label}</span>
+				{showArrow && (
+					<span class="cms-cta-arrow" aria-hidden="true">
+						<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+							<line x1="5" y1="12" x2="19" y2="12"></line>
+							<polyline points="12 5 19 12 12 19"></polyline>
+						</svg>
+					</span>
+				)}
+			</a>
+		)}
 
 		{subtitle && (
 			<p class="cms-cta-subtitle">{subtitle}</p>

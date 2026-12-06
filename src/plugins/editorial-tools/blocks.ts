@@ -342,16 +342,40 @@ export const editorialBlocks = [
 			{
 				type: "text_input",
 				action_id: "label",
-				label: "【ボタン文字】ボタン内の表示テキスト（必須）",
+				label: "【ボタン文字】ボタン内の表示テキスト（※簡易モーダル時は未変更で「簡単お問い合わせ」）",
 				initial_value: "詳細はこちら",
-				placeholder: "例：詳細はこちら / 試乗・相談予約をする"
+				placeholder: "例：詳細はこちら / 簡単お問い合わせ / 試乗・相談予約をする"
+			},
+			{
+				type: "select",
+				action_id: "action_type",
+				label: "【動作モード】クリック時の挙動",
+				initial_value: "link",
+				options: [
+					{ label: "リンク先URLへ遷移（通常ボタン）", value: "link" },
+					{ label: "簡易登録モーダルを開く（名前・メール・関心度）", value: "quick_modal" }
+				]
 			},
 			{
 				type: "text_input",
 				action_id: "url",
-				label: "【リンク先URL】クリック時の遷移先（必須）",
+				label: "【リンク先URL】クリック時の遷移先（※通常ボタン時に使用）",
 				initial_value: "https://www.nicole.co.jp/contact/?form_type=inquiry",
 				placeholder: "https://... または /contact/ などの相対パス"
+			},
+			{
+				type: "text_input",
+				action_id: "modal_title",
+				label: "【モーダル見出し】簡易登録モーダル時のタイトル（※空欄で「この記事についてのご案内・お問い合わせ」）",
+				initial_value: "",
+				placeholder: "例：この記事についてのご案内・お問い合わせ"
+			},
+			{
+				type: "text_input",
+				action_id: "modal_description",
+				label: "【モーダル補足文】簡易登録モーダル時の説明文（※空欄でデフォルト表示）",
+				initial_value: "",
+				placeholder: "例：ご関心の段階に合わせて、担当よりメールにてご案内いたします。"
 			},
 			{
 				type: "text_input",

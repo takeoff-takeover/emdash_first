@@ -20,8 +20,6 @@ export const GET: APIRoute = async ({ site }) => {
 		{ url: `${siteUrl}/news`, priority: "0.9", changefreq: "daily" },
 		{ url: `${siteUrl}/locations`, priority: "0.8", changefreq: "weekly" },
 		{ url: `${siteUrl}/campaigns`, priority: "0.8", changefreq: "daily" },
-		{ url: `${siteUrl}/bmw`, priority: "0.8", changefreq: "weekly" },
-		{ url: `${siteUrl}/mini`, priority: "0.8", changefreq: "weekly" },
 		{ url: `${siteUrl}/corporate`, priority: "0.7", changefreq: "monthly" },
 		{ url: `${siteUrl}/corporate/nicole-cars`, priority: "0.7", changefreq: "monthly" },
 		{ url: `${siteUrl}/corporate/nicole-competizione`, priority: "0.7", changefreq: "monthly" },
@@ -109,18 +107,30 @@ export const GET: APIRoute = async ({ site }) => {
 	} catch (e) {}
 
 	// 4. 拠点個別ページ (locations コレクション -> /location/[slug])
+	const redirectedLocationSlugs = new Set([
+		"bps-shinyurigaoka",
+		"mini-next-shinyurigaoka",
+		"nicole-competizione-pre-owned",
+		"nicole-competizione-service-centre",
+	]);
 	try {
 		const locResult = await getEmDashCollection("locations" as any, { limit: 200 });
 		if (locResult?.entries) {
 			for (const entry of locResult.entries) {
 				const slug = entry.id;
-				const imgUrl = formatImageUrl(entry.data?.featured_image || entry.data?.image);
+				const data = entry.data as any;
+				const rawBadges = data?.badges;
+				const badgesStr = Array.isArray(rawBadges) ? rawBadges.join(",") : (typeof rawBadges === "string" ? rawBadges : "");
+				const isOffice = slug.startsWith("office-") || badgesStr.includes("本社・オフィス") || data?.brand === "Nicole";
+				if (isOffice || redirectedLocationSlugs.has(slug)) continue;
+
+				const imgUrl = formatImageUrl(data?.featured_image || data?.image);
 				dynamicUrls.push({
 					url: `${siteUrl}/location/${slug}`,
 					priority: "0.7",
 					changefreq: "monthly",
-					lastmod: resolveLastmod(entry.data),
-					image: imgUrl ? { loc: imgUrl, title: entry.data?.title } : undefined,
+					lastmod: resolveLastmod(data),
+					image: imgUrl ? { loc: imgUrl, title: data?.title } : undefined,
 				});
 			}
 		}
