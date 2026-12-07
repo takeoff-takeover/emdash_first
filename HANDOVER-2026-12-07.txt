@@ -1,0 +1,25 @@
+================================================================================
+引き継ぎサマリー: 2026-12-07
+================================================================================
+
+1. 今回のセッションで完了したこと
+   - トップページ（index）の「We Are NICOLE GROUP ＆ OUR BRAND」セクション背景を赤いオーロラ表現へ刷新
+     - 対象ファイル: src/components/NicoleHomeMain.astro（.nicole-philosophy-brand-section / .nicole-aurora-*）
+     - 深みのある真紅〜漆黒の土台（#880000 → #680000 → #340000 → #000000）の上で、純赤（#FF0000）の滑らかな楕円光3層（radial-gradient）が9〜13秒周期でゆったり揺らぐ表現に調整（直線なし・薄赤／白飛びなし・下部OUR BRAND付近まで赤みを維持しつつ最下部で漆黒へ着地）
+     - 軽量化設計: filter: blur()・mix-blend-mode を完全廃止し、transform / opacity のGPU合成のみで実装
+     - 画面外自動停止: IntersectionObserver により #philosophy-brand-section が画面内に表示されている間だけアニメーションを稼働（画面外では animation-play-state: paused で負荷ゼロ）、prefers-reduced-motion にも対応
+   - TODO.md に formrun 連携メモ（管理者へのコード型フォーム作成依頼文・Cloudflare環境変数仕様）を追記
+   - ローカルD1データベースのバックアップ（seed/backup.sqlite）、GitHubへのコミット＆プッシュ、Cloudflareへの本番デプロイを実施
+
+2. 現在のステータス & 積み残しタスク
+   - サイト全体のライトモード（昼間）／ダークモード（ナイト）切り替え対応
+     - 方針確認済み（「サイト全体でできれば良い」／未着手）
+     - 次回着手時は「デフォルト表示（ダーク標準 vs OS追従）」「切替スイッチ配置」を確定し、Phase 1（共通基盤・ヘッダー/フッター）→ Phase 2（主要ページ）→ Phase 3（全CMSブロック・ロゴ調整）の順で進める
+   - formrun 本番連携設定
+     - TODO.md 記載の依頼文をもとに管理者から各ブランドのコード型フォームURLを受領後、Cloudflareの環境変数（FORMRUN_ENDPOINT_* / 必要に応じて FORMRUN_QUICK_*）へ設定してテスト送信・受信確認を実施
+   - 会社のWindows環境での `.claude/skills` / `.claude/rules` シンボリックリンク動作確認
+
+3. 次回環境（自宅／会社PC）での再開手順
+   - プロジェクトフォルダに移動: cd ~/dev/my-emdash-site
+   - 「開発準備して」と指示して dev-setup スキルを実行
+================================================================================

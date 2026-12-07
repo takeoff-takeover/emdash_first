@@ -898,6 +898,14 @@ const newsList = liveNewsList.length > 0 ? liveNewsList : fallbackNewsList;
 	<!-- 3. フィロソフィー ＆ OUR BRAND（洗練されたモノトーン ＆ ロゴマーク単独反応） -->
 	<!-- ============================================================== -->
 	<section class="nicole-philosophy-brand-section" id="philosophy-brand-section">
+		<!-- 鮮烈レッド・オーロラ背景（blur不使用・超軽量GPU合成・画面外自動停止） -->
+		<div class="nicole-aurora-bg" aria-hidden="true">
+			<div class="nicole-aurora-glow"></div>
+			<div class="nicole-aurora-curtain nicole-aurora-curtain--1"></div>
+			<div class="nicole-aurora-curtain nicole-aurora-curtain--2"></div>
+			<div class="nicole-aurora-curtain nicole-aurora-curtain--3"></div>
+			<div class="nicole-aurora-fade"></div>
+		</div>
 		<div class="editorial-container">
 			<!-- Part A: We Are NICOLE GROUP -->
 			<div class="nicole-we-are editorial-reveal">
@@ -1222,6 +1230,18 @@ const newsList = liveNewsList.length > 0 ? liveNewsList : fallbackNewsList;
 		};
 		window.addEventListener('scroll', revealVisibleOnScroll, { passive: true });
 		requestAnimationFrame(revealVisibleOnScroll);
+
+		// 1.5 オーロラ背景の画面外自動停止（表示中のみGPUアニメーション稼働）
+		const auroraSection = document.getElementById('philosophy-brand-section');
+		if (auroraSection && 'IntersectionObserver' in window) {
+			auroraSection.classList.add('is-aurora-managed');
+			const auroraObserver = new IntersectionObserver((entries) => {
+				entries.forEach(entry => {
+					auroraSection.classList.toggle('is-aurora-active', entry.isIntersecting);
+				});
+			}, { root: null, rootMargin: '180px 0px 180px 0px', threshold: 0 });
+			auroraObserver.observe(auroraSection);
+		}
 
 		// 2. ヒーロータイトルのスクロールパララックス（縦軸の動きのみ・中央移動や横ブレなし）
 		const heroTitleGroup = document.getElementById('hero-title-group');
@@ -2100,14 +2120,166 @@ const newsList = liveNewsList.length > 0 ? liveNewsList : fallbackNewsList;
 	}
 
 	/* ============================================================== */
-	/* 3. フィロソフィー ＆ OUR BRAND */
+	/* 3. フィロソフィー ＆ OUR BRAND（鮮烈レッド・ダイナミックオーロラ背景） */
 	/* ============================================================== */
 	.nicole-philosophy-brand-section {
-		background-image: linear-gradient(180deg, #FF0000 0%, #000000 100%);
+		background-color: #000000;
 		padding: 150px 0 130px 0;
 		color: #FFFFFF;
 		text-align: center;
 		position: relative;
+		overflow: hidden;
+		isolation: isolate;
+	}
+
+	.nicole-philosophy-brand-section > .editorial-container {
+		position: relative;
+		z-index: 2;
+	}
+
+	/* 赤いオーロラ背景コンテナ（filter: blur不使用・超軽量GPU合成） */
+	.nicole-aurora-bg {
+		position: absolute;
+		inset: 0;
+		z-index: 0;
+		pointer-events: none;
+		overflow: hidden;
+	}
+
+	/* 画面外にいる間はアニメーションを自動停止して負荷ゼロに */
+	.nicole-philosophy-brand-section.is-aurora-managed:not(.is-aurora-active) .nicole-aurora-bg > div {
+		animation-play-state: paused !important;
+	}
+
+	/* ベース層：深みのある真紅〜漆黒の土台（上品さと動きの見やすさの中間バランス） */
+	.nicole-aurora-glow {
+		position: absolute;
+		inset: 0;
+		background:
+			linear-gradient(180deg, #880000 0%, #680000 38%, #340000 68%, #0d0000 88%, #000000 100%);
+		opacity: 1;
+	}
+
+	/* オーロラ光ベール共通（直線ゼロ・ほどよい濃淡でゆったり揺らぐ） */
+	.nicole-aurora-curtain {
+		position: absolute;
+		will-change: transform, opacity;
+	}
+
+	/* 光の帯1：上部〜中段をゆったり横切る純赤（#FF0000）の波 */
+	.nicole-aurora-curtain--1 {
+		top: -18%;
+		left: -20%;
+		width: 124%;
+		height: 84%;
+		background: radial-gradient(
+			ellipse 60% 50% at 46% 44%,
+			rgba(255, 0, 0, 0.84) 0%,
+			rgba(230, 0, 0, 0.52) 38%,
+			rgba(155, 0, 0, 0.18) 64%,
+			rgba(0, 0, 0, 0) 82%
+		);
+		opacity: 0.92;
+		animation: nicoleSilkDrift1 10.5s ease-in-out infinite alternate;
+	}
+
+	/* 光の帯2：中段〜下部（OUR BRAND背後）へ滑らかにたなびく濃赤の波 */
+	.nicole-aurora-curtain--2 {
+		top: 10%;
+		right: -22%;
+		width: 122%;
+		height: 82%;
+		background: radial-gradient(
+			ellipse 58% 50% at 54% 50%,
+			rgba(245, 0, 0, 0.74) 0%,
+			rgba(200, 0, 0, 0.44) 40%,
+			rgba(125, 0, 0, 0.14) 66%,
+			rgba(0, 0, 0, 0) 84%
+		);
+		opacity: 0.88;
+		animation: nicoleSilkDrift2 13s ease-in-out infinite alternate;
+	}
+
+	/* 光の帯3：中央〜上部でしっとりと呼吸する純赤の光 */
+	.nicole-aurora-curtain--3 {
+		top: -6%;
+		left: -4%;
+		width: 110%;
+		height: 72%;
+		background: radial-gradient(
+			ellipse 52% 42% at 50% 42%,
+			rgba(255, 0, 0, 0.7) 0%,
+			rgba(220, 0, 0, 0.34) 42%,
+			rgba(0, 0, 0, 0) 76%
+		);
+		opacity: 0.82;
+		animation: nicoleSilkDrift3 9s ease-in-out infinite alternate;
+	}
+
+	/* 下部までしっかり赤を残し、最下部のみで漆黒へ自然に溶け込むフェード */
+	.nicole-aurora-fade {
+		position: absolute;
+		inset: 0;
+		background: linear-gradient(
+			180deg,
+			rgba(0, 0, 0, 0.22) 0%,
+			rgba(0, 0, 0, 0) 12%,
+			rgba(0, 0, 0, 0) 70%,
+			rgba(0, 0, 0, 0.48) 88%,
+			#000000 98%,
+			#000000 100%
+		);
+	}
+
+	@keyframes nicoleSilkDrift1 {
+		0% {
+			transform: translate3d(-15%, -2%, 0) scale(0.98, 1.01);
+			opacity: 0.68;
+		}
+		50% {
+			transform: translate3d(15%, 3%, 0) scale(1.08, 0.96);
+			opacity: 0.96;
+		}
+		100% {
+			transform: translate3d(6%, -2%, 0) scale(1.03, 1.04);
+			opacity: 0.8;
+		}
+	}
+
+	@keyframes nicoleSilkDrift2 {
+		0% {
+			transform: translate3d(15%, 2%, 0) scale(1.04, 0.98);
+			opacity: 0.64;
+		}
+		50% {
+			transform: translate3d(-15%, -3%, 0) scale(0.96, 1.06);
+			opacity: 0.94;
+		}
+		100% {
+			transform: translate3d(-5%, 2%, 0) scale(1.05, 1);
+			opacity: 0.76;
+		}
+	}
+
+	@keyframes nicoleSilkDrift3 {
+		0% {
+			transform: translate3d(-13%, 2%, 0) scale(0.95, 1.03);
+			opacity: 0.56;
+		}
+		50% {
+			transform: translate3d(13%, -2%, 0) scale(1.08, 0.96);
+			opacity: 0.9;
+		}
+		100% {
+			transform: translate3d(0%, 1%, 0) scale(1.02, 1.02);
+			opacity: 0.7;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.nicole-aurora-curtain {
+			animation: none !important;
+		}
 	}
 
 	.nicole-we-are {
@@ -2125,6 +2297,7 @@ const newsList = liveNewsList.length > 0 ? liveNewsList : fallbackNewsList;
 		color: #FFFFFF;
 		margin: 0;
 		letter-spacing: -0.01em;
+		text-shadow: 0 2px 20px rgba(0, 0, 0, 0.35);
 	}
 
 	.nicole-group-title {
@@ -2135,6 +2308,7 @@ const newsList = liveNewsList.length > 0 ? liveNewsList : fallbackNewsList;
 		color: #FFFFFF;
 		margin: 0 0 35px 0;
 		letter-spacing: -0.01em;
+		text-shadow: 0 2px 20px rgba(0, 0, 0, 0.35);
 	}
 
 	.nicole-we-are-body {
@@ -2148,6 +2322,7 @@ const newsList = liveNewsList.length > 0 ? liveNewsList : fallbackNewsList;
 		text-align: center;
 		word-break: auto-phrase;
 		line-break: strict;
+		text-shadow: 0 1px 12px rgba(0, 0, 0, 0.45);
 	}
 
 	.nicole-we-are-body .heading-phrase {
@@ -3239,6 +3414,22 @@ const newsList = liveNewsList.length > 0 ? liveNewsList : fallbackNewsList;
 
 		.nicole-philosophy-brand-section {
 			padding: 70px 0 80px 0;
+		}
+
+		.nicole-aurora-curtain--1 {
+			width: 132%;
+			height: 78%;
+		}
+
+		.nicole-aurora-curtain--2 {
+			width: 128%;
+			height: 76%;
+		}
+
+		.nicole-aurora-curtain--3 {
+			left: -8%;
+			width: 116%;
+			height: 62%;
 		}
 
 		.nicole-we-are {
