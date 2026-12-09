@@ -1,0 +1,1130 @@
+---
+// src/pages/50th/quiz.astro
+// ニコル・グループ 50周年記念 全50回クイズスタンプラリー（個人情報ゼロ・マイURL復元対応）
+import NicoleLayout from "../../layouts/NicoleLayout.astro";
+import quizData from "../../data/nicole50-quiz.json";
+
+const totalCount = quizData.totalCount || 50;
+const liveQuestions = quizData.liveQuestions || [];
+const liveMap = new Map(liveQuestions.map((q) => [q.no, q]));
+const latestNo = liveQuestions.length > 0 ? liveQuestions[liveQuestions.length - 1].no : 1;
+
+const allSlots = Array.from({ length: totalCount }, (_, i) => {
+	const no = i + 1;
+	const q = liveMap.get(no);
+	return {
+		no,
+		isLive: Boolean(q),
+		dateLabel: q ? q.dateLabel : "順次公開予定",
+	};
+});
+
+const pageTitle = "50周年記念 50回クイズスタンプラリー | ニコル・グループ";
+const pageDescription =
+	"ログイン不要・個人情報登録なしで参加できる、ニコル・グループ50周年記念 全50回クイズスタンプラリー。マイURLで記録を保存し、全50問制覇を目指しましょう。";
+---
+
+<NicoleLayout title={pageTitle} description={pageDescription}>
+	<div class="n50q-page">
+		<canvas id="n50q-burst" class="n50q-burst" aria-hidden="true"></canvas>
+
+		<!-- ヘッダー帯（真紅祝祭ステージ） -->
+		<section class="n50q-hero">
+			<div class="n50q-container">
+				<a href="/50th" class="n50q-back">&#8592; 50周年特設トップへ戻る</a>
+
+				<h1 class="n50q-title">
+					<span>ニコル</span>
+					<img src="/images/50th/N50_logo_No_Name_mono_white.svg" alt="50" class="n50q-inline-logo" />
+					<span>周年記念 クイズスタンプラリー</span>
+				</h1>
+				<p class="n50q-lead">
+					創業50周年にちなみ、全50回の4択クイズを順次公開します。会員登録やログインは不要。個人情報を一切登録せずに、その場ですぐスタンプを集められます。
+				</p>
+
+				<!-- 進捗＆マイURL保存ダッシュボード -->
+				<div class="n50q-dashboard">
+					<div class="n50q-progress-box">
+						<div class="n50q-progress-head">
+							<span class="n50q-progress-label">あなたの獲得スタンプ</span>
+							<strong class="n50q-progress-num">
+								<span id="n50q-solved-count">0</span>
+								<small>/ {totalCount}</small>
+							</strong>
+						</div>
+						<div class="n50q-bar-track" role="progressbar" aria-valuemin="0" aria-valuemax={totalCount} aria-valuenow="0" id="n50q-bar-wrap">
+							<div class="n50q-bar-fill" id="n50q-bar-fill" style="width: 0%;"></div>
+						</div>
+						<p class="n50q-privacy-note">
+							個人情報は一切保存しません。50問の正解状態だけを匿名コード化して保持します。
+						</p>
+					</div>
+
+					<div class="n50q-sync-box">
+						<p class="n50q-sync-title">記録を守る・別端末へ引き継ぐ</p>
+						<div class="n50q-sync-actions">
+							<button type="button" class="n50q-btn n50q-btn--primary" id="n50q-copy-url">
+								マイURLをコピー
+							</button>
+							<button type="button" class="n50q-btn n50q-btn--light" id="n50q-toggle-restore">
+								復元コードを入力
+							</button>
+						</div>
+						<div class="n50q-code-row">
+							<span class="n50q-code-label">現在の復元コード：</span>
+							<code class="n50q-code-val" id="n50q-code-val">0000000000</code>
+						</div>
+						<p class="n50q-sync-feedback" id="n50q-sync-feedback" aria-live="polite"></p>
+
+						<div class="n50q-restore-panel" id="n50q-restore-panel" hidden>
+							<label for="n50q-restore-input" class="n50q-restore-label">
+								控えてある復元コード（またはマイURL）を貼り付けてください
+							</label>
+							<div class="n50q-restore-form">
+								<input
+									type="text"
+									id="n50q-restore-input"
+									class="n50q-restore-input"
+									placeholder="例：000000000j またはマイURL"
+								/>
+								<button type="button" class="n50q-btn n50q-btn--dark" id="n50q-apply-restore">
+									復元する
+								</button>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</section>
+
+		<!-- 選択中のクイズ回答エリア -->
+		<section class="n50q-section n50q-section--cool" id="n50q-play-area">
+			<div class="n50q-container">
+				<div class="n50q-play-card" id="n50q-play-card" data-latest={latestNo}>
+					<div class="n50q-play-head">
+						<div class="n50q-play-meta">
+							<span class="n50q-badge" id="n50q-active-badge">第{latestNo}回</span>
+							<span class="n50q-status-pill" id="n50q-active-solved" hidden>正解済みスタンプ獲得</span>
+						</div>
+						<div class="n50q-stepper">
+							<button type="button" class="n50q-step-btn" id="n50q-prev-btn">前の問題</button>
+							<button type="button" class="n50q-step-btn" id="n50q-next-btn">次の問題</button>
+						</div>
+					</div>
+
+					<div class="n50q-play-grid">
+						<figure class="n50q-play-photo">
+							<img id="n50q-q-img" src="" alt="クイズのヒント写真" loading="eager" decoding="async" />
+						</figure>
+						<div class="n50q-play-body">
+							<h2 class="n50q-q-title" id="n50q-q-text"></h2>
+							<div class="n50q-choices" id="n50q-choices" role="radiogroup"></div>
+
+							<div class="n50q-submit-row">
+								<button type="button" class="n50q-btn n50q-btn--primary" id="n50q-submit-btn">
+									回答する
+								</button>
+							</div>
+
+							<div class="n50q-result" id="n50q-result" hidden aria-live="polite">
+								<p class="n50q-result-status" id="n50q-result-status"></p>
+								<p class="n50q-result-exp" id="n50q-result-exp"></p>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</section>
+
+		<!-- 全50回スタンプカード -->
+		<section class="n50q-section n50q-section--white">
+			<div class="n50q-container">
+				<div class="n50q-sec-head">
+					<h2 class="n50q-sec-title">
+						<img src="/images/50th/N50_logo_No_Name_mono_black.svg" alt="50" class="n50q-inline-logo n50q-inline-logo--sm" />
+						<span>回スタンプカード</span>
+					</h2>
+					<p class="n50q-sec-lead">
+						公開中の番号を選ぶとその場で挑戦できます。正解すると50周年スタンプが押されます。
+					</p>
+				</div>
+
+				<div class="n50q-stamp-grid" id="n50q-stamp-grid">
+					{allSlots.map((slot) => (
+						<button
+							type="button"
+							class:list={["n50q-stamp", { "is-live": slot.isLive, "is-locked": !slot.isLive }]}
+							data-q-no={slot.no}
+							disabled={!slot.isLive}
+							aria-label={`第${slot.no}回 ${slot.isLive ? "挑戦する" : "順次公開予定"}`}
+						>
+							<span class="n50q-stamp-no">#{String(slot.no).padStart(2, "0")}</span>
+							<span class="n50q-stamp-mark" aria-hidden="true">
+								{slot.isLive ? "挑戦" : "予定"}
+							</span>
+						</button>
+					))}
+				</div>
+
+				<!-- 達成マイルストーン特典 -->
+				<div class="n50q-milestones" id="n50q-milestones">
+					{quizData.milestones.map((m) => (
+						<div class="n50q-milestone-card" data-milestone-count={m.count}>
+							<div class="n50q-ms-head">
+								<span class="n50q-ms-count">{m.title}</span>
+								<span class="n50q-ms-state">未達成</span>
+							</div>
+							<p class="n50q-ms-reward">{m.reward}</p>
+						</div>
+					))}
+				</div>
+
+				<p class="n50q-note">
+					※現在はプロトタイプとして第1回〜第5回を公開しています。第6回〜第50回は順次公開予定です。特典内容・交換方法は確定後に更新します。
+				</p>
+			</div>
+		</section>
+	</div>
+
+	<script id="n50q-data" type="application/json" set:html={JSON.stringify(liveQuestions)} />
+</NicoleLayout>
+
+<script>
+	interface QuizChoice {
+		key: string;
+		label: string;
+	}
+	interface QuizItem {
+		no: number;
+		dateLabel: string;
+		question: string;
+		image: string;
+		choices: QuizChoice[];
+		correctKey: string;
+		explanation: string;
+	}
+
+	const STORAGE_KEY = "nicole50_quiz_mask_v1";
+	const TOTAL = 50;
+	const MAX_MASK = (1n << BigInt(TOTAL)) - 1n;
+
+	const dataEl = document.getElementById("n50q-data");
+	const questions: QuizItem[] = dataEl ? JSON.parse(dataEl.textContent || "[]") : [];
+	const qMap = new Map<number, QuizItem>(questions.map((q) => [q.no, q]));
+
+	// 50ビット ⇄ 10文字Base36 匿名コード変換
+	const encodeMask = (mask: bigint): string => {
+		const clamped = mask & MAX_MASK;
+		return clamped.toString(36).padStart(10, "0");
+	};
+
+	const decodeMask = (raw: string): bigint | null => {
+		const cleaned = raw.trim().toLowerCase();
+		if (!cleaned) return null;
+		// URLが丸ごと貼られた場合は ?s=... を抽出
+		let token = cleaned;
+		try {
+			if (cleaned.includes("http") || cleaned.includes("?")) {
+				const u = new URL(cleaned.startsWith("http") ? cleaned : `https://example.com/${cleaned}`);
+				const s = u.searchParams.get("s");
+				if (s) token = s.trim().toLowerCase();
+			}
+		} catch {
+			// ignore
+		}
+		if (!/^[0-9a-z]{1,12}$/.test(token)) return null;
+		let val = 0n;
+		for (const ch of token) {
+			const digit = parseInt(ch, 36);
+			if (Number.isNaN(digit)) return null;
+			val = val * 36n + BigInt(digit);
+		}
+		return val & MAX_MASK;
+	};
+
+	const countBits = (mask: bigint): number => {
+		let n = mask & MAX_MASK;
+		let c = 0;
+		while (n > 0n) {
+			if ((n & 1n) === 1n) c += 1;
+			n >>= 1n;
+		}
+		return c;
+	};
+
+	const isSolved = (mask: bigint, no: number): boolean => {
+		return ((mask >> BigInt(no - 1)) & 1n) === 1n;
+	};
+
+	const setSolved = (mask: bigint, no: number): bigint => {
+		return (mask | (1n << BigInt(no - 1))) & MAX_MASK;
+	};
+
+	// 初期化：localStorage と URL ?s=... を自動マージ（消えない設計）
+	let progressMask = 0n;
+	try {
+		const saved = localStorage.getItem(STORAGE_KEY);
+		if (saved) {
+			const parsed = decodeMask(saved);
+			if (parsed !== null) progressMask |= parsed;
+		}
+	} catch {
+		// ignore
+	}
+
+	const urlParams = new URLSearchParams(window.location.search);
+	const urlToken = urlParams.get("s");
+	if (urlToken) {
+		const parsedUrl = decodeMask(urlToken);
+		if (parsedUrl !== null) {
+			progressMask |= parsedUrl;
+		}
+	}
+
+	const persistProgress = () => {
+		const code = encodeMask(progressMask);
+		try {
+			localStorage.setItem(STORAGE_KEY, code);
+		} catch {
+			// ignore
+		}
+		if (progressMask > 0n) {
+			const url = new URL(window.location.href);
+			url.searchParams.set("s", code);
+			window.history.replaceState(null, "", url.toString());
+		}
+	};
+
+	// クラッカー演出
+	const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+	const burstCanvas = document.getElementById("n50q-burst") as HTMLCanvasElement | null;
+	const burstCtx = burstCanvas?.getContext("2d") || null;
+	let burstPieces: Array<{
+		x: number;
+		y: number;
+		w: number;
+		h: number;
+		vx: number;
+		vy: number;
+		rot: number;
+		vrot: number;
+		life: number;
+		color: string;
+	}> = [];
+	let burstLoop = false;
+
+	const resizeBurst = () => {
+		if (!burstCanvas) return;
+		burstCanvas.width = window.innerWidth;
+		burstCanvas.height = window.innerHeight;
+	};
+	resizeBurst();
+	window.addEventListener("resize", resizeBurst, { passive: true });
+
+	const tickBurst = () => {
+		if (!burstCanvas || !burstCtx) return;
+		burstCtx.clearRect(0, 0, burstCanvas.width, burstCanvas.height);
+		burstPieces = burstPieces.filter((p) => p.life > 0 && p.y < burstCanvas.height + 24);
+		for (const p of burstPieces) {
+			p.x += p.vx;
+			p.y += p.vy;
+			p.vy += 0.16;
+			p.vx *= 0.99;
+			p.rot += p.vrot;
+			p.life -= 0.013;
+			burstCtx.save();
+			burstCtx.translate(p.x, p.y);
+			burstCtx.rotate(p.rot);
+			burstCtx.globalAlpha = Math.max(0, Math.min(1, p.life));
+			burstCtx.fillStyle = p.color;
+			burstCtx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+			burstCtx.restore();
+		}
+		if (burstPieces.length > 0) requestAnimationFrame(tickBurst);
+		else burstLoop = false;
+	};
+
+	const fireBurst = () => {
+		if (prefersReduced || !burstCanvas || !burstCtx) return;
+		const colors = ["#e2231a", "#c8a24a", "#f5d78e", "#ffffff", "#ff6b5e"];
+		const cx = window.innerWidth / 2;
+		const cy = window.innerHeight * 0.42;
+		for (let i = 0; i < 48; i++) {
+			const angle = -Math.PI / 2 + (Math.random() - 0.5) * Math.PI * 1.3;
+			const speed = 5 + Math.random() * 8.5;
+			burstPieces.push({
+				x: cx + (Math.random() - 0.5) * 40,
+				y: cy,
+				w: 6 + Math.random() * 5,
+				h: 3.5 + Math.random() * 3.5,
+				vx: Math.cos(angle) * speed,
+				vy: Math.sin(angle) * speed - 2,
+				rot: Math.random() * 6,
+				vrot: (Math.random() - 0.5) * 0.2,
+				life: 1.15 + Math.random() * 0.4,
+				color: colors[Math.floor(Math.random() * colors.length)],
+			});
+		}
+		if (!burstLoop) {
+			burstLoop = true;
+			requestAnimationFrame(tickBurst);
+		}
+	};
+
+	// UI要素
+	const solvedCountEl = document.getElementById("n50q-solved-count");
+	const barFillEl = document.getElementById("n50q-bar-fill");
+	const barWrapEl = document.getElementById("n50q-bar-wrap");
+	const codeValEl = document.getElementById("n50q-code-val");
+	const syncFeedbackEl = document.getElementById("n50q-sync-feedback");
+	const playCardEl = document.getElementById("n50q-play-card");
+	const activeBadgeEl = document.getElementById("n50q-active-badge");
+	const activeSolvedEl = document.getElementById("n50q-active-solved");
+	const qImgEl = document.getElementById("n50q-q-img") as HTMLImageElement | null;
+	const qTextEl = document.getElementById("n50q-q-text");
+	const choicesEl = document.getElementById("n50q-choices");
+	const submitBtn = document.getElementById("n50q-submit-btn");
+	const resultEl = document.getElementById("n50q-result");
+	const resultStatusEl = document.getElementById("n50q-result-status");
+	const resultExpEl = document.getElementById("n50q-result-exp");
+	const prevBtn = document.getElementById("n50q-prev-btn") as HTMLButtonElement | null;
+	const nextBtn = document.getElementById("n50q-next-btn") as HTMLButtonElement | null;
+	const stampBtns = Array.from(document.querySelectorAll<HTMLButtonElement>(".n50q-stamp"));
+	const milestoneCards = Array.from(document.querySelectorAll<HTMLElement>(".n50q-milestone-card"));
+
+	const qParam = Number(urlParams.get("q") || "0");
+	let currentNo = qMap.has(qParam)
+		? qParam
+		: Number(playCardEl?.dataset.latest || "1") || 1;
+
+	const renderDashboard = () => {
+		const count = countBits(progressMask);
+		if (solvedCountEl) solvedCountEl.textContent = String(count);
+		if (barFillEl) barFillEl.style.width = `${Math.min(100, (count / TOTAL) * 100)}%`;
+		if (barWrapEl) barWrapEl.setAttribute("aria-valuenow", String(count));
+		if (codeValEl) codeValEl.textContent = encodeMask(progressMask);
+
+		stampBtns.forEach((btn) => {
+			const no = Number(btn.dataset.qNo || "0");
+			const solved = isSolved(progressMask, no);
+			btn.classList.toggle("is-solved", solved);
+			btn.classList.toggle("is-current", no === currentNo);
+			const mark = btn.querySelector(".n50q-stamp-mark");
+			if (mark) {
+				if (solved) mark.textContent = "済";
+				else if (btn.classList.contains("is-live")) mark.textContent = "挑戦";
+				else mark.textContent = "予定";
+			}
+		});
+
+		milestoneCards.forEach((card) => {
+			const req = Number(card.dataset.milestoneCount || "0");
+			const done = count >= req;
+			card.classList.toggle("is-done", done);
+			const st = card.querySelector(".n50q-ms-state");
+			if (st) st.textContent = done ? "達成" : `あと${Math.max(0, req - count)}問`;
+		});
+	};
+
+	const renderQuestion = (no: number) => {
+		const q = qMap.get(no);
+		if (!q) return;
+		currentNo = no;
+		if (activeBadgeEl) activeBadgeEl.textContent = `第${q.no}回 / 全${TOTAL}回`;
+		if (activeSolvedEl) activeSolvedEl.hidden = !isSolved(progressMask, q.no);
+		if (qImgEl) {
+			qImgEl.src = q.image;
+			qImgEl.alt = `第${q.no}回のヒント写真`;
+		}
+		if (qTextEl) qTextEl.textContent = q.question;
+		if (choicesEl) {
+			choicesEl.innerHTML = q.choices
+				.map(
+					(c) => `
+				<label class="n50q-choice">
+					<input type="radio" name="n50q-active" value="${c.key}" />
+					<span class="n50q-choice-key">${c.key}</span>
+					<span class="n50q-choice-label">${c.label}</span>
+				</label>`
+				)
+				.join("");
+		}
+		if (resultEl) resultEl.hidden = true;
+
+		const liveNos = questions.map((item) => item.no).sort((a, b) => a - b);
+		const idx = liveNos.indexOf(no);
+		if (prevBtn) prevBtn.disabled = idx <= 0;
+		if (nextBtn) nextBtn.disabled = idx < 0 || idx >= liveNos.length - 1;
+
+		renderDashboard();
+	};
+
+	submitBtn?.addEventListener("click", () => {
+		const q = qMap.get(currentNo);
+		if (!q || !resultEl || !resultStatusEl || !resultExpEl) return;
+		const checked = document.querySelector<HTMLInputElement>("input[name='n50q-active']:checked");
+		if (!checked) {
+			resultEl.hidden = false;
+			resultEl.dataset.state = "warn";
+			resultStatusEl.textContent = "選択肢を1つ選んでから回答してください。";
+			resultExpEl.textContent = "";
+			return;
+		}
+		const ok = checked.value === q.correctKey;
+		resultEl.hidden = false;
+		resultEl.dataset.state = ok ? "correct" : "wrong";
+		resultStatusEl.textContent = ok
+			? `正解です！ 第${q.no}回のスタンプを獲得しました。`
+			: `残念、不正解です。（正解は ${q.correctKey} です）`;
+		resultExpEl.textContent = q.explanation;
+
+		if (ok) {
+			progressMask = setSolved(progressMask, q.no);
+			persistProgress();
+			if (activeSolvedEl) activeSolvedEl.hidden = false;
+			renderDashboard();
+			fireBurst();
+		}
+	});
+
+	prevBtn?.addEventListener("click", () => {
+		const liveNos = questions.map((item) => item.no).sort((a, b) => a - b);
+		const idx = liveNos.indexOf(currentNo);
+		if (idx > 0) renderQuestion(liveNos[idx - 1]);
+	});
+
+	nextBtn?.addEventListener("click", () => {
+		const liveNos = questions.map((item) => item.no).sort((a, b) => a - b);
+		const idx = liveNos.indexOf(currentNo);
+		if (idx >= 0 && idx < liveNos.length - 1) renderQuestion(liveNos[idx + 1]);
+	});
+
+	stampBtns.forEach((btn) => {
+		btn.addEventListener("click", () => {
+			const no = Number(btn.dataset.qNo || "0");
+			if (!qMap.has(no)) return;
+			renderQuestion(no);
+			document.getElementById("n50q-play-area")?.scrollIntoView({ behavior: "smooth", block: "start" });
+		});
+	});
+
+	// マイURLコピー
+	document.getElementById("n50q-copy-url")?.addEventListener("click", async () => {
+		const code = encodeMask(progressMask);
+		const url = new URL(window.location.href);
+		url.searchParams.set("s", code);
+		url.searchParams.delete("q");
+		try {
+			await navigator.clipboard.writeText(url.toString());
+			if (syncFeedbackEl) {
+				syncFeedbackEl.textContent = "マイURLをコピーしました。ブックマークやメモに保存しておくと消えません。";
+			}
+		} catch {
+			if (syncFeedbackEl) {
+				syncFeedbackEl.textContent = `復元コード「${code}」をメモに控えてください。`;
+			}
+		}
+	});
+
+	// 復元コード入力パネル
+	const restorePanel = document.getElementById("n50q-restore-panel");
+	const restoreInput = document.getElementById("n50q-restore-input") as HTMLInputElement | null;
+	document.getElementById("n50q-toggle-restore")?.addEventListener("click", () => {
+		if (restorePanel) restorePanel.hidden = !restorePanel.hidden;
+	});
+
+	document.getElementById("n50q-apply-restore")?.addEventListener("click", () => {
+		if (!restoreInput || !syncFeedbackEl) return;
+		const parsed = decodeMask(restoreInput.value);
+		if (parsed === null) {
+			syncFeedbackEl.textContent = "コードの形式が正しくありません。コピーしたマイURLまたは10文字コードを入力してください。";
+			return;
+		}
+		progressMask |= parsed;
+		persistProgress();
+		renderDashboard();
+		if (activeSolvedEl) activeSolvedEl.hidden = !isSolved(progressMask, currentNo);
+		syncFeedbackEl.textContent = `スタンプ記録を復元しました（現在 ${countBits(progressMask)} / ${TOTAL} 問達成）。`;
+		restoreInput.value = "";
+		if (restorePanel) restorePanel.hidden = true;
+	});
+
+	persistProgress();
+	renderQuestion(currentNo);
+</script>
+
+<style>
+	.n50q-page {
+		--q-red: #e2231a;
+		--q-red-dark: #b81424;
+		--q-gold: #c8a24a;
+		--q-ink: #14161a;
+		--q-sec: #4e535c;
+		--q-muted: #737882;
+		--q-border: #e2e5ea;
+		--q-cool: #f4f5f7;
+		background: #ffffff;
+		color: var(--q-ink);
+		font-family: "Helvetica Neue", Helvetica, "Hiragino Kaku Gothic ProN", "Yu Gothic", "Noto Sans JP", sans-serif;
+		line-height: 1.7;
+	}
+
+	.n50q-burst {
+		position: fixed;
+		inset: 0;
+		width: 100vw;
+		height: 100vh;
+		pointer-events: none;
+		z-index: 40;
+	}
+
+	.n50q-container {
+		width: min(1160px, 100%);
+		margin-inline: auto;
+		padding-inline: clamp(16px, 4vw, 40px);
+	}
+
+	.n50q-hero {
+		padding: clamp(112px, 13vw, 152px) 0 clamp(44px, 6vw, 64px);
+		color: #ffffff;
+		background:
+			radial-gradient(circle at 15% 20%, rgba(255, 214, 122, 0.3) 0%, transparent 42%),
+			radial-gradient(circle at 86% 24%, rgba(255, 118, 102, 0.32) 0%, transparent 44%),
+			linear-gradient(135deg, #b81424 0%, #d61f27 52%, #9a101d 100%);
+	}
+
+	.n50q-back {
+		display: inline-block;
+		margin-bottom: 18px;
+		font-size: 13px;
+		color: rgba(255, 255, 255, 0.84);
+		text-decoration: none;
+	}
+
+	.n50q-back:hover {
+		color: #ffffff;
+		text-decoration: underline;
+	}
+
+	.n50q-title {
+		margin: 0 0 14px;
+		font-size: clamp(24px, 3.6vw, 38px);
+		font-weight: 600;
+		line-height: 1.25;
+		color: #ffffff;
+		display: inline-flex;
+		flex-wrap: wrap;
+		align-items: baseline;
+		gap: 0.16em 0.24em;
+	}
+
+	.n50q-inline-logo {
+		display: inline-block;
+		height: 1.38em;
+		width: auto;
+		vertical-align: baseline;
+		transform: translateY(0.17em);
+	}
+
+	.n50q-inline-logo--sm {
+		height: 1.32em;
+	}
+
+	.n50q-lead {
+		margin: 0 0 28px;
+		max-width: 720px;
+		font-size: 15px;
+		color: rgba(255, 255, 255, 0.9);
+	}
+
+	.n50q-dashboard {
+		display: grid;
+		grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+		gap: 18px;
+		background: #ffffff;
+		color: var(--q-ink);
+		border-radius: 4px;
+		padding: clamp(20px, 3vw, 28px);
+		box-shadow: 0 18px 44px rgba(72, 6, 14, 0.26);
+	}
+
+	.n50q-progress-head {
+		display: flex;
+		align-items: baseline;
+		justify-content: space-between;
+		gap: 12px;
+		margin-bottom: 10px;
+	}
+
+	.n50q-progress-label {
+		font-size: 13px;
+		font-weight: 600;
+		color: var(--q-sec);
+	}
+
+	.n50q-progress-num {
+		font-size: 32px;
+		line-height: 1;
+		color: var(--q-red);
+	}
+
+	.n50q-progress-num small {
+		font-size: 16px;
+		color: var(--q-muted);
+		font-weight: 600;
+	}
+
+	.n50q-bar-track {
+		height: 10px;
+		background: #eceef2;
+		border-radius: 9999px;
+		overflow: hidden;
+		margin-bottom: 12px;
+	}
+
+	.n50q-bar-fill {
+		height: 100%;
+		background: linear-gradient(90deg, var(--q-red), var(--q-gold));
+		transition: width 0.35s ease;
+	}
+
+	.n50q-privacy-note {
+		margin: 0;
+		font-size: 12px;
+		color: var(--q-muted);
+	}
+
+	.n50q-sync-box {
+		border-left: 1px solid var(--q-border);
+		padding-left: 20px;
+	}
+
+	.n50q-sync-title {
+		margin: 0 0 10px;
+		font-size: 13px;
+		font-weight: 600;
+		color: var(--q-ink);
+	}
+
+	.n50q-sync-actions {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 8px;
+		margin-bottom: 10px;
+	}
+
+	.n50q-code-row {
+		font-size: 12px;
+		color: var(--q-sec);
+	}
+
+	.n50q-code-val {
+		font-family: inherit;
+		font-weight: 700;
+		letter-spacing: 0.08em;
+		background: var(--q-cool);
+		padding: 2px 8px;
+		border-radius: 0;
+		color: var(--q-ink);
+	}
+
+	.n50q-sync-feedback {
+		margin: 8px 0 0;
+		min-height: 18px;
+		font-size: 12px;
+		font-weight: 600;
+		color: var(--q-red-dark);
+	}
+
+	.n50q-restore-panel {
+		margin-top: 12px;
+		padding-top: 12px;
+		border-top: 1px solid var(--q-border);
+	}
+
+	.n50q-restore-label {
+		display: block;
+		font-size: 12px;
+		color: var(--q-sec);
+		margin-bottom: 6px;
+	}
+
+	.n50q-restore-form {
+		display: flex;
+		gap: 8px;
+	}
+
+	.n50q-restore-input {
+		flex: 1;
+		min-width: 0;
+		padding: 8px 12px;
+		border: 1px solid #cbd1dc;
+		border-radius: 4px;
+		font-size: 13px;
+	}
+
+	.n50q-btn {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		padding: 10px 20px;
+		border-radius: 9999px;
+		font-size: 13px;
+		font-weight: 600;
+		cursor: pointer;
+		border: 1px solid transparent;
+		white-space: nowrap;
+		transition: background 0.2s, color 0.2s, border-color 0.2s;
+	}
+
+	.n50q-btn--primary {
+		background: var(--q-red);
+		color: #ffffff;
+	}
+
+	.n50q-btn--primary:hover {
+		background: var(--q-red-dark);
+	}
+
+	.n50q-btn--light {
+		background: #ffffff;
+		color: var(--q-ink);
+		border-color: #cbd1dc;
+	}
+
+	.n50q-btn--light:hover {
+		border-color: var(--q-ink);
+	}
+
+	.n50q-btn--dark {
+		background: var(--q-ink);
+		color: #ffffff;
+	}
+
+	/* 回答エリア */
+	.n50q-section {
+		padding-block: clamp(48px, 6vw, 76px);
+	}
+
+	.n50q-section--cool {
+		background: var(--q-cool);
+		border-bottom: 1px solid var(--q-border);
+	}
+
+	.n50q-section--white {
+		background: #ffffff;
+	}
+
+	.n50q-play-card {
+		background: #ffffff;
+		border: 1px solid var(--q-border);
+		border-radius: 4px;
+		padding: clamp(20px, 3.5vw, 36px);
+	}
+
+	.n50q-play-head {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: 12px;
+		padding-bottom: 16px;
+		margin-bottom: 22px;
+		border-bottom: 1px solid var(--q-border);
+	}
+
+	.n50q-play-meta {
+		display: flex;
+		align-items: center;
+		gap: 10px;
+		flex-wrap: wrap;
+	}
+
+	.n50q-badge {
+		display: inline-block;
+		padding: 4px 12px;
+		background: var(--q-ink);
+		color: #ffffff;
+		font-size: 12px;
+		font-weight: 700;
+		border-radius: 0;
+	}
+
+	.n50q-status-pill {
+		display: inline-block;
+		padding: 4px 10px;
+		background: #fdf4e1;
+		color: #8c6514;
+		border: 1px solid var(--q-gold);
+		font-size: 12px;
+		font-weight: 700;
+		border-radius: 0;
+	}
+
+	.n50q-stepper {
+		display: inline-flex;
+		gap: 8px;
+	}
+
+	.n50q-step-btn {
+		padding: 7px 14px;
+		border-radius: 9999px;
+		border: 1px solid #cbd1dc;
+		background: #ffffff;
+		color: var(--q-ink);
+		font-size: 12px;
+		font-weight: 600;
+		cursor: pointer;
+	}
+
+	.n50q-step-btn:disabled {
+		opacity: 0.4;
+		cursor: not-allowed;
+	}
+
+	.n50q-play-grid {
+		display: grid;
+		grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.18fr);
+		gap: 28px;
+		align-items: start;
+	}
+
+	.n50q-play-photo {
+		margin: 0;
+		aspect-ratio: 4 / 3;
+		border-radius: 4px;
+		overflow: hidden;
+		background: #eceef2;
+		border: 1px solid var(--q-border);
+	}
+
+	.n50q-play-photo img {
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+		display: block;
+	}
+
+	.n50q-q-title {
+		margin: 0 0 20px;
+		font-size: clamp(18px, 2.2vw, 22px);
+		font-weight: 600;
+		line-height: 1.5;
+	}
+
+	.n50q-choices {
+		display: grid;
+		gap: 10px;
+		margin-bottom: 20px;
+	}
+
+	.n50q-choices :global(.n50q-choice) {
+		display: flex;
+		align-items: center;
+		gap: 12px;
+		padding: 13px 16px;
+		background: #f7f8fa;
+		border: 1px solid var(--q-border);
+		border-radius: 4px;
+		cursor: pointer;
+	}
+
+	.n50q-choices :global(.n50q-choice:has(input:checked)) {
+		border-color: var(--q-ink);
+		background: #eceff3;
+	}
+
+	.n50q-choices :global(.n50q-choice input) {
+		accent-color: var(--q-red);
+		width: 16px;
+		height: 16px;
+		margin: 0;
+	}
+
+	.n50q-choices :global(.n50q-choice-key) {
+		font-weight: 700;
+		font-size: 13px;
+		color: var(--q-sec);
+	}
+
+	.n50q-result {
+		margin-top: 18px;
+		padding: 16px 18px;
+		border-radius: 4px;
+		background: #f7f8fa;
+		border: 1px solid #cbd1dc;
+	}
+
+	.n50q-result[data-state="correct"] {
+		background: #fdf9ef;
+		border-color: var(--q-gold);
+	}
+
+	.n50q-result-status {
+		margin: 0 0 6px;
+		font-size: 15px;
+		font-weight: 700;
+	}
+
+	.n50q-result-exp {
+		margin: 0;
+		font-size: 14px;
+		color: var(--q-sec);
+	}
+
+	/* 全50回スタンプカード */
+	.n50q-sec-head {
+		margin-bottom: 26px;
+	}
+
+	.n50q-sec-title {
+		margin: 0 0 10px;
+		font-size: clamp(22px, 2.8vw, 30px);
+		font-weight: 600;
+		display: inline-flex;
+		align-items: baseline;
+		gap: 0.2em;
+	}
+
+	.n50q-sec-lead {
+		margin: 0;
+		font-size: 14.5px;
+		color: var(--q-sec);
+	}
+
+	.n50q-stamp-grid {
+		display: grid;
+		grid-template-columns: repeat(10, minmax(0, 1fr));
+		gap: 8px;
+		margin-bottom: 32px;
+	}
+
+	.n50q-stamp {
+		aspect-ratio: 1 / 1;
+		border-radius: 4px;
+		border: 1px solid var(--q-border);
+		background: #f7f8fa;
+		color: var(--q-muted);
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		justify-content: center;
+		gap: 3px;
+		padding: 6px;
+		transition: transform 0.15s ease, border-color 0.2s, background 0.2s;
+	}
+
+	.n50q-stamp.is-live {
+		background: #ffffff;
+		color: var(--q-ink);
+		border-color: #b9c1ce;
+		cursor: pointer;
+	}
+
+	.n50q-stamp.is-live:hover {
+		transform: translateY(-2px);
+		border-color: var(--q-red);
+	}
+
+	.n50q-stamp.is-current {
+		border: 2px solid var(--q-ink);
+	}
+
+	.n50q-stamp.is-solved {
+		background: linear-gradient(135deg, #c61826, #e2231a);
+		border-color: var(--q-gold);
+		color: #ffffff;
+	}
+
+	.n50q-stamp-no {
+		font-size: 13px;
+		font-weight: 700;
+		line-height: 1;
+	}
+
+	.n50q-stamp-mark {
+		font-size: 10px;
+		font-weight: 600;
+	}
+
+	.n50q-milestones {
+		display: grid;
+		grid-template-columns: repeat(4, minmax(0, 1fr));
+		gap: 12px;
+	}
+
+	.n50q-milestone-card {
+		padding: 18px;
+		border-radius: 4px;
+		border: 1px solid var(--q-border);
+		background: var(--q-cool);
+	}
+
+	.n50q-milestone-card.is-done {
+		background: #fdf9ef;
+		border-color: var(--q-gold);
+	}
+
+	.n50q-ms-head {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 8px;
+		margin-bottom: 6px;
+	}
+
+	.n50q-ms-count {
+		font-size: 14px;
+		font-weight: 700;
+	}
+
+	.n50q-ms-state {
+		font-size: 11px;
+		font-weight: 700;
+		color: var(--q-muted);
+	}
+
+	.n50q-milestone-card.is-done .n50q-ms-state {
+		color: var(--q-red);
+	}
+
+	.n50q-ms-reward {
+		margin: 0;
+		font-size: 13px;
+		color: var(--q-sec);
+	}
+
+	.n50q-note {
+		margin: 22px 0 0;
+		font-size: 12px;
+		color: var(--q-muted);
+	}
+
+	@media (max-width: 900px) {
+		.n50q-dashboard,
+		.n50q-play-grid {
+			grid-template-columns: 1fr;
+		}
+
+		.n50q-sync-box {
+			border-left: none;
+			border-top: 1px solid var(--q-border);
+			padding-left: 0;
+			padding-top: 16px;
+		}
+
+		.n50q-stamp-grid {
+			grid-template-columns: repeat(5, minmax(0, 1fr));
+		}
+
+		.n50q-milestones {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+	}
+
+	@media (max-width: 540px) {
+		.n50q-milestones {
+			grid-template-columns: 1fr;
+		}
+	}
+</style>

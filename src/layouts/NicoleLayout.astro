@@ -8,6 +8,7 @@ interface Props {
 	isMagazine?: boolean;
 	currentSlug?: string;
 	noindex?: boolean;
+	hideFloatingDock?: boolean;
 	jsonLd?: Record<string, any> | Array<Record<string, any>>;
 }
 
@@ -20,6 +21,7 @@ const {
 	isMagazine = false,
 	currentSlug,
 	noindex = false,
+	hideFloatingDock = false,
 	jsonLd
 } = Astro.props;
 
@@ -223,7 +225,7 @@ import "../styles/entrance-motion.css";
 		<NicoleFooter />
 	</div>
 
-	<NicoleFloatingDock />
+	{!hideFloatingDock && <NicoleFloatingDock />}
 	<DevMobilePreview />
 	<script is:inline src="/scripts/entrance-motion-init.js?v=2"></script>
 </body>

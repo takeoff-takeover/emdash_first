@@ -1,0 +1,81 @@
+{
+  "totalCount": 50,
+  "milestones": [
+    { "count": 1, "title": "1問達成", "reward": "純正アクセサリー 5% OFF（案）" },
+    { "count": 10, "title": "10問達成", "reward": "50周年記念オリジナルグッズ（案）" },
+    { "count": 25, "title": "25問達成", "reward": "オーナー特別イベント優先招待（案）" },
+    { "count": 50, "title": "全50問制覇", "reward": "50周年グランドマスター特別賞（案）" }
+  ],
+  "liveQuestions": [
+    {
+      "no": 1,
+      "dateLabel": "第1回・公開中",
+      "question": "ニコル・レーシング・ジャパンが設立された1977年、最初の拠点があった場所はどこでしょう？",
+      "image": "/images/50th/1981_roppongi_showroom.jpg",
+      "choices": [
+        { "key": "A", "label": "神奈川県川崎市幸区" },
+        { "key": "B", "label": "東京都渋谷区松涛" },
+        { "key": "C", "label": "東京都港区六本木" },
+        { "key": "D", "label": "神奈川県横浜市都筑区" }
+      ],
+      "correctKey": "B",
+      "explanation": "1977年、東京都渋谷区松涛にてニコル・レーシング・ジャパン株式会社を設立。ヨーロッパからのレーシングパーツ輸入から歩みが始まりました。"
+    },
+    {
+      "no": 2,
+      "dateLabel": "第2回・公開中",
+      "question": "1979年にニコルが日本輸入1号車として導入し、翌年CAR GRAPHIC誌の表紙を飾ったモデルは？",
+      "image": "/images/50th/1979_alpina_b7_turbo.jpg",
+      "choices": [
+        { "key": "A", "label": "BMW ALPINA B7 Turbo" },
+        { "key": "B", "label": "BMW ALPINA Roadster V8" },
+        { "key": "C", "label": "BMW ALPINA B3 GT3" },
+        { "key": "D", "label": "BMW ALPINA B8 4.6" }
+      ],
+      "correctKey": "A",
+      "explanation": "1979年に輸入された日本1号車「BMW ALPINA B7 Turbo」は、1980年のCAR GRAPHIC誌9月号の表紙を飾りました。"
+    },
+    {
+      "no": 3,
+      "dateLabel": "第3回・公開中",
+      "question": "1988年、BMW正規ディーラー事業を展開するニコル・カーズが開設された本社エリアはどこでしょう？",
+      "image": "/images/50th/1988_kawasaki_hq.jpg",
+      "choices": [
+        { "key": "A", "label": "東京都世田谷区" },
+        { "key": "B", "label": "神奈川県川崎市" },
+        { "key": "C", "label": "神奈川県鎌倉市" },
+        { "key": "D", "label": "東京都大田区" }
+      ],
+      "correctKey": "B",
+      "explanation": "1988年に川崎本社を開設し、BMW正規ディーラーとして現在のニコル・グループの礎を築きました。"
+    },
+    {
+      "no": 4,
+      "dateLabel": "第4回・公開中",
+      "question": "2009年、ニコル・グループがロールス・ロイス・モーター・カーズ正規ショールームを開設したエリアは？",
+      "image": "/images/50th/2009_rolls_royce_nmc.jpg",
+      "choices": [
+        { "key": "A", "label": "六本木ヒルズ" },
+        { "key": "B", "label": "銀座" },
+        { "key": "C", "label": "横浜・みなとみらい" },
+        { "key": "D", "label": "代官山" }
+      ],
+      "correctKey": "C",
+      "explanation": "2009年、横浜・みなとみらいに「ロールス・ロイス・モーター・カーズ横浜」をオープンしました。"
+    },
+    {
+      "no": 5,
+      "dateLabel": "第5回・最新問題",
+      "question": "2013年に設立された、ニコル・グループのフェラーリ正規ディーラー屋号はどれでしょう？",
+      "image": "/images/50th/2013_ferrari_ncz.jpg",
+      "choices": [
+        { "key": "A", "label": "Nicole MotorCars" },
+        { "key": "B", "label": "Nicole Automobiles" },
+        { "key": "C", "label": "Nicole Cars" },
+        { "key": "D", "label": "Nicole Competizione" }
+      ],
+      "correctKey": "D",
+      "explanation": "2013年にフェラーリ正規ディーラー「Nicole Competizione」を設立し、横浜・みなとみらいを中心に展開しています。"
+    }
+  ]
+}

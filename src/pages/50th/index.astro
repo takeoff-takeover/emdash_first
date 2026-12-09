@@ -1,0 +1,3201 @@
+---
+// src/pages/50th/index.astro
+// ニコル・グループ 50周年特設トップページ（明るい紅白×シャンパンゴールド祝祭仕様）
+import NicoleLayout from "../../layouts/NicoleLayout.astro";
+import { getEmDashCollection, getTermsForEntries } from "emdash";
+import topData from "../../data/nicole50-top.json";
+import timelineData from "../../data/nicole50-timeline.json";
+import quizData from "../../data/nicole50-quiz.json";
+
+const latestQuiz = quizData.liveQuestions[quizData.liveQuestions.length - 1];
+const totalQuizCount = quizData.totalCount || 50;
+
+interface CampaignCard {
+	id: string;
+	title: string;
+	brand: string;
+	category: string;
+	period_text: string;
+	featured_image: string;
+	excerpt: string;
+	url: string;
+}
+
+// ヒーロー背景用：年表データから歴史写真を自動収集（ロゴ系は除外）
+const allHistoryPhotos = Array.from(
+	new Set(
+		(timelineData.items || [])
+			.map((item: any) => item.image)
+			.filter(
+				(src: any): src is string =>
+					typeof src === "string" &&
+					src.startsWith("/images/50th/") &&
+					!src.includes("logo") &&
+					!src.includes("Logo")
+			)
+	)
+);
+
+// にぎやかなイベント・パーティ・受賞・納車シーンを優先的に混ぜつつランダムシャッフル
+const festiveKeywords = ["party", "30th", "ncd", "best_dealer", "launch", "tms", "5000", "4000", "3000", "bovensiepen"];
+const festivePhotos = allHistoryPhotos.filter((src) =>
+	festiveKeywords.some((kw) => src.toLowerCase().includes(kw))
+);
+const otherPhotos = allHistoryPhotos.filter((src) => !festivePhotos.includes(src));
+
+const shuffle = (arr: string[]) => {
+	const copy = [...arr];
+	for (let i = copy.length - 1; i > 0; i--) {
+		const j = Math.floor(Math.random() * (i + 1));
+		[copy[i], copy[j]] = [copy[j], copy[i]];
+	}
+	return copy;
+};
+
+const heroTiles = [...shuffle(festivePhotos).slice(0, 10), ...shuffle(otherPhotos)].slice(0, 18);
+const shuffledHeroTiles = shuffle(heroTiles);
+
+// EmDash CMSから最新のキャンペーン記事を取得（二重管理を防止）
+let campaigns: CampaignCard[] = [];
+try {
+	const res = await getEmDashCollection("campaigns" as any, { limit: 6 });
+	if (res?.entries && res.entries.length > 0) {
+		const campIds = res.entries.map((e: any) => e.data?.id || e.id).filter(Boolean);
+		const brandTermsByEntry =
+			campIds.length > 0 ? await getTermsForEntries("campaigns", campIds, "brand") : new Map();
+
+		campaigns = res.entries.slice(0, 6).map((e: any) => {
+			const d = e.data || e;
+			const entryDbId = e.data?.id || d.id || e.id;
+			const assignedBrands = (brandTermsByEntry.get(entryDbId) || [])
+				.map((t: any) => t.label)
+				.filter(Boolean);
+			const resolvedBrand =
+				assignedBrands.length > 0 ? assignedBrands.join(" / ") : d.brand || "ALL BRANDS";
+
+			let imgSrc = "/uploads/2026/02/DSC2293-scaled.avif";
+			if (typeof d.featured_image === "string" && d.featured_image) {
+				if (d.featured_image.startsWith("{")) {
+					try {
+						imgSrc = JSON.parse(d.featured_image).src || imgSrc;
+					} catch {
+						// fallback
+					}
+				} else {
+					imgSrc = d.featured_image;
+				}
+			} else if (d.featured_image?.src) {
+				imgSrc = d.featured_image.src;
+			}
+
+			return {
+				id: e.id || d.slug || d.id,
+				title: d.title || "",
+				brand: resolvedBrand,
+				category: d.category || "CAMPAIGN",
+				period_text: d.period_text || "",
+				featured_image: imgSrc,
+				excerpt: d.excerpt || "",
+				url: `/campaigns/${e.id || d.slug}`,
+			};
+		});
+	}
+} catch (err) {
+	console.error("[50th] Failed to load campaigns from EmDash:", err);
+}
+
+// DBが空の場合のフォールバック
+if (campaigns.length === 0) {
+	campaigns = [
+		{
+			id: "50th-showroom-fair",
+			title: "創業50周年記念 ショールーム特別フェア（サンプル）",
+			brand: "ALL BRANDS",
+			category: "EVENT",
+			period_text: "2027年1月〜（予定）",
+			featured_image: "/uploads/2026/02/DSC2293-scaled.avif",
+			excerpt:
+				"50周年の感謝を込めて、各ブランドの特別展示・試乗・オーナー様向けイベントを順次開催します。",
+			url: "/campaigns",
+		},
+		{
+			id: "50th-mini-fair",
+			title: "MINI 50th アニバーサリー・ドライブフェア（サンプル）",
+			brand: "MINI",
+			category: "CAMPAIGN",
+			period_text: "2027年2月〜（予定）",
+			featured_image: "/uploads/2026/02/MINI-横浜都筑.jpg",
+			excerpt:
+				"新世代MINIラインアップを各ショールームでご体感いただける期間限定フェアをご案内します。",
+			url: "/campaigns",
+		},
+		{
+			id: "50th-service-campaign",
+			title: "50周年記念 特別サービスキャンペーン（サンプル）",
+			brand: "BMW",
+			category: "SERVICE",
+			period_text: "2027年3月〜（予定）",
+			featured_image: "/uploads/2026/02/BMWサービスセンター.jpg",
+			excerpt:
+				"日頃のご愛顧に感謝し、点検・メンテナンスをはじめとした特別サービスメニューをご用意予定です。",
+			url: "/campaigns",
+		},
+	];
+}
+
+const pageTitle = "50周年特設サイト | NICOLE GROUP 50TH ANNIVERSARY (1977–2027)";
+const pageDescription =
+	"1977年の創業から50年。ニコル・グループ創業50周年記念特設ページ。50年の歩み、代表のご挨拶、記念クイズ、SNSフォトコンテスト、キャンペーン・特選車情報をお届けします。";
+
+const navItems = [
+	{ href: "#message", label: "代表のご挨拶" },
+	{ href: "#history", label: "50年の歩み" },
+	{ href: "#quiz", label: "ニコルクイズ" },
+	{ href: "#stories", label: "#NRJ50" },
+	{ href: "#campaigns", label: "キャンペーン" },
+	{ href: "#selected-cars", label: "50周年特選車" },
+	{ href: "#celebrations", label: "お祝いの言葉" },
+];
+---
+
+<NicoleLayout title={pageTitle} description={pageDescription}>
+	<div class="n50-top">
+		<!-- 画面全体のクラッカー紙吹雪オーバーレイ（クイズ正解・お祝いボタン用） -->
+		<canvas id="n50-burst-canvas" class="n50-burst-canvas" aria-hidden="true"></canvas>
+
+		<!-- HERO: 明るい紅白×シャンパンゴールド＆フルカラー歴史タイル -->
+		<section class="n50-hero" aria-label="50周年メインビジュアル">
+			<div
+				class="n50-hero-wall"
+				id="n50-hero-wall"
+				data-pool={JSON.stringify(allHistoryPhotos)}
+				aria-hidden="true"
+			>
+				{shuffledHeroTiles.map((src) => (
+					<div class="n50-wall-cell">
+						<img src={src} alt="" loading="eager" decoding="async" />
+					</div>
+				))}
+				<div class="n50-hero-scrim"></div>
+			</div>
+
+			<div class="n50-container n50-hero-inner">
+				<div class="n50-hero-logo-wrap">
+					<img
+						src={topData.hero.logoPos}
+						alt="Nicole 50th Anniversary 1977-2027"
+						class="n50-hero-logo"
+						width="310"
+						height="184"
+					/>
+				</div>
+
+				<h1 class="n50-hero-title">{topData.hero.title}</h1>
+				<div class="n50-gold-divider" aria-hidden="true"></div>
+				<p class="n50-hero-subtitle">{topData.hero.subtitle}</p>
+				<p class="n50-hero-lead">{topData.hero.lead}</p>
+
+				<div class="n50-hero-actions">
+					<a href="/50th/history" class="n50-btn n50-btn--primary">50年の歩みを見る</a>
+					<a href="#quiz" class="n50-btn n50-btn--light-outline">クイズに挑戦する</a>
+				</div>
+
+				<!-- お祝いリアクションボタン -->
+				<div class="n50-cheer-wrap">
+					<button type="button" class="n50-cheer-btn" id="n50-cheer-btn">
+						<span class="n50-cheer-icon" aria-hidden="true">&#127881;</span>
+						<span>50周年をお祝いする</span>
+						<span class="n50-cheer-count" id="n50-cheer-count">500</span>
+					</button>
+					<span class="n50-cheer-msg" id="n50-cheer-msg" aria-live="polite"></span>
+				</div>
+			</div>
+
+			<!-- 祝祭リボン帯（紅白×シャンパンゴールド：シームレス無限ループ） -->
+			<div class="n50-ribbon" aria-hidden="true">
+				<div class="n50-ribbon-group">
+					<span>THANK YOU FOR 50 YEARS</span><span class="n50-ribbon-star">✦</span>
+					<span>1977 — 2027</span><span class="n50-ribbon-star">✦</span>
+					<span>NICOLE 50TH ANNIVERSARY</span><span class="n50-ribbon-star">✦</span>
+					<span>#NRJ50</span><span class="n50-ribbon-star">✦</span>
+					<span>THANK YOU FOR 50 YEARS</span><span class="n50-ribbon-star">✦</span>
+					<span>1977 — 2027</span><span class="n50-ribbon-star">✦</span>
+					<span>NICOLE 50TH ANNIVERSARY</span><span class="n50-ribbon-star">✦</span>
+					<span>#NRJ50</span><span class="n50-ribbon-star">✦</span>
+				</div>
+				<div class="n50-ribbon-group">
+					<span>THANK YOU FOR 50 YEARS</span><span class="n50-ribbon-star">✦</span>
+					<span>1977 — 2027</span><span class="n50-ribbon-star">✦</span>
+					<span>NICOLE 50TH ANNIVERSARY</span><span class="n50-ribbon-star">✦</span>
+					<span>#NRJ50</span><span class="n50-ribbon-star">✦</span>
+					<span>THANK YOU FOR 50 YEARS</span><span class="n50-ribbon-star">✦</span>
+					<span>1977 — 2027</span><span class="n50-ribbon-star">✦</span>
+					<span>NICOLE 50TH ANNIVERSARY</span><span class="n50-ribbon-star">✦</span>
+					<span>#NRJ50</span><span class="n50-ribbon-star">✦</span>
+				</div>
+			</div>
+
+			<!-- ページ内ジャンプナビ -->
+			<nav class="n50-subnav" aria-label="50周年特設ページ内ナビゲーション">
+				<div class="n50-container">
+					<ul class="n50-subnav-list">
+						{navItems.map((item) => (
+							<li>
+								<a href={item.href} class="n50-subnav-link">
+									{item.label}
+								</a>
+							</li>
+						))}
+					</ul>
+				</div>
+			</nav>
+		</section>
+
+		<!-- 代表のご挨拶（明るい白背景＋ゴールド装飾＋3枚フォトストリップ） -->
+		{topData.message.status === "live" && (
+			<section id="message" class="n50-section n50-section--white">
+				<div class="n50-container">
+					<div class="n50-message-grid">
+						<div class="n50-message-body">
+							<h2 class="n50-heading n50-heading--accent">{topData.message.heading}</h2>
+							<p class="n50-message-lead">{topData.message.lead}</p>
+							<div class="n50-message-text">
+								{topData.message.paragraphs.map((p) => (
+									<p>{p}</p>
+								))}
+							</div>
+							<div class="n50-message-sign">
+								<p class="n50-message-role">{topData.message.role}</p>
+								<p class="n50-message-name">{topData.message.name}</p>
+							</div>
+							<p class="n50-note">{topData.message.note}</p>
+						</div>
+
+						<div class="n50-message-media">
+							<figure class="n50-portrait-frame">
+								<img
+									src={topData.message.portrait}
+									alt={topData.message.portraitAlt}
+									loading="lazy"
+									decoding="async"
+								/>
+							</figure>
+						</div>
+					</div>
+
+					{topData.message.gallery && topData.message.gallery.length > 0 && (
+						<div class="n50-message-strip" aria-label="ニコル・グループ 拠点写真">
+							{topData.message.gallery.map((g) => (
+								<figure class="n50-strip-item">
+									<img src={g.src} alt={g.alt} loading="lazy" decoding="async" />
+								</figure>
+							))}
+						</div>
+					)}
+				</div>
+			</section>
+		)}
+
+		<!-- 50年の歩み（象徴的な写真1枚＋年表ページへのシンプル導線） -->
+		{topData.historyDigest.status === "live" && (
+			<section id="history" class="n50-section n50-section--dark">
+				<div class="n50-container">
+					<div class="n50-history-feature">
+						<div class="n50-history-feature-body">
+							<p class="n50-history-period">1977 — 2027</p>
+							<h2 class="n50-heading n50-heading--accent n50-heading--with-logo">
+								<img src="/images/50th/N50_logo_No_Name_mono_white.svg" alt="50" class="n50-inline-logo" />
+								<span>年の歩み</span>
+							</h2>
+							<p class="n50-lead">{topData.historyDigest.lead}</p>
+							<div class="n50-history-feature-actions">
+								<a href={topData.historyDigest.ctaUrl} class="n50-btn n50-btn--primary">
+									{topData.historyDigest.ctaLabel}
+								</a>
+							</div>
+						</div>
+
+						<a href={topData.historyDigest.ctaUrl} class="n50-history-feature-media" aria-label="50周年年表を見る">
+							<img
+								src="/images/50th/1979_alpina_b7_turbo.jpg"
+								alt="1979年 日本輸入1号車 BMW ALPINA B7 Turbo"
+								loading="lazy"
+								decoding="async"
+							/>
+						</a>
+					</div>
+				</div>
+			</section>
+		)}
+
+		<!-- ニコル50周年記念クイズ（祝祭ステージ真紅セクション ＋ 写真付き白カード） -->
+		{topData.quiz.status === "live" && (
+			<section id="quiz" class="n50-section n50-section--crimson n50-section--quiz-festive">
+				<div class="n50-container">
+					<div class="n50-section-head n50-section-head--center">
+						<h2 class="n50-heading n50-heading--accent-center n50-heading--with-logo n50-heading--with-logo-center">
+							<span>ニコル</span>
+							<img src="/images/50th/N50_logo_No_Name_mono_white.svg" alt="50" class="n50-inline-logo" />
+							<span>周年記念クイズ</span>
+						</h2>
+						<p class="n50-lead">{topData.quiz.lead}</p>
+					</div>
+
+					<div class="n50-quiz-split" id="n50-quiz-shell">
+						<!-- 左：今週の最新クイズ -->
+						<div
+							class="n50-quiz-card"
+							data-quiz-no={latestQuiz.no}
+							data-correct={latestQuiz.correctKey}
+						>
+							<div class="n50-quiz-card-head">
+								<span class="n50-meta-tag">今週の最新問題</span>
+								<strong class="n50-quiz-round-label">第{latestQuiz.no}回 / 全{totalQuizCount}回</strong>
+							</div>
+
+							<div class="n50-quiz-q-row">
+								{latestQuiz.image && (
+									<figure class="n50-quiz-thumb">
+										<img src={latestQuiz.image} alt={`第${latestQuiz.no}回のヒント写真`} loading="lazy" decoding="async" />
+									</figure>
+								)}
+								<h3 class="n50-quiz-q">{latestQuiz.question}</h3>
+							</div>
+
+							<div class="n50-quiz-choices" role="radiogroup" aria-label={latestQuiz.question}>
+								{latestQuiz.choices.map((c) => (
+									<label class="n50-quiz-choice">
+										<input type="radio" name="quiz-latest" value={c.key} />
+										<span class="n50-quiz-key">{c.key}</span>
+										<span class="n50-quiz-label">{c.label}</span>
+									</label>
+								))}
+							</div>
+
+							<div class="n50-quiz-footer">
+								<p class="n50-quiz-benefit-title">{topData.quiz.benefitTitle}</p>
+								<button type="button" class="n50-btn n50-btn--primary n50-quiz-submit">
+									回答する
+								</button>
+							</div>
+
+							<div class="n50-quiz-result" hidden aria-live="polite">
+								<p class="n50-quiz-result-status"></p>
+								<p class="n50-quiz-result-exp">{latestQuiz.explanation}</p>
+								<div class="n50-quiz-coupon" hidden>
+									<p>
+										正解おめでとうございます！第{latestQuiz.no}回のスタンプを獲得しました。
+									</p>
+								</div>
+							</div>
+						</div>
+
+						<!-- 右：50回スタンプラリー進捗パネル -->
+						<aside class="n50-rally-panel" aria-label="50回スタンプラリー進捗">
+							<div>
+								<p class="n50-rally-kicker">全50回スタンプラリー</p>
+								<div class="n50-rally-score">
+									<strong id="n50-top-stamp-count">0</strong>
+									<span>/ {totalQuizCount} 問達成</span>
+								</div>
+								<div class="n50-rally-bar">
+									<div class="n50-rally-bar-fill" id="n50-top-stamp-bar" style="width: 0%;"></div>
+								</div>
+
+								<div class="n50-mini-stamps" id="n50-mini-stamps">
+									{Array.from({ length: 10 }, (_, i) => {
+										const no = i + 1;
+										const isLive = no <= quizData.liveQuestions.length;
+										return isLive ? (
+											<a
+												href={`/50th/quiz?q=${no}`}
+												class:list={["n50-mini-stamp", "is-live", { "is-latest": no === latestQuiz.no }]}
+												data-mini-no={no}
+												title={`第${no}回に挑戦する`}
+											>
+												<span>{String(no).padStart(2, "0")}</span>
+											</a>
+										) : (
+											<span class="n50-mini-stamp is-locked" data-mini-no={no}>
+												<span>{String(no).padStart(2, "0")}</span>
+											</span>
+										);
+									})}
+								</div>
+
+								<p class="n50-rally-desc">
+									ログイン不要・個人情報ゼロ。マイURLで記録を保存でき、10問達成・全50問制覇などの特典（案）を目指せます。
+								</p>
+							</div>
+
+							<a href="/50th/quiz" class="n50-btn n50-rally-cta">
+								全{totalQuizCount}回スタンプカードを開く
+							</a>
+						</aside>
+					</div>
+
+					<p class="n50-note n50-quiz-section-note">
+						※ログイン不要・個人情報登録なしで参加できます。{topData.quiz.benefitNote}
+					</p>
+				</div>
+			</section>
+		)}
+
+		<!-- SNSフォトコンテスト (#NRJ50)（インスタ風グラデーション＋10枚フォトウォール） -->
+		{topData.snsContest.status === "live" && (
+			<section id="stories" class="n50-section n50-section--insta">
+				<div class="n50-container">
+					<div class="n50-section-head n50-section-head--split">
+						<div>
+							<h2 class="n50-heading n50-heading--accent n50-heading--with-logo">
+								<img src="/images/50th/N50_logo_No_Name_mono_white.svg" alt="50" class="n50-inline-logo" />
+								<span>周年記念 SNSフォトコンテスト</span>
+								<span class="n50-hashtag">{topData.snsContest.hashtag}</span>
+							</h2>
+							<p class="n50-lead">{topData.snsContest.lead}</p>
+						</div>
+						<div class="n50-head-controls n50-insta-controls">
+							<span class="n50-insta-badge" aria-label="Instagram 公式企画">
+								<svg class="n50-insta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+									<rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
+									<path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
+									<line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
+								</svg>
+								<span>Instagram</span>
+							</span>
+							<button type="button" class="n50-btn n50-btn--outline" id="n50-open-guidelines">
+								{topData.snsContest.ctaLabel}
+							</button>
+						</div>
+					</div>
+
+					<div class="n50-mosaic">
+						{topData.snsContest.tiles.map((tile) => (
+							<figure class:list={["n50-tile", `n50-tile--${tile.size}`]}>
+								<img src={tile.image} alt={tile.caption} loading="lazy" decoding="async" />
+								<figcaption class="n50-tile-cap">
+									<p class="n50-tile-text">{tile.caption}</p>
+									<span class="n50-tile-handle">{tile.handle}</span>
+								</figcaption>
+							</figure>
+						))}
+					</div>
+					<p class="n50-note">
+						※タイル写真はプロトタイプ用の仮配置です。実運用時は許諾済みのInstagram投稿（#NRJ50）を掲載します。
+					</p>
+				</div>
+
+				<!-- 応募要項モーダル -->
+				<dialog class="n50-dialog" id="n50-guidelines-dialog" aria-labelledby="n50-dialog-title">
+					<div class="n50-dialog-inner">
+						<div class="n50-dialog-head">
+							<span class="n50-meta-tag">{topData.snsContest.hashtag}</span>
+							<h3 id="n50-dialog-title" class="n50-dialog-title">SNSフォトコンテスト応募要項（案）</h3>
+							<button type="button" class="n50-dialog-close" id="n50-close-guidelines" aria-label="閉じる">
+								&#10005;
+							</button>
+						</div>
+						<dl class="n50-dialog-dl">
+							<div>
+								<dt>応募期間</dt>
+								<dd>{topData.snsContest.guidelines.period}</dd>
+							</div>
+							<div>
+								<dt>テーマ</dt>
+								<dd>{topData.snsContest.guidelines.theme}</dd>
+							</div>
+							<div>
+								<dt>応募方法</dt>
+								<dd>{topData.snsContest.guidelines.howTo}</dd>
+							</div>
+							<div>
+								<dt>賞品</dt>
+								<dd>{topData.snsContest.guidelines.prizes}</dd>
+							</div>
+							<div>
+								<dt>掲載について</dt>
+								<dd>{topData.snsContest.guidelines.notice}</dd>
+							</div>
+						</dl>
+					</div>
+				</dialog>
+			</section>
+		)}
+
+		<!-- キャンペーン・イベント（クールグレー帯・EmDash CMS連動） -->
+		{topData.campaignsSection.status === "live" && (
+			<section id="campaigns" class="n50-section n50-section--warm">
+				<div class="n50-container">
+					<div class="n50-section-head n50-section-head--split">
+						<div>
+							<h2 class="n50-heading n50-heading--accent n50-heading--with-logo">
+								<img src="/images/50th/N50_logo_No_Name_mono_black.svg" alt="50" class="n50-inline-logo" />
+								<span>周年記念 キャンペーン・イベント</span>
+							</h2>
+							<p class="n50-lead">{topData.campaignsSection.lead}</p>
+						</div>
+						<div class="n50-head-controls">
+							<a href={topData.campaignsSection.allUrl} class="n50-btn n50-btn--light-outline">
+								{topData.campaignsSection.allLabel}
+							</a>
+						</div>
+					</div>
+
+					<div class="n50-campaign-grid">
+						{campaigns.slice(0, 3).map((camp) => (
+							<a href={camp.url} class="n50-campaign-card">
+								<div class="n50-campaign-thumb">
+									<img src={camp.featured_image} alt={camp.title} loading="lazy" decoding="async" />
+									<span class="n50-meta-tag">{camp.brand}</span>
+								</div>
+								<div class="n50-campaign-body">
+									{camp.period_text && <p class="n50-campaign-period">{camp.period_text}</p>}
+									<h3 class="n50-card-title">{camp.title}</h3>
+									{camp.excerpt && <p class="n50-card-desc">{camp.excerpt}</p>}
+									<span class="n50-text-link">詳細を見る</span>
+								</div>
+							</a>
+						))}
+					</div>
+				</div>
+			</section>
+		)}
+
+		<!-- 50周年特選車（モーターショー・ライトアップ風スペシャル展示ステージ） -->
+		{topData.selectedCars.status === "live" && (
+			<section id="selected-cars" class="n50-section n50-section--dark n50-section--cars-stage">
+				<div class="n50-container">
+					<div class="n50-section-head n50-section-head--split">
+						<div>
+							<h2 class="n50-heading n50-heading--accent n50-heading--with-logo">
+								<img src="/images/50th/N50_logo_No_Name_mono_white.svg" alt="50" class="n50-inline-logo" />
+								<span>周年特選車</span>
+							</h2>
+							<p class="n50-lead">{topData.selectedCars.lead}</p>
+						</div>
+						<div class="n50-scroll-btns" aria-label="特選車の横スクロール操作">
+							<button
+								type="button"
+								class="n50-icon-btn"
+								data-scroll-target="cars-rail"
+								data-scroll-dir="-1"
+								aria-label="前へスクロール"
+							>
+								&#8592;
+							</button>
+							<button
+								type="button"
+								class="n50-icon-btn"
+								data-scroll-target="cars-rail"
+								data-scroll-dir="1"
+								aria-label="次へスクロール"
+							>
+								&#8594;
+							</button>
+						</div>
+					</div>
+
+					<div class="n50-brand-tabs" role="tablist" aria-label="特選車ブランド絞り込み">
+						{topData.selectedCars.brands.map((brand, idx) => (
+							<button
+								type="button"
+								role="tab"
+								class:list={["n50-brand-tab", { "is-active": idx === 0 }]}
+								aria-selected={idx === 0 ? "true" : "false"}
+								data-brand-filter={brand}
+							>
+								{brand}
+							</button>
+						))}
+					</div>
+
+					<div class="n50-rail n50-rail--cars" id="cars-rail" tabindex="0" aria-label="50周年特選車一覧">
+						{topData.selectedCars.vehicles.map((car) => (
+							<article class="n50-car-card" data-car-brand={car.brand}>
+								<div class:list={["n50-car-thumb", `is-${car.fit}`]}>
+									<img src={car.image} alt={car.model} loading="lazy" decoding="async" />
+									<span class="n50-meta-tag">{car.brand}</span>
+								</div>
+								<div class="n50-car-body">
+									<h3 class="n50-card-title">{car.model}</h3>
+									<p class="n50-car-price">{car.price}</p>
+									<div class="n50-car-specs">
+										<span>{car.year}</span>
+										<span>{car.mileage}</span>
+									</div>
+									<p class="n50-car-dealer">{car.dealer}</p>
+									<a href={car.url} class="n50-btn n50-btn--outline n50-car-cta">
+										詳細・お問い合わせ
+									</a>
+								</div>
+							</article>
+						))}
+					</div>
+
+					<p class="n50-note">{topData.selectedCars.note}</p>
+				</div>
+			</section>
+		)}
+
+		<!-- 各界からのお祝いの言葉（真紅の祝祭セクション② ＋ フルワイド祝賀花束バナー ＋ 白メッセージカード） -->
+		{topData.celebrationMessages.status === "live" && (
+			<section id="celebrations" class="n50-section n50-section--crimson n50-section--cel">
+				<div class="n50-cel-banner">
+					<img
+						src="/images/50th/celebration-bouquet.jpg"
+						alt="50周年祝賀の紅白とシャンパンゴールドの花束"
+						class="n50-cel-banner-img"
+						loading="lazy"
+						decoding="async"
+					/>
+					<div class="n50-cel-banner-scrim" aria-hidden="true"></div>
+					<div class="n50-container n50-cel-banner-content">
+						<div>
+							<h2 class="n50-heading n50-heading--accent n50-heading--with-logo">
+								<img src="/images/50th/N50_logo_No_Name_mono_white.svg" alt="50" class="n50-inline-logo" />
+								<span>周年 各界からのお祝いの言葉</span>
+							</h2>
+							<p class="n50-lead">{topData.celebrationMessages.lead}</p>
+						</div>
+						<div class="n50-scroll-btns" aria-label="お祝いの言葉の横スクロール操作">
+							<button
+								type="button"
+								class="n50-icon-btn"
+								data-scroll-target="celebration-rail"
+								data-scroll-dir="-1"
+								aria-label="前へスクロール"
+							>
+								&#8592;
+							</button>
+							<button
+								type="button"
+								class="n50-icon-btn"
+								data-scroll-target="celebration-rail"
+								data-scroll-dir="1"
+								aria-label="次へスクロール"
+							>
+								&#8594;
+							</button>
+						</div>
+					</div>
+				</div>
+
+				<div class="n50-container n50-rel n50-cel-body">
+
+					<div class="n50-rail n50-rail--celebrations" id="celebration-rail" tabindex="0">
+						{topData.celebrationMessages.items.map((person) => (
+							<article class="n50-cel-card">
+								<div class="n50-cel-head">
+									<div class="n50-cel-avatar">
+										<img src={person.image} alt={person.name} loading="lazy" decoding="async" />
+									</div>
+									<div>
+										<p class="n50-cel-role">{person.role}</p>
+										<h3 class="n50-cel-name">{person.name}</h3>
+									</div>
+								</div>
+								<p class="n50-cel-comment">{person.comment}</p>
+								<p class="n50-cel-sign">{person.signature}</p>
+							</article>
+						))}
+					</div>
+
+					<p class="n50-note">{topData.celebrationMessages.note}</p>
+				</div>
+			</section>
+		)}
+
+		<!-- ショールームのご案内 CTA -->
+		<section class="n50-cta-band" aria-label="ショールームのご案内">
+			<div class="n50-cta-bg" aria-hidden="true">
+				<img src={topData.showroomCta.image} alt="" loading="lazy" decoding="async" />
+				<div class="n50-cta-scrim"></div>
+			</div>
+			<div class="n50-container n50-cta-inner">
+				<div class="n50-gold-divider" aria-hidden="true"></div>
+				<h2 class="n50-cta-heading">{topData.showroomCta.heading}</h2>
+				<p class="n50-cta-lead">{topData.showroomCta.lead}</p>
+				<div class="n50-cta-actions">
+					<a href={topData.showroomCta.primaryUrl} class="n50-btn n50-btn--primary">
+						{topData.showroomCta.primaryLabel}
+					</a>
+					<a href={topData.showroomCta.secondaryUrl} class="n50-btn n50-btn--outline">
+						{topData.showroomCta.secondaryLabel}
+					</a>
+				</div>
+			</div>
+		</section>
+
+		<!-- 社内確認用プロトタイプバー（ページ最下部・本番公開時は削除） -->
+		<div class="n50-proto-bar" role="status">
+			<div class="n50-container n50-proto-inner">
+				<span class="n50-proto-tag">PROTOTYPE</span>
+				<p class="n50-proto-text">{topData.prototypeNotice}</p>
+			</div>
+		</div>
+	</div>
+</NicoleLayout>
+
+<script>
+	const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+	// 0. ページ全画面・軽量紙吹雪＆クラッカー統合エンジン（1枚のCanvasで省負荷運用）
+	const burstCanvas = document.getElementById("n50-burst-canvas") as HTMLCanvasElement | null;
+	const burstCtx = burstCanvas?.getContext("2d") || null;
+
+	const ambientPalette = ["#e2231a", "#d4a64a", "#f5d78e", "#ff766b", "#ffffff", "#cbd5e1"];
+	const burstPalette = ["#e2231a", "#d4a64a", "#f5d78e", "#ffffff", "#ff6b5e", "#14161a"];
+
+	interface AmbientPiece {
+		x: number;
+		y: number;
+		w: number;
+		h: number;
+		vx: number;
+		vy: number;
+		swayAmp: number;
+		swayPhase: number;
+		swaySpeed: number;
+		tilt: number;
+		vtilt: number;
+		rot: number;
+		vrot: number;
+		isCircle: boolean;
+		color: string;
+	}
+
+	interface BurstPiece {
+		x: number;
+		y: number;
+		w: number;
+		h: number;
+		vx: number;
+		vy: number;
+		rot: number;
+		vrot: number;
+		life: number;
+		color: string;
+	}
+
+	let ambientPieces: AmbientPiece[] = [];
+	let burstPieces: BurstPiece[] = [];
+	let viewW = 0;
+	let viewH = 0;
+	let rafId: number | null = null;
+
+	const makeAmbientPiece = (randomY: boolean): AmbientPiece => ({
+		x: Math.random() * (viewW || window.innerWidth),
+		y: randomY ? Math.random() * (viewH || window.innerHeight) : -14 - Math.random() * 40,
+		w: 5.5 + Math.random() * 4.5,
+		h: 3 + Math.random() * 3.5,
+		vx: (Math.random() - 0.5) * 0.35,
+		vy: 0.45 + Math.random() * 0.75,
+		swayAmp: 0.3 + Math.random() * 0.55,
+		swayPhase: Math.random() * Math.PI * 2,
+		swaySpeed: 0.014 + Math.random() * 0.02,
+		tilt: Math.random() * Math.PI * 2,
+		vtilt: 0.035 + Math.random() * 0.055,
+		rot: Math.random() * Math.PI * 2,
+		vrot: (Math.random() - 0.5) * 0.04,
+		isCircle: Math.random() < 0.25,
+		color: ambientPalette[Math.floor(Math.random() * ambientPalette.length)],
+	});
+
+	const resizeStage = () => {
+		if (!burstCanvas) return;
+		viewW = window.innerWidth;
+		viewH = window.innerHeight;
+		// 省負荷のため描画解像度はCSSピクセル等倍に固定
+		burstCanvas.width = viewW;
+		burstCanvas.height = viewH;
+		const targetCount = viewW < 640 ? 18 : 32;
+		if (ambientPieces.length < targetCount) {
+			while (ambientPieces.length < targetCount) {
+				ambientPieces.push(makeAmbientPiece(true));
+			}
+		} else if (ambientPieces.length > targetCount) {
+			ambientPieces.length = targetCount;
+		}
+	};
+
+	const renderAllConfetti = () => {
+		if (!burstCanvas || !burstCtx) return;
+		if (document.hidden) {
+			rafId = null;
+			return;
+		}
+
+		burstCtx.clearRect(0, 0, viewW, viewH);
+
+		// 常時舞うにぎやか紙吹雪（ページ下端までずっと表示）
+		burstCtx.globalAlpha = 0.62;
+		for (let i = 0; i < ambientPieces.length; i++) {
+			const p = ambientPieces[i];
+			p.swayPhase += p.swaySpeed;
+			p.x += p.vx + Math.sin(p.swayPhase) * p.swayAmp;
+			p.y += p.vy;
+			p.rot += p.vrot;
+			p.tilt += p.vtilt;
+
+			if (p.y > viewH + 18) {
+				p.y = -12;
+				p.x = Math.random() * viewW;
+			} else if (p.x < -18) {
+				p.x = viewW + 14;
+			} else if (p.x > viewW + 18) {
+				p.x = -14;
+			}
+
+			burstCtx.fillStyle = p.color;
+			if (p.isCircle) {
+				burstCtx.beginPath();
+				burstCtx.arc(p.x, p.y, p.h * 0.65, 0, Math.PI * 2);
+				burstCtx.fill();
+			} else {
+				const flip = Math.cos(p.tilt);
+				burstCtx.save();
+				burstCtx.translate(p.x, p.y);
+				burstCtx.rotate(p.rot);
+				burstCtx.scale(1, flip === 0 ? 0.1 : flip);
+				burstCtx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+				burstCtx.restore();
+			}
+		}
+
+		// クラッカー弾け演出（開幕・お祝いボタン・クイズ正解）
+		if (burstPieces.length > 0) {
+			let writeIdx = 0;
+			for (let i = 0; i < burstPieces.length; i++) {
+				const b = burstPieces[i];
+				b.x += b.vx;
+				b.y += b.vy;
+				b.vy += 0.16;
+				b.vx *= 0.99;
+				b.rot += b.vrot;
+				b.life -= 0.012;
+
+				if (b.life > 0 && b.y < viewH + 30) {
+					burstPieces[writeIdx++] = b;
+					burstCtx.save();
+					burstCtx.translate(b.x, b.y);
+					burstCtx.rotate(b.rot);
+					burstCtx.globalAlpha = Math.max(0, Math.min(1, b.life));
+					burstCtx.fillStyle = b.color;
+					burstCtx.fillRect(-b.w / 2, -b.h / 2, b.w, b.h);
+					burstCtx.restore();
+				}
+			}
+			burstPieces.length = writeIdx;
+		}
+
+		burstCtx.globalAlpha = 1;
+		rafId = requestAnimationFrame(renderAllConfetti);
+	};
+
+	const startConfettiLoop = () => {
+		if (prefersReduced || !burstCanvas || !burstCtx || rafId !== null) return;
+		rafId = requestAnimationFrame(renderAllConfetti);
+	};
+
+	const fireCelebrationBurst = (originX?: number, originY?: number) => {
+		if (prefersReduced || !burstCanvas || !burstCtx) return;
+		const cx = originX ?? viewW / 2;
+		const cy = originY ?? viewH * 0.42;
+
+		for (let i = 0; i < 36; i++) {
+			const angle = -Math.PI / 2 + (Math.random() - 0.5) * Math.PI * 1.35;
+			const speed = 5 + Math.random() * 9;
+			burstPieces.push({
+				x: cx + (Math.random() - 0.5) * 40,
+				y: cy + (Math.random() - 0.5) * 20,
+				w: 6 + Math.random() * 6,
+				h: 4 + Math.random() * 4,
+				vx: Math.cos(angle) * speed,
+				vy: Math.sin(angle) * speed - 2.5,
+				rot: Math.random() * Math.PI * 2,
+				vrot: (Math.random() - 0.5) * 0.2,
+				life: 1.15 + Math.random() * 0.45,
+				color: burstPalette[Math.floor(Math.random() * burstPalette.length)],
+			});
+		}
+		// 連打しても重くならないよう上限を制限
+		if (burstPieces.length > 260) {
+			burstPieces.splice(0, burstPieces.length - 260);
+		}
+		startConfettiLoop();
+	};
+
+	if (!prefersReduced && burstCanvas && burstCtx) {
+		resizeStage();
+		startConfettiLoop();
+		window.addEventListener("resize", resizeStage, { passive: true });
+		document.addEventListener("visibilitychange", () => {
+			if (!document.hidden) startConfettiLoop();
+		});
+
+		// 初回アクセス時の開幕クラッカー（左右から1回だけ軽やかに弾ける）
+		window.setTimeout(() => {
+			fireCelebrationBurst(window.innerWidth * 0.16, window.innerHeight * 0.52);
+			fireCelebrationBurst(window.innerWidth * 0.84, window.innerHeight * 0.52);
+		}, 420);
+	}
+
+	// 1. ヒーロー歴史フォトウォールの静かなランダム入れ替え
+	const wall = document.getElementById("n50-hero-wall");
+	if (wall && !prefersReduced) {
+		try {
+			const pool: string[] = JSON.parse(wall.dataset.pool || "[]");
+			const imgs = Array.from(wall.querySelectorAll<HTMLImageElement>(".n50-wall-cell img"));
+			if (pool.length > imgs.length && imgs.length > 0) {
+				window.setInterval(() => {
+					if (document.hidden) return;
+					const currentSet = new Set(imgs.map((img) => img.getAttribute("src") || ""));
+					const candidates = pool.filter((src) => !currentSet.has(src));
+					if (candidates.length === 0) return;
+
+					const targetImg = imgs[Math.floor(Math.random() * imgs.length)];
+					const nextSrc = candidates[Math.floor(Math.random() * candidates.length)];
+
+					targetImg.classList.add("is-fading");
+					window.setTimeout(() => {
+						targetImg.src = nextSrc;
+						targetImg.onload = () => {
+							targetImg.classList.remove("is-fading");
+						};
+						window.setTimeout(() => targetImg.classList.remove("is-fading"), 120);
+					}, 450);
+				}, 3200);
+			}
+		} catch {
+			// ignore
+		}
+	}
+
+	// 3. 「50周年をお祝いする」リアクションボタン
+	const cheerBtn = document.getElementById("n50-cheer-btn");
+	const cheerCountEl = document.getElementById("n50-cheer-count");
+	const cheerMsgEl = document.getElementById("n50-cheer-msg");
+	const STORAGE_KEY = "nicole50_cheer_count";
+	const BASE_CHEERS = 500;
+	let myCheers = 0;
+	try {
+		myCheers = Number(localStorage.getItem(STORAGE_KEY) || "0") || 0;
+	} catch {
+		myCheers = 0;
+	}
+	if (cheerCountEl) {
+		cheerCountEl.textContent = (BASE_CHEERS + myCheers).toLocaleString("ja-JP");
+	}
+
+	cheerBtn?.addEventListener("click", (e) => {
+		myCheers += 1;
+		try {
+			localStorage.setItem(STORAGE_KEY, String(myCheers));
+		} catch {
+			// ignore
+		}
+		if (cheerCountEl) {
+			cheerCountEl.textContent = (BASE_CHEERS + myCheers).toLocaleString("ja-JP");
+		}
+		if (cheerMsgEl) {
+			cheerMsgEl.textContent = "お祝いありがとうございます！";
+		}
+		cheerBtn.classList.remove("is-pop");
+		void cheerBtn.offsetWidth;
+		cheerBtn.classList.add("is-pop");
+
+		const rect = cheerBtn.getBoundingClientRect();
+		const cx = e.clientX || rect.left + rect.width / 2;
+		const cy = e.clientY || rect.top + rect.height / 2;
+		fireCelebrationBurst(cx, cy);
+	});
+
+	// 4. 横スクロールレールの前後ボタン
+	document.querySelectorAll<HTMLButtonElement>("[data-scroll-target]").forEach((btn) => {
+		btn.addEventListener("click", () => {
+			const targetId = btn.dataset.scrollTarget;
+			const dir = Number(btn.dataset.scrollDir || "1");
+			const rail = targetId ? document.getElementById(targetId) : null;
+			if (!rail) return;
+			const step = Math.max(280, Math.round(rail.clientWidth * 0.72));
+			rail.scrollBy({ left: dir * step, behavior: "smooth" });
+		});
+	});
+
+	// 5. ニコルクイズ（最新1問の回答判定＋50回スタンプラリー匿名進捗と同期）
+	const QUIZ_MASK_KEY = "nicole50_quiz_mask_v1";
+	const MAX_QUIZ_MASK = (1n << 50n) - 1n;
+	const topStampCountEl = document.getElementById("n50-top-stamp-count");
+
+	const readQuizMask = (): bigint => {
+		try {
+			const raw = (localStorage.getItem(QUIZ_MASK_KEY) || "").trim().toLowerCase();
+			if (!raw || !/^[0-9a-z]{1,12}$/.test(raw)) return 0n;
+			let v = 0n;
+			for (const ch of raw) v = v * 36n + BigInt(parseInt(ch, 36));
+			return v & MAX_QUIZ_MASK;
+		} catch {
+			return 0n;
+		}
+	};
+
+	const countQuizBits = (m: bigint): number => {
+		let n = m & MAX_QUIZ_MASK;
+		let c = 0;
+		while (n > 0n) {
+			if ((n & 1n) === 1n) c += 1;
+			n >>= 1n;
+		}
+		return c;
+	};
+
+	const topStampBarEl = document.getElementById("n50-top-stamp-bar");
+	const miniStampEls = Array.from(document.querySelectorAll<HTMLElement>("[data-mini-no]"));
+
+	const updateTopStampCount = () => {
+		const mask = readQuizMask();
+		const count = countQuizBits(mask);
+		if (topStampCountEl) {
+			topStampCountEl.textContent = String(count);
+		}
+		if (topStampBarEl) {
+			topStampBarEl.style.width = `${Math.min(100, (count / 50) * 100)}%`;
+		}
+		miniStampEls.forEach((el) => {
+			const no = Number(el.dataset.miniNo || "0");
+			const solved = ((mask >> BigInt(no - 1)) & 1n) === 1n;
+			el.classList.toggle("is-solved", solved);
+		});
+	};
+	updateTopStampCount();
+
+	const quizPanel = document.querySelector<HTMLElement>("[data-quiz-no]");
+	if (quizPanel) {
+		const submitBtn = quizPanel.querySelector<HTMLButtonElement>(".n50-quiz-submit");
+		const resultBox = quizPanel.querySelector<HTMLElement>(".n50-quiz-result");
+		const statusEl = quizPanel.querySelector<HTMLElement>(".n50-quiz-result-status");
+		const couponEl = quizPanel.querySelector<HTMLElement>(".n50-quiz-coupon");
+		const correctKey = quizPanel.dataset.correct || "";
+		const quizNo = Number(quizPanel.dataset.quizNo || "1");
+
+		submitBtn?.addEventListener("click", () => {
+			const checked = quizPanel.querySelector<HTMLInputElement>("input[type='radio']:checked");
+			if (!checked || !resultBox || !statusEl) {
+				if (resultBox && statusEl) {
+					resultBox.hidden = false;
+					resultBox.dataset.state = "warn";
+					statusEl.textContent = "選択肢を1つ選んでから回答してください。";
+					if (couponEl) couponEl.hidden = true;
+				}
+				return;
+			}
+
+			const isCorrect = checked.value === correctKey;
+			resultBox.hidden = false;
+			resultBox.dataset.state = isCorrect ? "correct" : "wrong";
+			statusEl.textContent = isCorrect
+				? `正解です！（正解：${correctKey}）`
+				: `残念、不正解です。（正解は ${correctKey} です）`;
+			if (couponEl) couponEl.hidden = !isCorrect;
+
+			if (isCorrect) {
+				const nextMask = (readQuizMask() | (1n << BigInt(quizNo - 1))) & MAX_QUIZ_MASK;
+				try {
+					localStorage.setItem(QUIZ_MASK_KEY, nextMask.toString(36).padStart(10, "0"));
+				} catch {
+					// ignore
+				}
+				updateTopStampCount();
+				const rect = resultBox.getBoundingClientRect();
+				fireCelebrationBurst(rect.left + rect.width / 2, Math.max(120, rect.top));
+			}
+		});
+	}
+
+	// 6. SNS応募要項モーダル
+	const openGuideBtn = document.getElementById("n50-open-guidelines");
+	const closeGuideBtn = document.getElementById("n50-close-guidelines");
+	const guideDialog = document.getElementById("n50-guidelines-dialog") as HTMLDialogElement | null;
+
+	openGuideBtn?.addEventListener("click", () => {
+		guideDialog?.showModal();
+	});
+	closeGuideBtn?.addEventListener("click", () => {
+		guideDialog?.close();
+	});
+	guideDialog?.addEventListener("click", (e) => {
+		if (e.target === guideDialog) guideDialog.close();
+	});
+
+	// 7. 50周年特選車 ブランド絞り込み
+	const brandTabs = document.querySelectorAll<HTMLButtonElement>("[data-brand-filter]");
+	const carCards = document.querySelectorAll<HTMLElement>("[data-car-brand]");
+	const carsRail = document.getElementById("cars-rail");
+
+	brandTabs.forEach((tab) => {
+		tab.addEventListener("click", () => {
+			const brand = tab.dataset.brandFilter || "ALL";
+			brandTabs.forEach((t) => {
+				const active = t === tab;
+				t.classList.toggle("is-active", active);
+				t.setAttribute("aria-selected", String(active));
+			});
+			carCards.forEach((card) => {
+				const show = brand === "ALL" || card.dataset.carBrand === brand;
+				card.hidden = !show;
+			});
+			carsRail?.scrollTo({ left: 0, behavior: "smooth" });
+		});
+	});
+</script>
+
+<style>
+	.n50-top {
+		--n50-bg-white: #ffffff;
+		--n50-bg-warm: #f4f5f7;
+		--n50-bg-dark: #101114;
+		--n50-surface-dark: #17191e;
+		--n50-surface-dark-elev: #1f2229;
+		--n50-ink: #14161a;
+		--n50-ink-sec: #4e535c;
+		--n50-ink-muted: #737882;
+		--n50-border-light: #e2e5ea;
+		--n50-border-dark: #272a32;
+		--n50-red: #e2231a;
+		--n50-red-dark: #b81424;
+		--n50-gold: #c8a24a;
+		--n50-gold-soft: #ead49b;
+		--n50-radius-action: 9999px;
+		--n50-radius-card: 4px;
+		--n50-radius-meta: 0px;
+		background: var(--n50-bg-warm);
+		color: var(--n50-ink);
+		font-family: "Helvetica Neue", Helvetica, "Hiragino Kaku Gothic ProN", "Yu Gothic", "Noto Sans JP", sans-serif;
+		line-height: 1.75;
+	}
+
+	.n50-burst-canvas {
+		position: fixed;
+		inset: 0;
+		width: 100vw;
+		height: 100vh;
+		pointer-events: none;
+		z-index: 40;
+	}
+
+	.n50-container {
+		width: min(1240px, 100%);
+		margin-inline: auto;
+		padding-inline: clamp(16px, 4vw, 40px);
+	}
+
+	/* プロトタイプ確認バー（ページ最下部） */
+	.n50-proto-bar {
+		background: #101116;
+		border-top: 1px solid var(--n50-border-dark);
+		padding-block: 14px;
+		font-size: 12px;
+	}
+
+	.n50-proto-inner {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 10px 16px;
+	}
+
+	.n50-proto-tag {
+		display: inline-block;
+		background: var(--n50-red-dark);
+		color: #ffffff;
+		font-size: 10px;
+		font-weight: 700;
+		letter-spacing: 0.12em;
+		padding: 3px 8px;
+		border-radius: var(--n50-radius-meta);
+	}
+
+	.n50-proto-text {
+		margin: 0;
+		color: #a0a0aa;
+	}
+
+	/* 共通タイポグラフィ・ラベル・ボタン */
+	.n50-gold-divider {
+		width: 56px;
+		height: 2px;
+		background: linear-gradient(90deg, transparent, var(--n50-gold), transparent);
+		margin: 0 auto 20px;
+	}
+
+	.n50-heading {
+		margin: 0 0 16px;
+		font-size: clamp(24px, 3.2vw, 36px);
+		font-weight: 600;
+		line-height: 1.3;
+		letter-spacing: 0.02em;
+		color: var(--n50-ink);
+	}
+
+	.n50-heading--accent::after {
+		content: "";
+		display: block;
+		width: 44px;
+		height: 2px;
+		margin-top: 12px;
+		background: linear-gradient(90deg, var(--n50-red), var(--n50-gold));
+	}
+
+	.n50-heading--accent-center::after {
+		content: "";
+		display: block;
+		width: 48px;
+		height: 2px;
+		margin: 12px auto 0;
+		background: linear-gradient(90deg, var(--n50-red), var(--n50-gold));
+	}
+
+	.n50-lead {
+		margin: 0;
+		max-width: 680px;
+		font-size: 15px;
+		color: var(--n50-ink-sec);
+	}
+
+	.n50-note {
+		margin: 20px 0 0;
+		font-size: 12px;
+		color: var(--n50-ink-muted);
+	}
+
+	.n50-meta-tag {
+		display: inline-block;
+		padding: 3px 9px;
+		font-size: 11px;
+		font-weight: 600;
+		letter-spacing: 0.08em;
+		background: rgba(20, 20, 24, 0.88);
+		color: #ffffff;
+		border: 1px solid rgba(255, 255, 255, 0.18);
+		border-radius: var(--n50-radius-meta);
+		line-height: 1.3;
+	}
+
+	.n50-btn {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		padding: 13px 28px;
+		font-size: 14px;
+		font-weight: 600;
+		letter-spacing: 0.04em;
+		text-decoration: none;
+		border-radius: var(--n50-radius-action);
+		border: 1px solid transparent;
+		cursor: pointer;
+		white-space: nowrap;
+		transition: background 0.2s, color 0.2s, border-color 0.2s, transform 0.2s;
+	}
+
+	.n50-btn:hover {
+		transform: translateY(-1px);
+	}
+
+	.n50-btn--primary {
+		background: var(--n50-red);
+		color: #ffffff;
+		border-color: var(--n50-red);
+	}
+
+	.n50-btn--primary:hover {
+		background: var(--n50-red-dark);
+		border-color: var(--n50-red-dark);
+	}
+
+	.n50-btn--outline {
+		background: transparent;
+		color: #ffffff;
+		border-color: rgba(255, 255, 255, 0.42);
+	}
+
+	.n50-btn--outline:hover {
+		background: #ffffff;
+		color: #000000;
+		border-color: #ffffff;
+	}
+
+	.n50-btn--light-outline {
+		background: rgba(255, 255, 255, 0.84);
+		color: var(--n50-ink);
+		border-color: var(--n50-ink);
+	}
+
+	.n50-btn--light-outline:hover {
+		background: var(--n50-ink);
+		color: #ffffff;
+		border-color: var(--n50-ink);
+	}
+
+	.n50-icon-btn {
+		width: 42px;
+		height: 42px;
+		border-radius: var(--n50-radius-action);
+		border: 1px solid #d4d8df;
+		background: #ffffff;
+		color: var(--n50-ink);
+		font-size: 16px;
+		cursor: pointer;
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		transition: border-color 0.2s, background 0.2s, color 0.2s;
+	}
+
+	.n50-icon-btn:hover {
+		background: var(--n50-ink);
+		color: #ffffff;
+		border-color: var(--n50-ink);
+	}
+
+	/* HERO: ブラウザサイズに合わせて堂々とスケールする紅白×プラチナクールグレー */
+	.n50-hero {
+		position: relative;
+		overflow: hidden;
+		background: #f6f7f9;
+		color: var(--n50-ink);
+		min-height: 100svh;
+		display: flex;
+		flex-direction: column;
+		justify-content: space-between;
+		padding-top: clamp(104px, 11vw, 148px);
+		border-bottom: 1px solid var(--n50-border-light);
+	}
+
+	.n50-hero-wall {
+		position: absolute;
+		inset: 0;
+		z-index: 0;
+		display: grid;
+		grid-template-columns: repeat(6, 1fr);
+		grid-template-rows: repeat(3, 1fr);
+		gap: 5px;
+		padding: 5px;
+		background: #eceef2;
+	}
+
+	.n50-wall-cell {
+		position: relative;
+		overflow: hidden;
+		background: #e4e7ec;
+		border-radius: 2px;
+	}
+
+	.n50-wall-cell img {
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+		display: block;
+		filter: saturate(1.16) brightness(1.05);
+		opacity: 0.62;
+		transition: opacity 0.55s ease;
+	}
+
+	.n50-wall-cell img.is-fading {
+		opacity: 0.12;
+	}
+
+	.n50-hero-scrim {
+		position: absolute;
+		inset: 0;
+		background:
+			radial-gradient(ellipse 56% 58% at 50% 45%, rgba(255, 255, 255, 0.95) 0%, rgba(248, 249, 251, 0.76) 54%, rgba(240, 242, 246, 0.42) 100%),
+			linear-gradient(180deg, rgba(12, 14, 18, 0.56) 0%, rgba(246, 247, 249, 0.14) 17%, rgba(246, 247, 249, 0.86) 100%);
+		pointer-events: none;
+	}
+
+	.n50-hero-confetti {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		z-index: 1;
+		pointer-events: none;
+	}
+
+	.n50-hero-inner {
+		position: relative;
+		z-index: 2;
+		flex: 1;
+		text-align: center;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		justify-content: center;
+		padding-block: clamp(24px, 4vh, 52px) clamp(40px, 6vh, 72px);
+	}
+
+	.n50-hero-logo-wrap {
+		margin: 0 0 clamp(20px, 3vh, 36px);
+		display: flex;
+		align-items: center;
+		justify-content: center;
+	}
+
+	.n50-hero-logo {
+		display: block;
+		width: clamp(240px, 34vw, 500px);
+		height: auto;
+	}
+
+	.n50-hero-title {
+		margin: 0 0 clamp(14px, 2vh, 22px);
+		font-size: clamp(32px, 6.2vw, 82px);
+		font-weight: 300;
+		letter-spacing: 0.14em;
+		line-height: 1.1;
+		color: var(--n50-ink);
+	}
+
+	.n50-hero-subtitle {
+		margin: 0 0 14px;
+		font-size: clamp(18px, 2.4vw, 30px);
+		font-weight: 600;
+		line-height: 1.4;
+		color: var(--n50-ink);
+		max-width: 880px;
+	}
+
+	.n50-hero-lead {
+		margin: 0 0 clamp(26px, 3.5vh, 38px);
+		font-size: clamp(14.5px, 1.3vw, 18px);
+		color: #3f3e3b;
+		max-width: 740px;
+	}
+
+	.n50-hero-actions {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: center;
+		gap: 14px;
+		margin-bottom: 22px;
+	}
+
+	/* お祝いリアクションボタン */
+	.n50-cheer-wrap {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 6px;
+	}
+
+	.n50-cheer-btn {
+		display: inline-flex;
+		align-items: center;
+		gap: 10px;
+		padding: 9px 20px;
+		border-radius: var(--n50-radius-action);
+		border: 1px solid var(--n50-gold);
+		background: rgba(255, 255, 255, 0.92);
+		color: var(--n50-ink);
+		font-size: 13px;
+		font-weight: 600;
+		cursor: pointer;
+		transition: transform 0.15s ease, background 0.2s, border-color 0.2s;
+	}
+
+	.n50-cheer-btn:hover {
+		background: #ffffff;
+		border-color: var(--n50-red);
+	}
+
+	.n50-cheer-btn.is-pop {
+		animation: n50-pop 0.28s ease;
+	}
+
+	@keyframes n50-pop {
+		0% { transform: scale(1); }
+		50% { transform: scale(1.08); }
+		100% { transform: scale(1); }
+	}
+
+	.n50-cheer-count {
+		padding: 2px 9px;
+		border-radius: var(--n50-radius-action);
+		background: #f0f2f5;
+		color: #363c46;
+		font-size: 12px;
+		font-weight: 700;
+	}
+
+	.n50-cheer-msg {
+		min-height: 18px;
+		font-size: 12px;
+		font-weight: 600;
+		color: var(--n50-red);
+	}
+
+	/* 祝祭リボン帯（2グループ並列で絶対に途切れないシームレス無限ループ） */
+	.n50-ribbon {
+		position: relative;
+		z-index: 2;
+		display: flex;
+		background: var(--n50-red);
+		color: #ffffff;
+		padding-block: 11px;
+		overflow: hidden;
+		font-size: 12.5px;
+		font-weight: 700;
+		letter-spacing: 0.16em;
+	}
+
+	.n50-ribbon-star {
+		color: var(--n50-gold-soft);
+	}
+
+	.n50-ribbon-group {
+		display: flex;
+		flex-shrink: 0;
+		align-items: center;
+		gap: 28px;
+		padding-right: 28px;
+		white-space: nowrap;
+		animation: n50-marquee 28s linear infinite;
+	}
+
+	@keyframes n50-marquee {
+		from { transform: translateX(0); }
+		to { transform: translateX(-100%); }
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.n50-ribbon-group { animation: none; }
+	}
+
+	/* ページ内ジャンプナビ */
+	.n50-subnav {
+		position: relative;
+		z-index: 2;
+		border-top: 1px solid var(--n50-border-light);
+		background: #ffffff;
+	}
+
+	.n50-subnav-list {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		gap: 4px;
+		overflow-x: auto;
+		scrollbar-width: none;
+	}
+
+	.n50-subnav-list::-webkit-scrollbar {
+		display: none;
+	}
+
+	.n50-subnav-link {
+		display: block;
+		padding: 16px 15px;
+		font-size: 13px;
+		font-weight: 600;
+		color: var(--n50-ink-sec);
+		text-decoration: none;
+		white-space: nowrap;
+		border-bottom: 2px solid transparent;
+		transition: color 0.2s, border-color 0.2s;
+	}
+
+	.n50-subnav-link:hover {
+		color: var(--n50-ink);
+		border-bottom-color: var(--n50-red);
+	}
+
+	/* セクション配色バリエーション（明主体＋要所ダーク） */
+	.n50-section {
+		padding-block: clamp(72px, 8.5vw, 110px);
+	}
+
+	.n50-section--white {
+		background: var(--n50-bg-white);
+		color: var(--n50-ink);
+		border-bottom: 1px solid var(--n50-border-light);
+	}
+
+	.n50-section--warm {
+		background: var(--n50-bg-warm);
+		color: var(--n50-ink);
+		border-bottom: 1px solid var(--n50-border-light);
+	}
+
+	.n50-section--dark {
+		background: var(--n50-bg-dark);
+		color: #f4f4f6;
+		border-bottom: 1px solid var(--n50-border-dark);
+	}
+
+	.n50-section--dark .n50-heading {
+		color: #ffffff;
+	}
+
+	.n50-section--dark .n50-lead {
+		color: #a8a8b4;
+	}
+
+	.n50-section--dark .n50-note {
+		color: #7c7c88;
+	}
+
+	.n50-section--dark .n50-icon-btn {
+		background: var(--n50-surface-dark);
+		color: #ffffff;
+		border-color: var(--n50-border-dark);
+	}
+
+	.n50-section--dark .n50-icon-btn:hover {
+		background: #282a34;
+		border-color: #ffffff;
+	}
+
+	/* 真紅の祝祭セクション */
+	.n50-section--crimson {
+		background: linear-gradient(135deg, #b81424 0%, #cf1d26 52%, #9a101d 100%);
+		color: #ffffff;
+		border-bottom: 1px solid #8a0e1a;
+	}
+
+	.n50-section--crimson .n50-heading {
+		color: #ffffff;
+	}
+
+	.n50-section--crimson .n50-heading--accent::after,
+	.n50-section--crimson .n50-heading--accent-center::after {
+		background: linear-gradient(90deg, #ffffff, var(--n50-gold-soft));
+	}
+
+	.n50-section--crimson .n50-lead {
+		color: rgba(255, 255, 255, 0.88);
+	}
+
+	.n50-section--crimson .n50-note {
+		color: rgba(255, 255, 255, 0.72);
+	}
+
+	.n50-section--crimson .n50-quiz-note {
+		color: var(--n50-ink-muted);
+	}
+
+	.n50-section--crimson .n50-icon-btn {
+		background: rgba(255, 255, 255, 0.14);
+		color: #ffffff;
+		border-color: rgba(255, 255, 255, 0.42);
+	}
+
+	.n50-section--crimson .n50-icon-btn:hover {
+		background: #ffffff;
+		color: #b81424;
+		border-color: #ffffff;
+	}
+
+	.n50-section--crimson .n50-rail {
+		scrollbar-color: rgba(255, 255, 255, 0.4) transparent;
+	}
+
+	.n50-section--crimson .n50-rail::-webkit-scrollbar-thumb {
+		background: rgba(255, 255, 255, 0.4);
+	}
+
+	/* 記念クイズ：にぎやかな祝祭ステージ背景（スポットライト＋祝祭リボンパターン） */
+	.n50-section--quiz-festive {
+		position: relative;
+		background:
+			radial-gradient(circle at 14% 18%, rgba(255, 214, 122, 0.34) 0%, transparent 42%),
+			radial-gradient(circle at 86% 24%, rgba(255, 118, 102, 0.36) 0%, transparent 44%),
+			radial-gradient(circle at 50% 95%, rgba(255, 200, 100, 0.24) 0%, transparent 48%),
+			repeating-linear-gradient(
+				-45deg,
+				rgba(255, 255, 255, 0.045) 0px,
+				rgba(255, 255, 255, 0.045) 14px,
+				transparent 14px,
+				transparent 36px
+			),
+			linear-gradient(135deg, #c21427 0%, #e0242c 48%, #9e0e1e 100%);
+	}
+
+	/* SNSフォトコンテスト：上の真紅と明確に分けるパープル〜インディゴ基調のインスタ配色 */
+	.n50-section--insta {
+		position: relative;
+		color: #ffffff;
+		border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+		background:
+			radial-gradient(circle at 12% 16%, rgba(81, 91, 212, 0.72) 0%, transparent 48%),
+			radial-gradient(circle at 88% 84%, rgba(221, 42, 123, 0.56) 0%, transparent 50%),
+			radial-gradient(circle at 52% 96%, rgba(254, 218, 117, 0.28) 0%, transparent 42%),
+			linear-gradient(135deg, #2d358c 0%, #5b2c98 46%, #8d2994 82%, #b82d7d 100%);
+	}
+
+	.n50-section--insta .n50-heading {
+		color: #ffffff;
+	}
+
+	.n50-section--insta .n50-heading--accent::after {
+		background: linear-gradient(90deg, #ffffff, #feda75);
+	}
+
+	.n50-section--insta .n50-hashtag {
+		color: #feda75;
+	}
+
+	.n50-section--insta .n50-lead {
+		color: rgba(255, 255, 255, 0.92);
+	}
+
+	.n50-section--insta .n50-note {
+		color: rgba(255, 255, 255, 0.78);
+	}
+
+	.n50-section--insta .n50-tile {
+		border-color: rgba(255, 255, 255, 0.35);
+		box-shadow: 0 10px 28px rgba(45, 10, 58, 0.24);
+	}
+
+	.n50-insta-badge {
+		display: inline-flex;
+		align-items: center;
+		gap: 10px;
+		padding: 10px 20px;
+		font-size: 16px;
+		font-weight: 700;
+		letter-spacing: 0.04em;
+		color: #ffffff;
+		background: rgba(255, 255, 255, 0.16);
+		border: 1px solid rgba(255, 255, 255, 0.36);
+		border-radius: var(--n50-radius-meta);
+	}
+
+	.n50-insta-icon {
+		width: 34px;
+		height: 34px;
+		flex-shrink: 0;
+	}
+
+	/* 案3：左クイズ＋右50回スタンプ進捗 2カラムレイアウト */
+	.n50-quiz-split {
+		display: grid;
+		grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.9fr);
+		gap: 20px;
+		align-items: stretch;
+	}
+
+	.n50-quiz-card {
+		background: #ffffff;
+		color: var(--n50-ink);
+		border-radius: var(--n50-radius-card);
+		padding: clamp(22px, 3.2vw, 34px);
+		box-shadow: 0 18px 44px rgba(80, 6, 14, 0.24);
+		display: flex;
+		flex-direction: column;
+	}
+
+	.n50-quiz-card-head {
+		display: flex;
+		align-items: center;
+		gap: 10px;
+		margin-bottom: 18px;
+		padding-bottom: 14px;
+		border-bottom: 1px solid #e7e9ee;
+	}
+
+	.n50-quiz-round-label {
+		font-size: 14px;
+		color: var(--n50-ink);
+	}
+
+	.n50-quiz-q-row {
+		display: grid;
+		grid-template-columns: 140px minmax(0, 1fr);
+		gap: 18px;
+		align-items: center;
+		margin-bottom: 20px;
+	}
+
+	.n50-quiz-thumb {
+		margin: 0;
+		aspect-ratio: 4 / 3;
+		border-radius: var(--n50-radius-card);
+		overflow: hidden;
+		background: #eceef2;
+		border: 1px solid var(--n50-border-light);
+	}
+
+	.n50-quiz-thumb img {
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+		display: block;
+	}
+
+	.n50-quiz-q-row .n50-quiz-q {
+		margin: 0 !important;
+		font-size: clamp(17px, 2vw, 20px);
+	}
+
+	.n50-rally-panel {
+		background: rgba(16, 18, 26, 0.9);
+		color: #ffffff;
+		border: 1px solid rgba(255, 255, 255, 0.18);
+		border-radius: var(--n50-radius-card);
+		padding: clamp(22px, 3.2vw, 34px);
+		display: flex;
+		flex-direction: column;
+		justify-content: space-between;
+		gap: 24px;
+		box-shadow: 0 18px 44px rgba(48, 4, 10, 0.28);
+	}
+
+	.n50-rally-kicker {
+		margin: 0 0 8px;
+		font-size: 12px;
+		font-weight: 700;
+		letter-spacing: 0.1em;
+		color: var(--n50-gold-soft);
+	}
+
+	.n50-rally-score {
+		display: flex;
+		align-items: baseline;
+		gap: 8px;
+		margin-bottom: 12px;
+	}
+
+	.n50-rally-score strong {
+		font-size: 42px;
+		line-height: 1;
+		color: #ffffff;
+	}
+
+	.n50-rally-score span {
+		font-size: 14px;
+		color: rgba(255, 255, 255, 0.78);
+	}
+
+	.n50-rally-bar {
+		height: 8px;
+		background: rgba(255, 255, 255, 0.14);
+		border-radius: 9999px;
+		overflow: hidden;
+		margin-bottom: 20px;
+	}
+
+	.n50-rally-bar-fill {
+		height: 100%;
+		background: linear-gradient(90deg, var(--n50-red), var(--n50-gold-soft));
+		transition: width 0.35s ease;
+	}
+
+	.n50-mini-stamps {
+		display: grid;
+		grid-template-columns: repeat(5, minmax(0, 1fr));
+		gap: 8px;
+		margin-bottom: 18px;
+	}
+
+	.n50-mini-stamp {
+		aspect-ratio: 1 / 1;
+		border-radius: 4px;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		font-size: 12px;
+		font-weight: 700;
+		text-decoration: none;
+		border: 1px solid rgba(255, 255, 255, 0.16);
+		background: rgba(255, 255, 255, 0.08);
+		color: rgba(255, 255, 255, 0.48);
+		transition: transform 0.15s ease, border-color 0.2s, background 0.2s;
+	}
+
+	.n50-mini-stamp.is-live {
+		background: rgba(255, 255, 255, 0.16);
+		color: #ffffff;
+		border-color: rgba(255, 255, 255, 0.34);
+	}
+
+	.n50-mini-stamp.is-live:hover {
+		transform: translateY(-2px);
+		border-color: var(--n50-gold-soft);
+	}
+
+	.n50-mini-stamp.is-latest {
+		border-color: var(--n50-gold-soft);
+		color: var(--n50-gold-soft);
+	}
+
+	.n50-mini-stamp.is-solved {
+		background: var(--n50-red);
+		border-color: var(--n50-gold-soft);
+		color: #ffffff;
+	}
+
+	.n50-rally-desc {
+		margin: 0;
+		font-size: 13px;
+		line-height: 1.7;
+		color: rgba(255, 255, 255, 0.8);
+	}
+
+	.n50-rally-cta {
+		width: 100%;
+		background: #ffffff;
+		color: var(--n50-ink);
+		border-color: #ffffff;
+	}
+
+	.n50-rally-cta:hover {
+		background: var(--n50-gold-soft);
+		border-color: var(--n50-gold-soft);
+		color: var(--n50-ink);
+	}
+
+	.n50-quiz-section-note {
+		text-align: center;
+	}
+
+	@media (max-width: 960px) {
+		.n50-quiz-split {
+			grid-template-columns: 1fr;
+		}
+	}
+
+	@media (max-width: 540px) {
+		.n50-quiz-q-row {
+			grid-template-columns: 1fr;
+		}
+	}
+
+	/* 50周年特選車：モーターショー・ライトアップ風スペシャル展示ステージ */
+	.n50-section--cars-stage {
+		position: relative;
+		background:
+			radial-gradient(ellipse 52% 46% at 18% 12%, rgba(226, 35, 26, 0.28) 0%, transparent 65%),
+			radial-gradient(ellipse 48% 44% at 84% 16%, rgba(200, 162, 74, 0.28) 0%, transparent 65%),
+			radial-gradient(ellipse 64% 40% at 50% 96%, rgba(56, 98, 178, 0.22) 0%, transparent 68%),
+			linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+			linear-gradient(180deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+			linear-gradient(160deg, #131624 0%, #10121c 52%, #19131c 100%);
+		background-size: 100% 100%, 100% 100%, 100% 100%, 48px 48px, 48px 48px, 100% 100%;
+	}
+
+	.n50-section--cars-stage .n50-car-card {
+		background: rgba(22, 25, 36, 0.88);
+		border-color: rgba(255, 255, 255, 0.14);
+	}
+
+	/* タイトル内インライン50周年ロゴ（ベースライン揃え） */
+	.n50-heading--with-logo {
+		position: relative;
+		display: inline-flex;
+		flex-wrap: wrap;
+		align-items: baseline;
+		gap: 0.16em 0.24em;
+		line-height: 1.2;
+		padding-bottom: 14px;
+	}
+
+	.n50-heading--with-logo > span {
+		display: inline;
+		line-height: 1.2;
+	}
+
+	.n50-heading--with-logo-center {
+		justify-content: center;
+	}
+
+	.n50-heading--with-logo::after {
+		position: absolute;
+		left: 0;
+		bottom: 0;
+		margin-top: 0;
+		width: 48px;
+		height: 2px;
+	}
+
+	.n50-heading--with-logo-center::after {
+		left: 50%;
+		transform: translateX(-50%);
+		margin: 0;
+	}
+
+	.n50-inline-logo {
+		display: inline-block;
+		height: 1.38em;
+		width: auto;
+		flex-shrink: 0;
+		align-self: baseline;
+		vertical-align: baseline;
+		transform: translateY(0.17em);
+	}
+
+	.n50-inline-logo-badge {
+		display: inline-flex;
+		align-items: center;
+		padding: 4px 10px;
+		border-radius: 4px;
+		background: #ffffff;
+		flex-shrink: 0;
+	}
+
+	.n50-inline-logo--badge {
+		height: 1.18em;
+	}
+
+	/* 代表のご挨拶 下部3枚フォトストリップ */
+	.n50-message-strip {
+		margin-top: clamp(36px, 5vw, 56px);
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: 14px;
+	}
+
+	.n50-strip-item {
+		margin: 0;
+		aspect-ratio: 16 / 10;
+		border-radius: var(--n50-radius-card);
+		overflow: hidden;
+		background: #eceef2;
+		border: 1px solid var(--n50-border-light);
+	}
+
+	.n50-strip-item img {
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+		display: block;
+		transition: transform 0.35s ease;
+	}
+
+	.n50-strip-item:hover img {
+		transform: scale(1.03);
+	}
+
+	/* クイズ内2カラム（ヒント写真＋設問） */
+	.n50-quiz-grid {
+		display: grid;
+		grid-template-columns: minmax(0, 0.78fr) minmax(0, 1.22fr);
+		gap: 24px;
+		align-items: start;
+		margin-bottom: 20px;
+	}
+
+	.n50-quiz-photo {
+		margin: 0;
+		border-radius: var(--n50-radius-card);
+		overflow: hidden;
+		aspect-ratio: 4 / 3;
+		background: #eceef2;
+		border: 1px solid var(--n50-border-light);
+	}
+
+	.n50-quiz-photo img {
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+		display: block;
+	}
+
+	.n50-quiz-main .n50-quiz-choices {
+		margin-bottom: 0;
+	}
+
+	@media (max-width: 768px) {
+		.n50-quiz-grid {
+			grid-template-columns: 1fr;
+		}
+
+		.n50-message-strip {
+			grid-template-columns: 1fr;
+		}
+	}
+
+	.n50-section-head {
+		margin-bottom: clamp(32px, 4vw, 46px);
+	}
+
+	.n50-section-head--split {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: flex-end;
+		justify-content: space-between;
+		gap: 20px;
+	}
+
+	.n50-section-head--center {
+		text-align: center;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+	}
+
+	.n50-head-controls {
+		display: flex;
+		align-items: center;
+		gap: 14px;
+		flex-wrap: wrap;
+	}
+
+	.n50-scroll-btns {
+		display: inline-flex;
+		gap: 8px;
+	}
+
+	/* 代表のご挨拶（明るい白背景） */
+	.n50-message-grid {
+		display: grid;
+		grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.85fr);
+		gap: clamp(32px, 5vw, 68px);
+		align-items: center;
+	}
+
+	.n50-message-lead {
+		margin: 0 0 22px;
+		font-size: clamp(17px, 2vw, 21px);
+		font-weight: 600;
+		color: var(--n50-ink);
+	}
+
+	.n50-message-text p {
+		margin: 0 0 18px;
+		font-size: 15px;
+		color: #2f2f36;
+	}
+
+	.n50-message-sign {
+		margin-top: 28px;
+		padding-top: 20px;
+		border-top: 1px solid var(--n50-border-light);
+	}
+
+	.n50-message-role {
+		margin: 0 0 4px;
+		font-size: 12px;
+		color: var(--n50-ink-sec);
+	}
+
+	.n50-message-name {
+		margin: 0;
+		font-size: 20px;
+		font-weight: 600;
+		color: var(--n50-ink);
+		letter-spacing: 0.04em;
+	}
+
+	.n50-portrait-frame {
+		margin: 0;
+		border-radius: var(--n50-radius-card);
+		overflow: hidden;
+		background: var(--n50-bg-warm);
+		border: 1px solid var(--n50-border-light);
+		aspect-ratio: 4 / 5;
+	}
+
+	.n50-portrait-frame img {
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+		object-position: center top;
+		display: block;
+	}
+
+	/* 横スクロールレール共通 */
+	.n50-rail {
+		display: flex;
+		gap: 20px;
+		overflow-x: auto;
+		scroll-snap-type: x mandatory;
+		padding-bottom: 14px;
+		scrollbar-color: #bcc6d6 transparent;
+		scrollbar-width: thin;
+	}
+
+	.n50-section--dark .n50-rail {
+		scrollbar-color: #353742 transparent;
+	}
+
+	.n50-rail::-webkit-scrollbar {
+		height: 6px;
+	}
+
+	.n50-rail::-webkit-scrollbar-thumb {
+		background: #bcc6d6;
+		border-radius: 3px;
+	}
+
+	.n50-section--dark .n50-rail::-webkit-scrollbar-thumb {
+		background: #353742;
+	}
+
+	/* 50年の歩み（シンプルな1枚写真フィーチャー） */
+	.n50-history-feature {
+		display: grid;
+		grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+		gap: clamp(32px, 5vw, 64px);
+		align-items: center;
+	}
+
+	.n50-history-period {
+		margin: 0 0 10px;
+		font-size: 13px;
+		font-weight: 600;
+		letter-spacing: 0.18em;
+		color: var(--n50-gold-soft);
+	}
+
+	.n50-history-feature-actions {
+		margin-top: 28px;
+	}
+
+	.n50-history-feature-media {
+		display: block;
+		border-radius: var(--n50-radius-card);
+		overflow: hidden;
+		border: 1px solid var(--n50-border-dark);
+		background: #0c0d10;
+		aspect-ratio: 16 / 10;
+		transition: border-color 0.25s ease, transform 0.25s ease;
+	}
+
+	.n50-history-feature-media:hover {
+		border-color: var(--n50-gold);
+		transform: translateY(-3px);
+	}
+
+	.n50-history-feature-media img {
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+		display: block;
+		transition: transform 0.45s ease;
+	}
+
+	.n50-history-feature-media:hover img {
+		transform: scale(1.03);
+	}
+
+	@media (max-width: 900px) {
+		.n50-history-feature {
+			grid-template-columns: 1fr;
+		}
+	}
+
+	.n50-tl-item {
+		flex: 0 0 clamp(280px, 28vw, 350px);
+		scroll-snap-align: start;
+		display: flex;
+		flex-direction: column;
+		padding-right: 20px;
+	}
+
+	.n50-tl-axis {
+		margin-bottom: 16px;
+	}
+
+	.n50-tl-year {
+		font-size: clamp(30px, 3.2vw, 40px);
+		font-weight: 700;
+		line-height: 1;
+		letter-spacing: 0.02em;
+		margin-bottom: 12px;
+	}
+
+	.n50-tl-year span {
+		color: #6f707c;
+	}
+
+	.n50-tl-year b {
+		color: #ffffff;
+		font-weight: 700;
+	}
+
+	.n50-tl-line-wrap {
+		position: relative;
+		display: flex;
+		align-items: center;
+		height: 12px;
+	}
+
+	.n50-tl-dot {
+		width: 10px;
+		height: 10px;
+		border-radius: 50%;
+		background: var(--n50-red);
+		flex-shrink: 0;
+		z-index: 1;
+	}
+
+	.n50-tl-dot.is-end {
+		background: var(--n50-gold);
+	}
+
+	.n50-tl-line {
+		position: absolute;
+		left: 10px;
+		right: -20px;
+		height: 1px;
+		background: var(--n50-border-dark);
+	}
+
+	.n50-history-card {
+		flex: 1;
+		background: var(--n50-surface-dark);
+		border: 1px solid var(--n50-border-dark);
+		border-radius: var(--n50-radius-card);
+		overflow: hidden;
+		display: flex;
+		flex-direction: column;
+		transition: transform 0.25s ease, border-color 0.25s ease;
+	}
+
+	.n50-history-card:hover {
+		transform: translateY(-4px);
+		border-color: rgba(200, 162, 74, 0.55);
+	}
+
+	.n50-history-thumb {
+		position: relative;
+		aspect-ratio: 16 / 10;
+		background: #0c0d10;
+		overflow: hidden;
+	}
+
+	.n50-history-thumb img {
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+		display: block;
+	}
+
+	.n50-history-thumb .n50-meta-tag {
+		position: absolute;
+		top: 12px;
+		left: 12px;
+	}
+
+	.n50-history-body {
+		padding: 20px;
+		display: flex;
+		flex-direction: column;
+		gap: 8px;
+	}
+
+	.n50-card-title {
+		margin: 0 !important;
+		font-size: 16px;
+		font-weight: 600;
+		line-height: 1.45;
+		color: var(--n50-ink);
+	}
+
+	.n50-card-desc {
+		margin: 0;
+		font-size: 13.5px;
+		line-height: 1.65;
+		color: var(--n50-ink-sec);
+	}
+
+	.n50-section--dark .n50-card-title {
+		color: #ffffff;
+	}
+
+	.n50-section--dark .n50-card-desc {
+		color: #a8a8b4;
+	}
+
+	.n50-history-more-card {
+		flex: 1;
+		background: var(--n50-surface-dark-elev);
+		border: 1px solid var(--n50-border-dark);
+		border-radius: var(--n50-radius-card);
+		padding: 28px 24px;
+		text-decoration: none;
+		color: inherit;
+		display: flex;
+		flex-direction: column;
+		justify-content: center;
+		align-items: flex-start;
+		gap: 14px;
+		transition: border-color 0.2s, transform 0.25s ease;
+	}
+
+	.n50-history-more-card:hover {
+		transform: translateY(-4px);
+		border-color: var(--n50-gold);
+	}
+
+	.n50-more-card-title {
+		margin: 0;
+		font-size: 20px;
+		font-weight: 600;
+		color: #ffffff;
+	}
+
+	.n50-more-card-desc {
+		margin: 0 0 6px;
+		font-size: 13.5px;
+		color: #a8a8b4;
+	}
+
+	/* ニコル50周年記念クイズ */
+	.n50-quiz-shell {
+		max-width: 960px;
+		margin-inline: auto;
+		background: #ffffff;
+		border: 1px solid rgba(255, 255, 255, 0.25);
+		border-radius: var(--n50-radius-card);
+		padding: clamp(22px, 4vw, 40px);
+		box-shadow: 0 18px 48px rgba(80, 6, 14, 0.28);
+	}
+
+	.n50-quiz-tabs {
+		display: flex;
+		gap: 8px;
+		margin-bottom: 24px;
+		border-bottom: 1px solid #e7e9ee;
+		padding-bottom: 16px;
+	}
+
+	.n50-quiz-tab {
+		background: transparent;
+		color: #555b66;
+		border: 1px solid #d4d8df;
+		border-radius: var(--n50-radius-action);
+		padding: 7px 18px;
+		font-size: 13px;
+		font-weight: 600;
+		cursor: pointer;
+	}
+
+	.n50-quiz-tab.is-active {
+		background: var(--n50-ink);
+		color: #ffffff;
+		border-color: var(--n50-ink);
+	}
+
+	.n50-quiz-panel {
+		display: none;
+	}
+
+	.n50-quiz-panel.is-active {
+		display: block;
+	}
+
+	.n50-quiz-q {
+		margin: 0 0 24px !important;
+		font-size: clamp(18px, 2.2vw, 22px);
+		font-weight: 600;
+		line-height: 1.5;
+		color: var(--n50-ink);
+	}
+
+	.n50-quiz-choices {
+		display: grid;
+		gap: 10px;
+		margin-bottom: 24px;
+	}
+
+	.n50-quiz-choice {
+		display: flex;
+		align-items: center;
+		gap: 14px;
+		padding: 14px 18px;
+		background: #f7f8fa;
+		border: 1px solid var(--n50-border-light);
+		border-radius: var(--n50-radius-card);
+		cursor: pointer;
+		transition: border-color 0.2s, background 0.2s;
+	}
+
+	.n50-quiz-choice:hover {
+		border-color: #aeb4bf;
+	}
+
+	.n50-quiz-choice:has(input:checked) {
+		border-color: var(--n50-ink);
+		background: #eceff3;
+	}
+
+	.n50-quiz-choice input {
+		accent-color: var(--n50-red);
+		width: 16px;
+		height: 16px;
+		margin: 0;
+	}
+
+	.n50-quiz-key {
+		font-weight: 700;
+		font-size: 13px;
+		color: #626873;
+		min-width: 18px;
+	}
+
+	.n50-quiz-label {
+		font-size: 15px;
+		color: var(--n50-ink);
+	}
+
+	.n50-quiz-footer {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: 16px;
+		padding-top: 16px;
+		border-top: 1px solid #e7e9ee;
+	}
+
+	.n50-quiz-benefit-title {
+		margin: 0;
+		font-size: 14px;
+		font-weight: 600;
+		color: var(--n50-ink);
+	}
+
+	.n50-quiz-result {
+		margin-top: 20px;
+		padding: 18px 20px;
+		border-radius: var(--n50-radius-card);
+		background: #f7f8fa;
+		border: 1px solid #d4d8df;
+	}
+
+	.n50-quiz-result[data-state="correct"] {
+		border-color: #363c46;
+		background: #f2f4f7;
+	}
+
+	.n50-quiz-result-status {
+		margin: 0 0 8px;
+		font-size: 16px;
+		font-weight: 700;
+		color: var(--n50-ink);
+	}
+
+	.n50-quiz-result-exp {
+		margin: 0;
+		font-size: 14px;
+		color: var(--n50-ink-sec);
+	}
+
+	.n50-quiz-coupon {
+		margin-top: 14px;
+		padding-top: 14px;
+		border-top: 1px solid #dce0e7;
+		font-size: 14px;
+		color: var(--n50-ink);
+	}
+
+	.n50-quiz-coupon p {
+		margin: 0;
+	}
+
+	.n50-quiz-note {
+		text-align: left;
+	}
+
+	/* SNSフォトコンテスト（明るい白背景のアルバム風4列モザイク） */
+	.n50-hashtag {
+		display: inline-block;
+		margin-left: 12px;
+		font-size: 0.72em;
+		font-weight: 600;
+		color: var(--n50-red);
+		letter-spacing: 0.04em;
+	}
+
+	.n50-mosaic {
+		display: grid;
+		grid-template-columns: repeat(4, minmax(0, 1fr));
+		grid-auto-rows: 176px;
+		grid-auto-flow: dense;
+		gap: 12px;
+	}
+
+	.n50-tile {
+		position: relative;
+		margin: 0;
+		border-radius: var(--n50-radius-card);
+		overflow: hidden;
+		background: #eceef2;
+		border: 1px solid var(--n50-border-light);
+	}
+
+	.n50-tile--portrait {
+		grid-row: span 2;
+	}
+
+	.n50-tile--square {
+		grid-column: span 1;
+		grid-row: span 1;
+	}
+
+	.n50-tile--large {
+		grid-column: span 2;
+		grid-row: span 2;
+	}
+
+	.n50-tile--wide {
+		grid-column: span 2;
+	}
+
+	.n50-tile img {
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+		display: block;
+		transition: transform 0.35s ease;
+	}
+
+	.n50-tile:hover img {
+		transform: scale(1.04);
+	}
+
+	.n50-tile-cap {
+		position: absolute;
+		inset-inline: 0;
+		bottom: 0;
+		padding: 28px 16px 14px;
+		background: linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, 0.82) 100%);
+		text-align: left;
+	}
+
+	.n50-tile-text {
+		margin: 0 0 2px;
+		font-size: 13px;
+		color: #ffffff;
+		line-height: 1.45;
+	}
+
+	.n50-tile-handle {
+		font-size: 11px;
+		color: #d4d4dc;
+	}
+
+	/* モーダル */
+	.n50-dialog {
+		background: #ffffff;
+		color: var(--n50-ink);
+		border: 1px solid var(--n50-border-light);
+		border-radius: var(--n50-radius-card);
+		padding: 0;
+		width: min(580px, calc(100vw - 32px));
+	}
+
+	.n50-dialog::backdrop {
+		background: rgba(0, 0, 0, 0.65);
+	}
+
+	.n50-dialog-inner {
+		padding: 28px;
+	}
+
+	.n50-dialog-head {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 10px;
+		margin-bottom: 20px;
+		padding-bottom: 16px;
+		border-bottom: 1px solid var(--n50-border-light);
+	}
+
+	.n50-dialog-title {
+		margin: 0 !important;
+		font-size: 18px;
+		font-weight: 600;
+		color: var(--n50-ink);
+		flex: 1 1 200px;
+	}
+
+	.n50-dialog-close {
+		background: transparent;
+		border: 1px solid #d4d1c6;
+		color: var(--n50-ink);
+		width: 34px;
+		height: 34px;
+		border-radius: var(--n50-radius-action);
+		cursor: pointer;
+	}
+
+	.n50-dialog-dl {
+		margin: 0;
+		display: grid;
+		gap: 14px;
+	}
+
+	.n50-dialog-dl dt {
+		font-size: 12px;
+		font-weight: 600;
+		color: var(--n50-ink-sec);
+		margin-bottom: 2px;
+	}
+
+	.n50-dialog-dl dd {
+		margin: 0;
+		font-size: 14px;
+		color: var(--n50-ink);
+	}
+
+	/* キャンペーン・イベント（ウォームホワイト帯） */
+	.n50-campaign-grid {
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: 20px;
+	}
+
+	.n50-campaign-card {
+		display: flex;
+		flex-direction: column;
+		text-decoration: none;
+		color: inherit;
+		background: #ffffff;
+		border: 1px solid var(--n50-border-light);
+		border-radius: var(--n50-radius-card);
+		overflow: hidden;
+		transition: transform 0.25s ease, border-color 0.25s ease;
+	}
+
+	.n50-campaign-card:hover {
+		transform: translateY(-4px);
+		border-color: var(--n50-gold);
+	}
+
+	.n50-campaign-thumb {
+		position: relative;
+		aspect-ratio: 16 / 10;
+		background: #eceef2;
+		overflow: hidden;
+	}
+
+	.n50-campaign-thumb img {
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+		display: block;
+	}
+
+	.n50-campaign-thumb .n50-meta-tag {
+		position: absolute;
+		top: 12px;
+		left: 12px;
+	}
+
+	.n50-campaign-body {
+		padding: 20px;
+		display: flex;
+		flex-direction: column;
+		gap: 10px;
+		flex: 1;
+	}
+
+	.n50-campaign-period {
+		margin: 0;
+		font-size: 12px;
+		color: var(--n50-ink-muted);
+	}
+
+	.n50-text-link {
+		margin-top: auto;
+		padding-top: 8px;
+		font-size: 13px;
+		font-weight: 600;
+		color: var(--n50-ink);
+		text-decoration: underline;
+		text-underline-offset: 4px;
+	}
+
+	/* 50周年特選車（ダーク帯） */
+	.n50-brand-tabs {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 8px;
+		margin-bottom: 24px;
+	}
+
+	.n50-brand-tab {
+		background: var(--n50-surface-dark);
+		color: #a8a8b4;
+		border: 1px solid var(--n50-border-dark);
+		border-radius: var(--n50-radius-action);
+		padding: 8px 18px;
+		font-size: 13px;
+		font-weight: 600;
+		letter-spacing: 0.04em;
+		cursor: pointer;
+		transition: background 0.2s, color 0.2s, border-color 0.2s;
+	}
+
+	.n50-brand-tab.is-active {
+		background: #ffffff;
+		color: #000000;
+		border-color: #ffffff;
+	}
+
+	.n50-car-card {
+		flex: 0 0 clamp(280px, 29vw, 350px);
+		scroll-snap-align: start;
+		background: var(--n50-surface-dark);
+		border: 1px solid var(--n50-border-dark);
+		border-radius: var(--n50-radius-card);
+		overflow: hidden;
+		display: flex;
+		flex-direction: column;
+		transition: transform 0.25s ease, border-color 0.25s ease;
+	}
+
+	.n50-car-card:hover {
+		transform: translateY(-4px);
+		border-color: rgba(200, 162, 74, 0.55);
+	}
+
+	.n50-car-card[hidden] {
+		display: none;
+	}
+
+	.n50-car-thumb {
+		position: relative;
+		aspect-ratio: 16 / 10;
+		background: #101116;
+		overflow: hidden;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+	}
+
+	.n50-car-thumb.is-contain {
+		padding: 14px;
+		background: radial-gradient(circle at 50% 65%, #262832 0%, #0e0f13 78%);
+	}
+
+	.n50-car-thumb.is-contain img {
+		width: 100%;
+		height: 100%;
+		object-fit: contain;
+		display: block;
+	}
+
+	.n50-car-thumb.is-cover img {
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+		display: block;
+	}
+
+	.n50-car-thumb .n50-meta-tag {
+		position: absolute;
+		top: 12px;
+		left: 12px;
+	}
+
+	.n50-car-body {
+		padding: 20px;
+		display: flex;
+		flex-direction: column;
+		gap: 8px;
+		flex: 1;
+	}
+
+	.n50-car-price {
+		margin: 0;
+		font-size: 20px;
+		font-weight: 700;
+		color: #ffffff;
+	}
+
+	.n50-car-specs {
+		display: flex;
+		gap: 14px;
+		font-size: 13px;
+		color: #a8a8b4;
+	}
+
+	.n50-car-dealer {
+		margin: 0 0 8px;
+		font-size: 12px;
+		color: #7c7c88;
+	}
+
+	.n50-car-cta {
+		margin-top: auto;
+		width: 100%;
+		padding: 10px 18px;
+		font-size: 13px;
+	}
+
+	/* 各界からのお祝いの言葉（フルワイド祝賀花束バナー＋白カード） */
+	.n50-section--cel {
+		padding-top: 0;
+	}
+
+	.n50-cel-banner {
+		position: relative;
+		width: 100%;
+		overflow: hidden;
+		min-height: clamp(260px, 30vw, 380px);
+		display: flex;
+		align-items: flex-end;
+		border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+		background: #6c0c16;
+	}
+
+	.n50-cel-body {
+		padding-top: clamp(32px, 4vw, 48px);
+	}
+
+	.n50-cel-banner-img {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+		object-position: 72% center;
+		display: block;
+	}
+
+	.n50-cel-banner-scrim {
+		position: absolute;
+		inset: 0;
+		background: linear-gradient(
+			90deg,
+			rgba(108, 12, 22, 0.9) 0%,
+			rgba(128, 14, 26, 0.68) 46%,
+			rgba(108, 12, 22, 0.12) 100%
+		);
+	}
+
+	.n50-cel-banner-content {
+		position: relative;
+		z-index: 1;
+		padding-block: clamp(32px, 4.5vw, 52px);
+		display: flex;
+		flex-wrap: wrap;
+		align-items: flex-end;
+		justify-content: space-between;
+		gap: 20px;
+	}
+
+	.n50-cel-banner-content .n50-lead {
+		max-width: 520px;
+	}
+
+	@media (max-width: 768px) {
+		.n50-cel-banner {
+			min-height: 260px;
+		}
+
+		.n50-cel-banner-scrim {
+			background: linear-gradient(
+				180deg,
+				rgba(108, 12, 22, 0.25) 0%,
+				rgba(108, 12, 22, 0.86) 68%,
+				rgba(108, 12, 22, 0.96) 100%
+			);
+		}
+	}
+
+	.n50-cel-card {
+		flex: 0 0 clamp(300px, 34vw, 400px);
+		scroll-snap-align: start;
+		background: #ffffff;
+		border: 1px solid var(--n50-border-light);
+		border-radius: var(--n50-radius-card);
+		padding: 28px;
+		display: flex;
+		flex-direction: column;
+		gap: 18px;
+		transition: transform 0.25s ease, border-color 0.25s ease;
+	}
+
+	.n50-cel-card:hover {
+		transform: translateY(-4px);
+		border-color: var(--n50-gold);
+	}
+
+	.n50-cel-head {
+		display: flex;
+		align-items: center;
+		gap: 16px;
+	}
+
+	.n50-cel-avatar {
+		width: 68px;
+		height: 68px;
+		border-radius: var(--n50-radius-card);
+		overflow: hidden;
+		background: #eceef2;
+		border: 1px solid var(--n50-border-light);
+		flex-shrink: 0;
+	}
+
+	.n50-cel-avatar img {
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+		display: block;
+	}
+
+	.n50-cel-role {
+		margin: 0 0 2px;
+		font-size: 12px;
+		color: #6b6a66;
+	}
+
+	.n50-cel-name {
+		margin: 0 !important;
+		font-size: 17px;
+		font-weight: 600;
+		color: var(--n50-ink);
+	}
+
+	.n50-cel-comment {
+		margin: 0;
+		font-size: 14px;
+		line-height: 1.85;
+		color: #2f2f35;
+		flex: 1;
+	}
+
+	.n50-cel-sign {
+		margin: 0;
+		font-size: 17px;
+		font-style: italic;
+		color: #8c6b21;
+		text-align: right;
+		letter-spacing: 0.06em;
+	}
+
+	/* ショールーム CTA */
+	.n50-cta-band {
+		position: relative;
+		overflow: hidden;
+		padding-block: clamp(72px, 9vw, 112px);
+		background: #121110;
+	}
+
+	.n50-cta-bg {
+		position: absolute;
+		inset: 0;
+		z-index: 0;
+	}
+
+	.n50-cta-bg img {
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+		opacity: 0.42;
+	}
+
+	.n50-cta-scrim {
+		position: absolute;
+		inset: 0;
+		background: linear-gradient(180deg, rgba(18, 15, 12, 0.72) 0%, rgba(12, 11, 10, 0.86) 100%);
+	}
+
+	.n50-cta-inner {
+		position: relative;
+		z-index: 1;
+		text-align: center;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+	}
+
+	.n50-cta-heading {
+		margin: 0 0 16px;
+		font-size: clamp(22px, 3vw, 34px);
+		font-weight: 600;
+		color: #ffffff;
+	}
+
+	.n50-cta-lead {
+		margin: 0 0 32px;
+		max-width: 620px;
+		font-size: 15px;
+		color: #e4e2dc;
+	}
+
+	.n50-cta-actions {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: center;
+		gap: 14px;
+	}
+
+	/* レスポンシブ（タブレット・スマホ） */
+	@media (max-width: 1024px) {
+		.n50-hero-wall {
+			grid-template-columns: repeat(4, 1fr);
+			grid-template-rows: repeat(3, 1fr);
+		}
+
+		.n50-wall-cell:nth-child(n + 13) {
+			display: none;
+		}
+
+		.n50-message-grid {
+			grid-template-columns: 1fr;
+		}
+
+		.n50-portrait-frame {
+			max-width: 380px;
+		}
+
+		.n50-campaign-grid {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+
+		.n50-mosaic {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+			grid-auto-rows: 190px;
+		}
+	}
+
+	@media (max-width: 640px) {
+		.n50-hero-wall {
+			grid-template-columns: repeat(3, 1fr);
+			grid-template-rows: repeat(4, 1fr);
+		}
+
+		.n50-subnav-list {
+			justify-content: flex-start;
+		}
+
+		.n50-campaign-grid {
+			grid-template-columns: 1fr;
+		}
+
+		.n50-mosaic {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+			grid-auto-rows: 165px;
+		}
+
+		.n50-tile--large,
+		.n50-tile--wide {
+			grid-column: span 2;
+			grid-row: span 1;
+		}
+
+		.n50-scroll-btns {
+			display: none;
+		}
+
+		.n50-hero-actions,
+		.n50-cta-actions {
+			width: 100%;
+		}
+
+		.n50-hero-actions .n50-btn,
+		.n50-cta-actions .n50-btn {
+			width: 100%;
+		}
+	}
+</style>

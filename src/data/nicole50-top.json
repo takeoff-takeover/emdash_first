@@ -1,0 +1,372 @@
+{
+  "prototypeNotice": "社内確認用プロトタイプ（写真・文言・特典条件・車両価格等は仮データを含みます）",
+  "hero": {
+    "eyebrow": "NICOLE GROUP 50TH ANNIVERSARY",
+    "period": "1977 — 2027",
+    "title": "50 YEARS WITH YOU",
+    "subtitle": "ありがとう、50年。これからも、走る歓びをあなたと。",
+    "lead": "1977年の創業から半世紀。支えてくださった皆さまへの感謝を込めて、2027年に向けた50周年記念企画をお届けします。",
+    "logoNeg": "/images/50th/N50_logo_No_Name_neg.svg",
+    "logoPos": "/images/50th/N50_logo_No_Name_pos.svg",
+    "heroImage": "/uploads/2026/02/DSC2293-scaled.avif",
+    "heroImageAlt": "ニコル・グループ 50周年記念イメージ"
+  },
+  "numbers": {
+    "status": "live",
+    "eyebrow": "NICOLE IN NUMBERS",
+    "items": [
+      {
+        "value": "50",
+        "unit": "YEARS",
+        "label": "1977年創業からの歩み",
+        "sub": "1977 — 2027"
+      },
+      {
+        "value": "4",
+        "unit": "BRANDS",
+        "label": "正規ディーラー展開ブランド",
+        "sub": "BMW / MINI / Rolls-Royce / Ferrari"
+      },
+      {
+        "value": "7",
+        "unit": "TIMES",
+        "label": "BMW最優秀ディーラー賞 受賞",
+        "sub": "全国屈指の顧客満足と実績"
+      },
+      {
+        "value": "15+",
+        "unit": "LOCATIONS",
+        "label": "東京・神奈川のネットワーク",
+        "sub": "ショールーム・認定中古車・サービス工場"
+      }
+    ],
+    "note": "※数値および表記は最終確認後に確定します。"
+  },
+  "message": {
+    "status": "live",
+    "eyebrow": "MESSAGE",
+    "heading": "代表のご挨拶",
+    "lead": "50年の感謝と、次の半世紀に向けて",
+    "paragraphs": [
+      "ニコル・グループは、皆さまの温かいご支援に支えられ、おかげさまで創業50周年という大きな節目を迎えることができました。長きにわたり、私たちとともに歩んでくださったお客様、パートナーの皆さま、そして社員一人ひとりに、心より感謝申し上げます。",
+      "1977年、東京・松涛での創業以来、私たちは欧州プレミアムカーの魅力を日本のお客様へお届けし、販売から整備・アフターサービスまで一貫してお付き合いを重ねてまいりました。",
+      "変わりゆくモビリティの時代にあっても、クルマを所有する歓びと安心をお届けする姿勢は変わりません。これからもお客様に選ばれ続ける存在であるよう、グループ一丸となって努めてまいります。"
+    ],
+    "name": "ミヒャエル・ヴィット",
+    "role": "ニコル・グループ 代表（仮肩書）",
+    "portrait": "/uploads/2026/02/witt_pc-731x1024.jpg",
+    "portraitAlt": "ニコル・グループ 代表 ミヒャエル・ヴィット",
+    "gallery": [
+      { "src": "/images/50th/1981_roppongi_showroom.jpg", "alt": "1981年 六本木ショールーム" },
+      { "src": "/uploads/2026/02/Nicole-BMW-本社-1024x682.jpg", "alt": "Nicole BMW 本社ショールーム" },
+      { "src": "/uploads/2026/02/青山ショールーム202603.jpg", "alt": "青山ショールーム" }
+    ],
+    "note": "※掲載文・肩書・写真は最終確認後に差し替えます。"
+  },
+  "historyDigest": {
+    "status": "live",
+    "eyebrow": "01 / HISTORY",
+    "heading": "50年の歩み",
+    "lead": "1977年の創業から現在まで。ニコル・グループの歩みと、同じ年に日本と世界で起きた出来事を写真とともに振り返ります。",
+    "ctaLabel": "50周年年表を見る",
+    "ctaUrl": "/50th/history",
+    "highlights": [
+      {
+        "year": "1971",
+        "brand": "NICOLE",
+        "title": "筑波フォーミュラー・リブレ500 デビュー",
+        "caption": "創業者ニコ・ローレケがレーシングドライバーとして参戦。創業の原点となる。",
+        "image": "/images/50th/1971_nico_f500.jpg"
+      },
+      {
+        "year": "1979",
+        "brand": "ALPINA",
+        "title": "BMW ALPINA B7 Turbo 日本1号車を輸入",
+        "caption": "日本におけるALPINAの歴史がここから始まり、JAIAへ加盟。",
+        "image": "/images/50th/1979_alpina_b7_turbo.jpg"
+      },
+      {
+        "year": "1988",
+        "brand": "BMW",
+        "title": "川崎本社開設・BMW正規ディーラー事業開始",
+        "caption": "ニコル・カーズを設立し、現在のグループ基盤を築く。",
+        "image": "/images/50th/1988_kawasaki_hq.jpg"
+      },
+      {
+        "year": "1997",
+        "brand": "BMW",
+        "title": "BMW最優秀ディーラー賞を初受賞",
+        "caption": "以来、全国屈指の顧客満足と販売・サービス実績を重ねる。",
+        "image": "/images/50th/1997_bmw_best_dealer_1.jpg"
+      },
+      {
+        "year": "2002",
+        "brand": "MINI",
+        "title": "MINI正規ディーラーとして販売開始",
+        "caption": "新世代MINIの日本導入と同時に取り扱いをスタート。",
+        "image": "/images/50th/2002_mini_launch.jpg"
+      },
+      {
+        "year": "2009",
+        "brand": "Rolls-Royce",
+        "title": "ロールス・ロイス・モーター・カーズ横浜 開設",
+        "caption": "みなとみらいに正規ショールームをオープン。",
+        "image": "/images/50th/2009_rolls_royce_nmc.jpg"
+      },
+      {
+        "year": "2013",
+        "brand": "Ferrari",
+        "title": "Nicole Competizione 設立",
+        "caption": "フェラーリ正規ディーラーとして新たな章をスタート。",
+        "image": "/images/50th/2013_ferrari_ncz.jpg"
+      },
+      {
+        "year": "2015",
+        "brand": "NICOLE",
+        "title": "オーナー様とともに祝う記念イベント開催",
+        "caption": "世代を超えて集うコミュニティと感謝の輪が広がる。",
+        "image": "/images/50th/2015_alpina_50th_party.jpg"
+      }
+    ]
+  },
+  "quiz": {
+    "status": "live",
+    "eyebrow": "02 / NICOLE QUIZ",
+    "heading": "ニコル50周年記念クイズ",
+    "lead": "ニコル・グループにまつわる4択クイズを定期更新。この場で回答でき、正解された方には記念特典をご用意しています。",
+    "benefitTitle": "正解者特典（案）：純正アクセサリー 5% OFF",
+    "benefitImage": "/images/50th/2017_alpina_5000.jpg",
+    "benefitNote": "※問題・正解・特典の対象および利用条件は確認後に確定します。",
+    "questions": [
+      {
+        "id": "q1",
+        "number": "QUESTION 01",
+        "question": "ニコル・レーシング・ジャパンが設立された1977年、最初の拠点があった場所はどこでしょう？",
+        "image": "/images/50th/1981_roppongi_showroom.jpg",
+        "choices": [
+          { "key": "A", "label": "神奈川県川崎市幸区" },
+          { "key": "B", "label": "東京都渋谷区松涛" },
+          { "key": "C", "label": "東京都港区六本木" },
+          { "key": "D", "label": "神奈川県横浜市都筑区" }
+        ],
+        "correctKey": "B",
+        "explanation": "1977年、東京都渋谷区松涛にてニコル・レーシング・ジャパン株式会社を設立。ヨーロッパからのレーシングパーツ輸入から歩みが始まりました。"
+      },
+      {
+        "id": "q2",
+        "number": "QUESTION 02",
+        "question": "1979年にニコルが日本輸入1号車として導入し、翌年CAR GRAPHIC誌の表紙を飾ったモデルは？",
+        "image": "/images/50th/1979_alpina_b7_turbo.jpg",
+        "choices": [
+          { "key": "A", "label": "BMW ALPINA B7 Turbo" },
+          { "key": "B", "label": "BMW ALPINA Roadster V8" },
+          { "key": "C", "label": "BMW ALPINA B3 GT3" },
+          { "key": "D", "label": "BMW ALPINA B8 4.6" }
+        ],
+        "correctKey": "A",
+        "explanation": "1979年に輸入された日本1号車「BMW ALPINA B7 Turbo」は、1980年のCAR GRAPHIC誌9月号の表紙を飾りました。"
+      }
+    ]
+  },
+  "snsContest": {
+    "status": "live",
+    "eyebrow": "03 / YOUR NICOLE STORIES",
+    "heading": "SNSフォトコンテスト",
+    "hashtag": "#NRJ50",
+    "lead": "愛車との思い出やニコルとの出会いをInstagramで募集します。ハッシュタグ「#NRJ50」を付けて投稿いただいたお写真を、特設ギャラリーに掲載します。",
+    "ctaLabel": "応募要項を見る",
+    "guidelines": {
+      "period": "2027年1月〜12月（予定）",
+      "theme": "あなたの愛車遍歴・ニコルとの思い出の1枚",
+      "howTo": "Instagramで公式アカウントをフォローし、「#NRJ50」を付けて写真を投稿してください。",
+      "prizes": "優秀作品には50周年記念オリジナルグッズを進呈予定（詳細確定後に公開）。",
+      "notice": "掲載にあたっては事前にDMにてご本人様へ許諾確認を行います。"
+    },
+    "tiles": [
+      {
+        "image": "/images/50th/2015_alpina_50th_party.jpg",
+        "caption": "オーナーの皆さまと集まった記念の一日。",
+        "handle": "@nicole_owner_01",
+        "size": "portrait"
+      },
+      {
+        "image": "/images/50th/1990_alpina_rle.jpg",
+        "caption": "長年大切に乗り続けている一台。",
+        "handle": "@nicole_owner_02",
+        "size": "square"
+      },
+      {
+        "image": "/images/50th/2004_mini_kohoku.jpg",
+        "caption": "初めての輸入車はこのショールームから。",
+        "handle": "@nicole_owner_03",
+        "size": "portrait"
+      },
+      {
+        "image": "/images/50th/2012_ncd2.jpg",
+        "caption": "サーキットイベントで仲間と並んだ思い出。",
+        "handle": "@nicole_owner_04",
+        "size": "portrait"
+      },
+      {
+        "image": "/images/50th/2014_ferrari_yokohama.jpg",
+        "caption": "横浜の街並みとともに迎えた納車日。",
+        "handle": "@nicole_owner_05",
+        "size": "square"
+      },
+      {
+        "image": "/images/50th/2007_ncd_30th.jpg",
+        "caption": "30周年のときも、そして50周年も一緒に。",
+        "handle": "@nicole_owner_06",
+        "size": "portrait"
+      },
+      {
+        "image": "/images/50th/2002_alpina_roadster_v8.jpg",
+        "caption": "休日のオープンエア・ドライブ。",
+        "handle": "@nicole_owner_07",
+        "size": "portrait"
+      },
+      {
+        "image": "/images/50th/2015_tms44.jpg",
+        "caption": "モーターショーで心を奪われたあの一台。",
+        "handle": "@nicole_owner_08",
+        "size": "portrait"
+      },
+      {
+        "image": "/images/50th/2010_bmw_shinyurigaoka.jpg",
+        "caption": "いつも温かい笑顔で迎えてくれる拠点。",
+        "handle": "@nicole_owner_09",
+        "size": "square"
+      },
+      {
+        "image": "/images/50th/2009_rolls_royce_nmc.jpg",
+        "caption": "みなとみらいの特別な時間。",
+        "handle": "@nicole_owner_10",
+        "size": "square"
+      }
+    ]
+  },
+  "campaignsSection": {
+    "status": "live",
+    "eyebrow": "04 / CAMPAIGNS & EVENTS",
+    "heading": "キャンペーン・イベント",
+    "lead": "各ブランドの50周年記念フェアや特別イベントを毎月更新でお届けします。",
+    "allUrl": "/campaigns",
+    "allLabel": "キャンペーン一覧を見る"
+  },
+  "selectedCars": {
+    "status": "live",
+    "eyebrow": "05 / 50TH SELECTED CARS",
+    "heading": "50周年特選車",
+    "lead": "50周年を記念し、ニコル・グループ各拠点から厳選した認定中古車をご案内します。ブランド別に絞り込んでご覧いただけます。",
+    "note": "※掲載車両・価格・走行距離はプロトタイプ用のイメージです。実運用時は各販売拠点の在庫と連携します。",
+    "brands": ["ALL", "BMW", "MINI", "Rolls-Royce", "Ferrari"],
+    "vehicles": [
+      {
+        "brand": "BMW",
+        "model": "BMW 523i Sedan Exclusive",
+        "price": "¥6,580,000",
+        "year": "2024年式",
+        "mileage": "8,400 km",
+        "dealer": "Nicole BMW 横浜港北",
+        "image": "/uploads/2026/02/bmw-523i-sedan-exclusive-1024x576.png",
+        "fit": "contain",
+        "url": "/contact"
+      },
+      {
+        "brand": "BMW",
+        "model": "BMW X5 xDrive50e M Sport",
+        "price": "¥11,480,000",
+        "year": "2024年式",
+        "mileage": "6,200 km",
+        "dealer": "Nicole BMW 新百合ヶ丘",
+        "image": "/uploads/2026/02/bmw-x5-xdrive50e-m-sport-1024x576.png",
+        "fit": "contain",
+        "url": "/contact"
+      },
+      {
+        "brand": "MINI",
+        "model": "MINI Cooper 5 Door S",
+        "price": "¥4,280,000",
+        "year": "2025年式",
+        "mileage": "4,500 km",
+        "dealer": "MINI港北",
+        "image": "/uploads/2026/02/mini-cooper-5-door-s-classic-trim-1024x585.png",
+        "fit": "contain",
+        "url": "/contact"
+      },
+      {
+        "brand": "MINI",
+        "model": "MINI Countryman SE ALL4",
+        "price": "¥5,680,000",
+        "year": "2025年式",
+        "mileage": "3,100 km",
+        "dealer": "MINI都筑",
+        "image": "/uploads/2026/02/mini-countryman-se-all4-classic-trim-1024x585.png",
+        "fit": "contain",
+        "url": "/contact"
+      },
+      {
+        "brand": "Rolls-Royce",
+        "model": "Rolls-Royce Ghost（サンプル）",
+        "price": "価格はお問い合わせください",
+        "year": "2023年式",
+        "mileage": "5,800 km",
+        "dealer": "ロールス・ロイス・モーター・カーズ横浜",
+        "image": "/uploads/2026/02/20240119RRYokohama_Photo07-scaled.avif",
+        "fit": "cover",
+        "url": "/contact"
+      },
+      {
+        "brand": "Ferrari",
+        "model": "Ferrari 認定中古車（サンプル）",
+        "price": "価格はお問い合わせください",
+        "year": "2023年式",
+        "mileage": "4,900 km",
+        "dealer": "Nicole Competizione",
+        "image": "/images/50th/2014_ferrari_yokohama.jpg",
+        "fit": "cover",
+        "url": "/contact"
+      }
+    ]
+  },
+  "celebrationMessages": {
+    "status": "live",
+    "eyebrow": "06 / CELEBRATION MESSAGES",
+    "heading": "各界からのお祝いの言葉",
+    "lead": "ニコル・グループにゆかりのある皆さまから、創業50周年に寄せて温かいお祝いのメッセージをいただきました。",
+    "note": "※以下はレイアウト確認用の仮サンプル（架空の人物・コメント）です。ご依頼先・許諾確定後に差し替えます。",
+    "items": [
+      {
+        "name": "沢村 直樹 様（仮）",
+        "role": "自動車ジャーナリスト",
+        "comment": "創立50周年、心よりお祝い申し上げます。常に本物の価値と、クルマのある豊かな生活を提案し続けてこられた半世紀の歩みに敬意を表します。これからも多くのドライバーに走る歓びを届けてくださることを期待しています。",
+        "signature": "N. Sawamura",
+        "image": "/images/no-image.svg"
+      },
+      {
+        "name": "高橋 まり子 様（仮）",
+        "role": "自動車業界エグゼクティブ",
+        "comment": "創立50周年、誠におめでとうございます。輸入車の魅力をいち早く日本に届け、お客様との信頼関係を大切にされてきた実績は、日本の輸入車文化の発展に大きく寄与しています。",
+        "signature": "M. Takahashi",
+        "image": "/images/no-image.svg"
+      },
+      {
+        "name": "佐藤 健一 様（仮）",
+        "role": "モータースポーツ関係者",
+        "comment": "1970年代のサーキットでの挑戦から今日まで、クルマへの真っ直ぐな情熱が変わらないのがニコル・グループの魅力です。次の50年もともに走り続けましょう。",
+        "signature": "K. Sato",
+        "image": "/images/no-image.svg"
+      }
+    ]
+  },
+  "showroomCta": {
+    "eyebrow": "VISIT OUR SHOWROOM",
+    "heading": "ショールームで、50周年の特別な体験を。",
+    "lead": "試乗のご予約、特選車や記念キャンペーンのお問い合わせは、お近くのニコル・グループ各拠点までお気軽にお申し付けください。",
+    "image": "/uploads/2026/02/青山ショールーム202603.jpg",
+    "primaryLabel": "拠点一覧を見る",
+    "primaryUrl": "/locations",
+    "secondaryLabel": "お問い合わせ",
+    "secondaryUrl": "/contact"
+  }
+}
