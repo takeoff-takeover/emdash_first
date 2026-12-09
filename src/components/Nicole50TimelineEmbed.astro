@@ -25,9 +25,10 @@ interface TimelineData {
 
 const data = timelineData as TimelineData;
 const foundedYear = data.foundedYear ?? 1977;
-const items = data.items ?? [];
+// 創業年（1977年）以降のみを表示（一番左が1977）
+const items = (data.items ?? []).filter((d) => d.year >= foundedYear);
 
-// 下部目盛り（最大10点の代表年を自動抽出）
+// 下部目盛り（1977年〜最新年から最大10点の代表年を自動抽出）
 const maxTicks = 10;
 const tickItems: Array<{ index: number; year: number }> = [];
 if (items.length <= maxTicks) {
@@ -775,10 +776,10 @@ if (items.length <= maxTicks) {
 		flex: 0 0 var(--n50e-slide-w);
 		width: var(--n50e-slide-w);
 		margin-right: clamp(18px, 3vw, 40px);
-		padding: 8px 0;
+		padding: 20px 0;
 		display: flex;
 		align-items: center;
-		gap: 12px;
+		gap: 14px;
 	}
 
 	.n50e-w:first-child {
@@ -808,7 +809,7 @@ if (items.length <= maxTicks) {
 		min-width: 0;
 		display: flex;
 		flex-direction: column;
-		gap: 2px;
+		gap: 5px;
 	}
 
 	.n50e-w-head {
@@ -836,7 +837,7 @@ if (items.length <= maxTicks) {
 	.n50e-w-desc {
 		margin: 0;
 		font-size: 11.5px;
-		line-height: 1.42;
+		line-height: 1.55;
 		color: var(--n50e-soft);
 	}
 
@@ -866,7 +867,7 @@ if (items.length <= maxTicks) {
 		width: 100%;
 		max-width: var(--n50e-container);
 		margin-inline: auto;
-		padding: 10px var(--n50e-pad) 0;
+		padding: 18px var(--n50e-pad) 0;
 	}
 
 	.n50e-ticks {
@@ -1008,6 +1009,10 @@ if (items.length <= maxTicks) {
 		.n50e-slide,
 		.n50e-w {
 			margin-right: 4vw;
+		}
+
+		.n50e-w {
+			padding: 16px 0;
 		}
 
 		.n50e-slide:last-child {

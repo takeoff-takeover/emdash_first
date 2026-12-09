@@ -747,6 +747,35 @@ const newsList = liveNewsList.length > 0 ? liveNewsList : fallbackNewsList;
 				<div class="cinematic-hero__overlay"></div>
 			</div>
 
+			<!-- 50周年ロゴ ウォーターマーク（正カラー・60%・左右上下からパーツ合体＋1977→2027展開モーション） -->
+			<div class="hero-50-watermark" aria-hidden="true">
+				<div class="hero-50-watermark__parallax" id="hero-50-parallax">
+					<div class="hero-50-watermark__motion">
+					<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 410.04 242.77" class="hero-50-watermark__svg">
+						<g class="n50-red-group" opacity="0.86">
+							<path class="n50-part part-zero-ring" fill="#e2231a" d="M288.89.42c-66.9,0-121.14,54.24-121.14,121.15s54.24,121.15,121.14,121.15,121.15-54.24,121.15-121.15S355.8.42,288.89.42ZM288.89,215.45c-51.84,0-93.87-42.03-93.87-93.88s42.03-93.88,93.87-93.88,93.88,42.04,93.88,93.88S340.74,215.45,288.89,215.45Z"/>
+							<path class="n50-part part-five-arc" fill="#e2231a" d="M173.65,81.72c-36.65-42.85-91.55-35.05-91.55-35.05l-9.84,27.62,30.24.23c38.9,2.14,68,35.75,66,74.01-1.99,38.1-34.06,67.95-72.43,66.9-37.93-1.04-68.76-32.11-68.84-70.98L0,144.56c-.24,45.6,31.64,85.14,75.12,95.49,44.61,10.61,90.8-10.46,111.53-52.81C212.16,123.78,173.65,81.72,173.65,81.72Z"/>
+						</g>
+						<path class="n50-part part-zero-core" fill="#111111" d="M363.96,121.62c0,41.52-33.66,75.18-75.18,75.18s-75.19-33.66-75.19-75.18,33.66-75.19,75.19-75.19S363.96,80.09,363.96,121.62Z"/>
+						<g class="part-year-top" fill="#ffffff">
+							<path d="M260.57,105.88h-5.3v-20.59l-3.74,2.46v-5.11l4.27-2.87h4.77V105.88Z"/>
+							<path d="M278.4,95.14c-.83.38-1.62.48-2.54.48-4.01,0-7.19-3.29-7.19-7.79,0-5.79,3.94-8.4,8.78-8.4s8.82,2.57,8.82,8.36c0,2.04-.95,4.46-2.42,7.45l-5.26,10.64h-5.68L278.4,95.14ZM277.45,83.89c-2.26,0-3.48,1.52-3.48,3.71s1.22,3.68,3.48,3.68,3.52-1.52,3.52-3.68S279.76,83.89,277.45,83.89Z"/>
+							<path d="M290.44,88.32v-8.55h15.97v3.71l-7.53,22.4h-5.49l7.57-21.61h-6.02v4.05H290.44Z"/>
+							<path d="M310.61,88.32v-8.55h15.97v3.71l-7.53,22.4h-5.48l7.56-21.61h-6.02v4.05H310.61Z"/>
+						</g>
+						<rect class="part-year-bar" fill="#ffffff" x="285.4" y="113.9" width="4.54" height="15.22"/>
+						<g class="part-year-bottom" fill="#ffffff">
+							<path d="M264.85,163.7h-16.12v-3.4l8.74-10.3c1.63-1.89,2.42-3.48,2.42-5.19,0-2.11-1.55-3.17-3.25-3.17-1.78,0-3.11,1.1-3.26,3.17h-4.69c0-4.5,3.71-7.56,8.21-7.56s8.25,3.25,8.25,7.56c0,3.46-2.27,6.14-3.93,8.11l-5.38,6.32h9.01V163.7Z"/>
+							<path d="M286.23,155.71c0,5.88-4.08,8.34-8.78,8.34s-8.78-2.46-8.78-8.34v-10.14c0-6.12,4.09-8.32,8.78-8.32s8.78,2.2,8.78,8.29V155.71ZM277.45,141.71c-2.38,0-3.52,1.52-3.52,4.31v9.24c0,2.8,1.14,4.32,3.52,4.32s3.49-1.52,3.49-4.32v-9.24C280.94,143.23,279.8,141.71,277.45,141.71Z"/>
+							<path d="M305.73,163.7h-16.12v-3.4l8.74-10.3c1.63-1.89,2.42-3.48,2.42-5.19,0-2.11-1.55-3.17-3.25-3.17-1.78,0-3.11,1.1-3.26,3.17h-4.69c0-4.5,3.71-7.56,8.21-7.56s8.25,3.25,8.25,7.56c0,3.46-2.27,6.14-3.93,8.11l-5.38,6.32h9.01V163.7Z"/>
+							<path d="M310.61,146.14v-8.55h15.97v3.71l-7.53,22.4h-5.48l7.56-21.61h-6.02v4.05H310.61Z"/>
+						</g>
+						<path class="n50-part part-five-top" fill="#111111" d="M220.94,0H51.56L8.48,120.29l92.94.08c14.63,2.65,23.73,16.27,20.23,30.43-2.54,10.23-11.71,17.92-22.24,18.38-14.1.63-25.73-10.33-25.76-24.75h-27.42c-.39,28.48,22.87,51.53,50.57,52.19,28.68.68,52.34-21.91,53.25-50.3.9-28.03-20.67-51.87-49.27-53.76l-53.03.01,23.31-64.64h114.73C195.88,16.82,207.76,7.38,220.94,0Z"/>
+					</svg>
+					</div>
+				</div>
+			</div>
+
 			<!-- メインビジュアル タイトル（nicole.co.jp 仕様・シネマティックモーション） -->
 			<div class="cinematic-hero__content" id="hero-content">
 				<h1 class="cinematic-hero__title-group" id="hero-title-group">
@@ -766,19 +795,11 @@ const newsList = liveNewsList.length > 0 ? liveNewsList : fallbackNewsList;
 				</h1>
 
 				<div class="cinematic-hero__cta-wrap">
-					<a href="/50th" class="hero-50th-btn">
-						<img src="/images/50th/N50_logo_No_Name_pos.svg" alt="" class="hero-50th-btn__logo" width="46" height="27" />
+					<a href="/50th" class="nicole-red-btn hero-50th-btn">
 						<span class="hero-50th-btn__text">50周年特設サイトへ</span>
 					</a>
 				</div>
 			</div>
-
-			<a href="#magazine-section" class="hero-scroll-indicator" aria-label="Scroll to Content">
-				<span class="hero-scroll-indicator__label">SCROLL</span>
-				<div class="hero-scroll-indicator__line">
-					<span class="hero-scroll-indicator__runner"></span>
-				</div>
-			</a>
 		</div>
 	</section>
 
@@ -1250,10 +1271,11 @@ const newsList = liveNewsList.length > 0 ? liveNewsList : fallbackNewsList;
 			auroraObserver.observe(auroraSection);
 		}
 
-		// 2. ヒーロータイトルのスクロールパララックス（縦軸の動きのみ・中央移動や横ブレなし）
-		const heroTitleGroup = document.getElementById('hero-title-group');
+		// 2. ヒーローコンテンツ＆50周年ロゴのスクロールパララックス（一体で同調移動・フェードアウト）
+		const heroContent = document.getElementById('hero-content');
+		const hero50Parallax = document.getElementById('hero-50-parallax');
 		const heroSection = document.getElementById('hero-section');
-		if (heroTitleGroup && heroSection) {
+		if (heroContent && heroSection) {
 			let ticking = false;
 
 			const updateHeroMotion = () => {
@@ -1264,8 +1286,21 @@ const newsList = liveNewsList.length > 0 ? liveNewsList : fallbackNewsList;
 					const translateY = scrollY * 0.35; // 縦軸のみのナチュラルなパララックス
 					const opacity = Math.max(0, 1 - progress * 1.35); // 緩やかなフェードアウト
 					
-					heroTitleGroup.style.transform = `translate3d(0, ${translateY.toFixed(2)}px, 0)`;
-					heroTitleGroup.style.opacity = opacity.toFixed(3);
+					if (scrollY < 4) {
+						heroContent.style.transform = '';
+						heroContent.style.opacity = '';
+						if (hero50Parallax) {
+							hero50Parallax.style.transform = '';
+							hero50Parallax.style.opacity = '';
+						}
+					} else {
+						heroContent.style.transform = `translate3d(0, ${translateY.toFixed(2)}px, 0)`;
+						heroContent.style.opacity = opacity.toFixed(3);
+						if (hero50Parallax) {
+							hero50Parallax.style.transform = `translate3d(0, ${translateY.toFixed(2)}px, 0)`;
+							hero50Parallax.style.opacity = opacity.toFixed(3);
+						}
+					}
 				}
 				ticking = false;
 			};
@@ -1276,6 +1311,54 @@ const newsList = liveNewsList.length > 0 ? liveNewsList : fallbackNewsList;
 					ticking = true;
 				}
 			}, { passive: true });
+		}
+
+		// 2.5. ヒーロー無操作時の自動ビデオ鑑賞モード（案D：操作が止まると文字・50ロゴ・暗幕がスッとフェードアウト）
+		if (heroSection && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+			const INITIAL_IDLE_MS = 7500; // 初回はモーション完了後にじっくり読める7.5秒
+			const REPEAT_IDLE_MS = 5500;  // 復帰後の再フェードアウトは5.5秒
+			let idleTimer = null;
+			let isPointerOverInteractive = false;
+
+			const ctaBtn = heroSection.querySelector('.hero-50th-btn');
+			const headerEl = document.querySelector('.nicole-header');
+
+			const enterVideoFocus = () => {
+				const scrollY = window.pageYOffset || document.documentElement.scrollTop;
+				if (scrollY < 40 && !isPointerOverInteractive && !document.hidden) {
+					heroSection.classList.add('is-video-focus');
+				}
+			};
+
+			const resetIdleTimer = (delay = REPEAT_IDLE_MS) => {
+				heroSection.classList.remove('is-video-focus');
+				if (idleTimer) clearTimeout(idleTimer);
+				if (!isPointerOverInteractive) {
+					idleTimer = setTimeout(enterVideoFocus, delay);
+				}
+			};
+
+			// CTAボタンやヘッダー上にカーソルがある間は消さない
+			[ctaBtn, headerEl].forEach((el) => {
+				if (!el) return;
+				el.addEventListener('mouseenter', () => {
+					isPointerOverInteractive = true;
+					heroSection.classList.remove('is-video-focus');
+					if (idleTimer) clearTimeout(idleTimer);
+				});
+				el.addEventListener('mouseleave', () => {
+					isPointerOverInteractive = false;
+					resetIdleTimer(REPEAT_IDLE_MS);
+				});
+			});
+
+			// マウス移動・タップ・スクロール・キー操作ですぐ復帰
+			['mousemove', 'touchstart', 'pointerdown', 'keydown', 'scroll'].forEach((evt) => {
+				window.addEventListener(evt, () => resetIdleTimer(REPEAT_IDLE_MS), { passive: true });
+			});
+
+			// 初回タイマー開始
+			idleTimer = setTimeout(enterVideoFocus, INITIAL_IDLE_MS);
 		}
 
 		// 3. YouTube ヒーロー動画の完全区間ループ制御（公式IFrame API・完全無料）
@@ -1379,7 +1462,7 @@ const newsList = liveNewsList.length > 0 ? liveNewsList : fallbackNewsList;
 
 	.editorial-container {
 		width: 100%;
-		max-width: 1360px;
+		max-width: 1440px;
 		margin: 0 auto;
 		padding: 0 40px;
 	}
@@ -1504,6 +1587,154 @@ const newsList = liveNewsList.length > 0 ? liveNewsList : fallbackNewsList;
 		background: linear-gradient(180deg, rgba(0, 0, 0, 0.35) 0%, rgba(0, 0, 0, 0.05) 35%, rgba(0, 0, 0, 0.25) 65%, rgba(0, 0, 0, 0.75) 100%);
 		z-index: 5;
 		pointer-events: auto;
+		transition: opacity 1.1s cubic-bezier(0.16, 1, 0.3, 1);
+	}
+
+	/* 50周年ロゴ ウォーターマーク（PC右側・ヘッダー幅1440px内右揃え・正カラー70%・パーツ飛来合体＆1977→2027展開） */
+	.hero-50-watermark {
+		position: absolute;
+		right: max(40px, calc((100% - 1440px) / 2 + 40px));
+		top: 50%;
+		width: clamp(530px, 60vw, 875px);
+		max-height: 82%;
+		aspect-ratio: 410.04 / 242.77;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		pointer-events: none;
+		user-select: none;
+		transform: translate3d(0, -50%, 0);
+		z-index: 5;
+		transition: opacity 1.1s cubic-bezier(0.16, 1, 0.3, 1);
+	}
+
+	.hero-50-watermark__parallax {
+		width: 100%;
+		height: 100%;
+		will-change: transform, opacity;
+	}
+
+	.hero-50-watermark__motion {
+		width: 100%;
+		height: 100%;
+		opacity: 0.7;
+		will-change: transform, opacity;
+		animation: n50HeroFloat 7.5s ease-in-out 2.5s infinite;
+	}
+
+	.hero-50-watermark__svg {
+		width: 100%;
+		height: 100%;
+		overflow: visible;
+	}
+
+	.hero-50-watermark__svg .n50-part {
+		opacity: 0;
+		transform-box: fill-box;
+		transform-origin: center;
+		will-change: transform, opacity, filter;
+	}
+
+	.hero-50-watermark__svg .part-year-top,
+	.hero-50-watermark__svg .part-year-bar,
+	.hero-50-watermark__svg .part-year-bottom {
+		opacity: 0;
+		transform-box: fill-box;
+		will-change: transform, opacity;
+	}
+
+	.hero-50-watermark__svg .part-year-bar {
+		transform-origin: top center;
+	}
+
+	.hero-50-watermark__svg .part-five-top {
+		animation: n50FlyTopLeft 1.45s cubic-bezier(0.16, 1, 0.3, 1) 0.32s forwards;
+	}
+
+	.hero-50-watermark__svg .part-five-arc {
+		animation: n50FlyBottomLeft 1.5s cubic-bezier(0.16, 1, 0.3, 1) 0.44s forwards;
+	}
+
+	.hero-50-watermark__svg .part-zero-ring {
+		animation: n50FlyRight 1.5s cubic-bezier(0.16, 1, 0.3, 1) 0.38s forwards;
+	}
+
+	.hero-50-watermark__svg .part-zero-core {
+		animation: n50FlyBottomRight 1.4s cubic-bezier(0.16, 1, 0.3, 1) 0.56s forwards;
+	}
+
+	.hero-50-watermark__svg .part-year-top {
+		animation: n50YearTopIn 0.65s cubic-bezier(0.16, 1, 0.3, 1) 1.25s forwards;
+	}
+
+	.hero-50-watermark__svg .part-year-bar {
+		animation: n50YearBarDraw 0.42s cubic-bezier(0.22, 1, 0.36, 1) 1.52s forwards;
+	}
+
+	.hero-50-watermark__svg .part-year-bottom {
+		animation: n50YearBottomDrop 0.78s cubic-bezier(0.16, 1, 0.3, 1) 1.68s forwards;
+	}
+
+	@keyframes n50FlyTopLeft {
+		0% { opacity: 0; transform: translate(-150px, -110px) rotate(-18deg) scale(0.86); filter: blur(6px); }
+		70% { opacity: 1; }
+		100% { opacity: 1; transform: translate(0, 0) rotate(0deg) scale(1); filter: blur(0); }
+	}
+
+	@keyframes n50FlyBottomLeft {
+		0% { opacity: 0; transform: translate(-130px, 130px) rotate(22deg) scale(0.86); filter: blur(6px); }
+		70% { opacity: 1; }
+		100% { opacity: 1; transform: translate(0, 0) rotate(0deg) scale(1); filter: blur(0); }
+	}
+
+	@keyframes n50FlyRight {
+		0% { opacity: 0; transform: translate(170px, -35px) rotate(28deg) scale(0.88); filter: blur(6px); }
+		70% { opacity: 1; }
+		100% { opacity: 1; transform: translate(0, 0) rotate(0deg) scale(1); filter: blur(0); }
+	}
+
+	@keyframes n50FlyBottomRight {
+		0% { opacity: 0; transform: translate(110px, 120px) rotate(-14deg) scale(0.75); filter: blur(6px); }
+		70% { opacity: 1; }
+		100% { opacity: 1; transform: translate(0, 0) rotate(0deg) scale(1); filter: blur(0); }
+	}
+
+	@keyframes n50YearTopIn {
+		0% { opacity: 0; transform: translateY(-10px); }
+		100% { opacity: 1; transform: translateY(0); }
+	}
+
+	@keyframes n50YearBarDraw {
+		0% { opacity: 0; transform: scaleY(0); }
+		100% { opacity: 1; transform: scaleY(1); }
+	}
+
+	@keyframes n50YearBottomDrop {
+		0% { opacity: 0; transform: translateY(-28px); }
+		100% { opacity: 1; transform: translateY(0); }
+	}
+
+	@keyframes n50HeroFloat {
+		0%, 100% { transform: translate3d(0, 0px, 0) scale(1); }
+		50% { transform: translate3d(0, -10px, 0) scale(1.015); }
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.hero-50-watermark__motion,
+		.cinematic-hero__cta-wrap {
+			animation: none;
+			opacity: 1;
+			transform: none;
+		}
+		.hero-50-watermark__svg .n50-part,
+		.hero-50-watermark__svg .part-year-top,
+		.hero-50-watermark__svg .part-year-bar,
+		.hero-50-watermark__svg .part-year-bottom {
+			animation: none;
+			opacity: 1;
+			transform: none;
+			filter: none;
+		}
 	}
 
 	/* メインビジュアル タイトル（nicole.co.jp 仕様・シネマティックモーション） */
@@ -1520,11 +1751,38 @@ const newsList = liveNewsList.length > 0 ? liveNewsList : fallbackNewsList;
 		align-items: flex-start;
 		pointer-events: none;
 		perspective: 1200px;
+		transition: opacity 1.1s cubic-bezier(0.16, 1, 0.3, 1);
+	}
+
+	/* 無操作時の自動ビデオ鑑賞モード（文字・50ロゴ・暗幕をスッと消して映像を本来の明るさに） */
+	.cinematic-hero.is-video-focus .cinematic-hero__content {
+		opacity: 0;
+		pointer-events: none;
+	}
+
+	.cinematic-hero.is-video-focus .cinematic-hero__cta-wrap {
+		pointer-events: none;
+	}
+
+	.cinematic-hero.is-video-focus .hero-50-watermark {
+		opacity: 0;
+	}
+
+	.cinematic-hero.is-video-focus .cinematic-hero__overlay {
+		opacity: 0;
+	}
+
+	.cinematic-hero__video {
+		transition: filter 1.2s cubic-bezier(0.16, 1, 0.3, 1);
+	}
+
+	.cinematic-hero.is-video-focus .cinematic-hero__video {
+		filter: brightness(1) !important;
 	}
 
 	.cinematic-hero__title-group {
 		width: 100%;
-		max-width: 1360px;
+		max-width: 1440px;
 		margin: 0 auto;
 		padding: 0 40px;
 		display: flex;
@@ -1537,41 +1795,25 @@ const newsList = liveNewsList.length > 0 ? liveNewsList : fallbackNewsList;
 
 	.cinematic-hero__cta-wrap {
 		width: 100%;
-		max-width: 1360px;
+		max-width: 1440px;
 		margin: 22px auto 0;
 		padding: 0 40px;
 		pointer-events: auto;
+		opacity: 0;
+		transform: translateY(14px);
+		animation: heroCtaReveal 0.9s cubic-bezier(0.16, 1, 0.3, 1) 2.05s forwards;
+		will-change: transform, opacity;
 	}
 
-	.hero-50th-btn {
-		display: inline-flex;
-		align-items: center;
-		gap: 18px;
-		padding: 18px 40px 18px 28px;
-		border-radius: 9999px;
-		background: #ffffff;
-		border: 2px solid #ffffff;
-		color: #14161a;
-		text-decoration: none;
-		font-size: clamp(16px, 1.5vw, 21px);
-		font-weight: 700;
-		letter-spacing: 0.04em;
-		box-shadow: 0 12px 32px rgba(0, 0, 0, 0.42);
-		transition: background 0.22s ease, border-color 0.22s ease, transform 0.22s ease;
-	}
-
-	.hero-50th-btn:hover {
-		background: #f4f5f7;
-		border-color: #f4f5f7;
-		color: #14161a;
-		transform: translateY(-2px);
-	}
-
-	.hero-50th-btn__logo {
-		display: block;
-		height: clamp(34px, 3.2vw, 46px);
-		width: auto;
-		flex-shrink: 0;
+	@keyframes heroCtaReveal {
+		0% {
+			opacity: 0;
+			transform: translateY(14px);
+		}
+		100% {
+			opacity: 1;
+			transform: translateY(0);
+		}
 	}
 
 	.hero-50th-btn__text {
@@ -1579,19 +1821,30 @@ const newsList = liveNewsList.length > 0 ? liveNewsList : fallbackNewsList;
 	}
 
 	@media (max-width: 768px) {
+		.hero-50-watermark {
+			height: auto;
+			width: 88vw;
+			max-width: 440px;
+			right: auto;
+			left: 50%;
+			top: 57%;
+			transform: translate3d(-50%, -50%, 0);
+		}
+
+		.cinematic-hero__content {
+			justify-content: flex-start;
+			padding-top: clamp(192px, 32svh, 272px);
+		}
+
 		.cinematic-hero__cta-wrap {
+			position: absolute;
+			left: 0;
+			right: 0;
+			bottom: clamp(78px, 14svh, 132px);
+			margin-top: 0;
 			padding: 0 20px;
-			margin-top: 14px;
-		}
-
-		.hero-50th-btn {
-			padding: 14px 26px 14px 20px;
-			font-size: 15px;
-			gap: 12px;
-		}
-
-		.hero-50th-btn__logo {
-			height: 30px;
+			display: flex;
+			justify-content: center;
 		}
 	}
 
@@ -3395,7 +3648,7 @@ const newsList = liveNewsList.length > 0 ? liveNewsList : fallbackNewsList;
 		.cinematic-hero__title-group {
 			padding: 0 20px;
 			gap: 10px;
-			transform: translateY(-10px);
+			transform: none;
 		}
 
 		.cinematic-hero__lead {

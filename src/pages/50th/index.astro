@@ -4,9 +4,27 @@
 import NicoleLayout from "../../layouts/NicoleLayout.astro";
 import Nicole50TimelineEmbed from "../../components/Nicole50TimelineEmbed.astro";
 import { getEmDashCollection, getTermsForEntries } from "emdash";
+import { env } from "cloudflare:workers";
 import topData from "../../data/nicole50-top.json";
 import timelineData from "../../data/nicole50-timeline.json";
 import quizData from "../../data/nicole50-quiz.json";
+
+// D1からお祝い合計カウントをSSR時に1行だけ取得（初回表示の追加APIリクエスト0回・初期値0）
+let initialCheerCount = 0;
+try {
+	const db = (Astro.locals as any)?.runtime?.env?.DB || (env as any)?.DB;
+	if (db) {
+		const row = await db
+			.prepare("SELECT count FROM nicole50_cheers WHERE id = ?")
+			.bind("main")
+			.first();
+		if (row && typeof (row as any).count === "number") {
+			initialCheerCount = (row as any).count;
+		}
+	}
+} catch {
+	initialCheerCount = 0;
+}
 
 const latestQuiz = quizData.liveQuestions[quizData.liveQuestions.length - 1];
 const totalQuizCount = quizData.totalCount || 50;
@@ -172,6 +190,46 @@ const navItems = [
 		<!-- 画面全体のクラッカー紙吹雪オーバーレイ（クイズ正解・お祝いボタン用） -->
 		<canvas id="n50-burst-canvas" class="n50-burst-canvas" aria-hidden="true"></canvas>
 
+		<!-- お祝い連打サプライズ：紅白×シャンパンゴールド祝賀フィナーレバナー -->
+		<div id="n50-finale-banner" class="n50-finale-banner" role="status" aria-live="polite" aria-hidden="true">
+			<div class="n50-finale-card">
+				<div class="n50-finale-kicker" id="n50-finale-kicker">NICOLE GROUP 1977 — 2027</div>
+				<div class="n50-finale-title-row">
+					<img src="/images/50th/N50_logo_No_Name_mono_white.svg" alt="" class="n50-finale-logo" width="46" height="28" />
+					<strong class="n50-finale-title" id="n50-finale-title">祝 創業50周年！</strong>
+				</div>
+				<p class="n50-finale-sub" id="n50-finale-sub">たくさんの温かいお祝いをありがとうございます！</p>
+			</div>
+		</div>
+
+		<!-- ゴールサプライズ：掲載している50ロゴがそのままズレなく迫り出し、全画面が真っ赤になってお礼を言う演出 -->
+		<div id="n50-century-overlay" class="n50-century-overlay" role="status" aria-live="polite" aria-hidden="true">
+			<!-- 掲載ロゴと完全同一のSVGを1pxのズレもなく重ね、その場からまっすぐ拡大 -->
+			<img
+				src={topData.hero.logoPos}
+				alt=""
+				id="n50-loom-red-logo"
+				class="n50-loom-red-logo"
+				aria-hidden="true"
+			/>
+			<!-- 全画面を真っ赤に染める幕 -->
+			<div class="n50-century-redfill" aria-hidden="true"></div>
+			<!-- 全画面真っ赤のあとに浮かび上がるNICOLE入り50ロゴ＆お礼の言葉（枠なし） -->
+			<div class="n50-century-stage">
+				<img
+					src="/images/50th/logo/N50_logo_neg.svg"
+					alt="NICOLE 50周年ロゴ"
+					class="n50-century-logo"
+					width="300"
+					height="238"
+				/>
+				<div class="n50-century-thanks">
+					<strong class="n50-century-title">たくさんのお祝い、本当にありがとうございます！</strong>
+					<p class="n50-century-sub">半世紀のご愛顧に心から感謝申し上げます。<br />これからも皆さまとともに、次の50年へ。</p>
+				</div>
+			</div>
+		</div>
+
 		<!-- かすれ丸ハンコ用 SVG フィルター -->
 		<svg width="0" height="0" style="position:absolute;pointer-events:none;" aria-hidden="true">
 			<defs>
@@ -206,33 +264,37 @@ const navItems = [
 						src={topData.hero.logoPos}
 						alt="Nicole 50th Anniversary 1977-2027"
 						class="n50-hero-logo"
+						id="n50-hero-logo"
 						width="310"
 						height="184"
 					/>
 				</div>
 
 				<h1 class="n50-hero-title">{topData.hero.title}</h1>
-				<div class="n50-gold-divider" aria-hidden="true"></div>
 				<p class="n50-hero-subtitle">{topData.hero.subtitle}</p>
 				<p class="n50-hero-lead">{topData.hero.lead}</p>
 
-				<div class="n50-hero-actions">
-					<a href="/50th/history" class="n50-btn n50-btn--primary">50年の歩みを見る</a>
-					<a href="#quiz" class="n50-btn n50-btn--light-outline">クイズに挑戦する</a>
-				</div>
-
-				<!-- お祝いリアクションボタン -->
-				<div class="n50-cheer-wrap">
+				<!-- お祝いリアクションボタン（紅白クラッカー型） -->
+				<div class="n50-cheer-wrap" id="n50-cheer-wrap">
 					<button type="button" class="n50-cheer-btn" id="n50-cheer-btn">
-						<span class="n50-cheer-icon" aria-hidden="true">&#127881;</span>
+						<svg class="n50-cheer-cracker" viewBox="0 0 32 32" width="24" height="24" aria-hidden="true">
+							<polygon points="5,27 12,10 22,20" fill="#e2231a" />
+							<line x1="8" y1="20" x2="16" y2="23" stroke="#ffffff" stroke-width="2" />
+							<line x1="10" y1="15" x2="19" y2="18" stroke="#ead49b" stroke-width="2" />
+							<path d="M18,10 L24,4 M22,14 L29,12 M15,7 L16,2" stroke="#c8a24a" stroke-width="2" stroke-linecap="round" />
+							<circle cx="26" cy="8" r="1.8" fill="#e2231a" />
+							<circle cx="21" cy="5" r="1.5" fill="#c8a24a" />
+						</svg>
 						<span>50周年をお祝いする</span>
-						<span class="n50-cheer-count" id="n50-cheer-count">500</span>
+						<span class="n50-cheer-count" id="n50-cheer-count" data-initial-count={initialCheerCount}>
+							{initialCheerCount.toLocaleString("ja-JP")}
+						</span>
 					</button>
 					<span class="n50-cheer-msg" id="n50-cheer-msg" aria-live="polite"></span>
 				</div>
 			</div>
 
-			<!-- 祝祭リボン帯（紅白×シャンパンゴールド：シームレス無限ループ） -->
+			<!-- 祝祭リボン帯（紅白×シャンパンゴールド：シームレス無限ループ・常にファーストビュー最下部） -->
 			<div class="n50-ribbon" aria-hidden="true">
 				<div class="n50-ribbon-group">
 					<span>THANK YOU FOR 50 YEARS</span><span class="n50-ribbon-star">✦</span>
@@ -255,22 +317,22 @@ const navItems = [
 					<span>#NRJ50</span><span class="n50-ribbon-star">✦</span>
 				</div>
 			</div>
-
-			<!-- ページ内ジャンプナビ -->
-			<nav class="n50-subnav" aria-label="50周年特設ページ内ナビゲーション">
-				<div class="n50-container">
-					<ul class="n50-subnav-list">
-						{navItems.map((item) => (
-							<li>
-								<a href={item.href} class="n50-subnav-link">
-									{item.label}
-								</a>
-							</li>
-						))}
-					</ul>
-				</div>
-			</nav>
 		</section>
+
+		<!-- ページ内ジャンプナビ -->
+		<nav class="n50-subnav" aria-label="50周年特設ページ内ナビゲーション">
+			<div class="n50-container">
+				<ul class="n50-subnav-list">
+					{navItems.map((item) => (
+						<li>
+							<a href={item.href} class="n50-subnav-link">
+								{item.label}
+							</a>
+						</li>
+					))}
+				</ul>
+			</div>
+		</nav>
 
 		<!-- 代表のご挨拶（明るい白背景＋ゴールド装飾＋3枚フォトストリップ） -->
 		{topData.message.status === "live" && (
@@ -905,30 +967,31 @@ const navItems = [
 		rafId = requestAnimationFrame(renderAllConfetti);
 	};
 
-	const fireCelebrationBurst = (originX?: number, originY?: number) => {
+	const fireCelebrationBurst = (originX?: number, originY?: number, pieceCount = 36) => {
 		if (prefersReduced || !burstCanvas || !burstCtx) return;
 		const cx = originX ?? viewW / 2;
 		const cy = originY ?? viewH * 0.42;
 
-		for (let i = 0; i < 36; i++) {
-			const angle = -Math.PI / 2 + (Math.random() - 0.5) * Math.PI * 1.35;
-			const speed = 5 + Math.random() * 9;
+		for (let i = 0; i < pieceCount; i++) {
+			const angle = -Math.PI / 2 + (Math.random() - 0.5) * Math.PI * 1.4;
+			const speed = 5 + Math.random() * 9.5;
 			burstPieces.push({
-				x: cx + (Math.random() - 0.5) * 40,
-				y: cy + (Math.random() - 0.5) * 20,
+				x: cx + (Math.random() - 0.5) * 44,
+				y: cy + (Math.random() - 0.5) * 22,
 				w: 6 + Math.random() * 6,
 				h: 4 + Math.random() * 4,
 				vx: Math.cos(angle) * speed,
-				vy: Math.sin(angle) * speed - 2.5,
+				vy: Math.sin(angle) * speed - 2.6,
 				rot: Math.random() * Math.PI * 2,
-				vrot: (Math.random() - 0.5) * 0.2,
-				life: 1.15 + Math.random() * 0.45,
+				vrot: (Math.random() - 0.5) * 0.22,
+				life: 1.2 + Math.random() * 0.5,
 				color: burstPalette[Math.floor(Math.random() * burstPalette.length)],
 			});
 		}
-		// 連打しても重くならないよう上限を制限
-		if (burstPieces.length > 260) {
-			burstPieces.splice(0, burstPieces.length - 260);
+		// 連打しても重くならないよう上限を軽量に制限（60fps維持）
+		const maxPieces = pieceCount > 45 ? 160 : 140;
+		if (burstPieces.length > maxPieces) {
+			burstPieces.splice(0, burstPieces.length - maxPieces);
 		}
 		startConfettiLoop();
 	};
@@ -979,35 +1042,184 @@ const navItems = [
 		}
 	}
 
-	// 3. 「50周年をお祝いする」リアクションボタン
+	// 3. 「50周年をお祝いする」リアクションボタン（紅白クラッカー型＋連打サプライズ）
+	const cheerWrap = document.getElementById("n50-cheer-wrap");
 	const cheerBtn = document.getElementById("n50-cheer-btn");
 	const cheerCountEl = document.getElementById("n50-cheer-count");
 	const cheerMsgEl = document.getElementById("n50-cheer-msg");
-	const STORAGE_KEY = "nicole50_cheer_count";
-	const BASE_CHEERS = 500;
-	let myCheers = 0;
-	try {
-		myCheers = Number(localStorage.getItem(STORAGE_KEY) || "0") || 0;
-	} catch {
-		myCheers = 0;
-	}
-	if (cheerCountEl) {
-		cheerCountEl.textContent = (BASE_CHEERS + myCheers).toLocaleString("ja-JP");
-	}
+	const finaleBanner = document.getElementById("n50-finale-banner");
+	const finaleKicker = document.getElementById("n50-finale-kicker");
+	const finaleTitle = document.getElementById("n50-finale-title");
+	const finaleSub = document.getElementById("n50-finale-sub");
+	const centuryOverlay = document.getElementById("n50-century-overlay");
+	const loomRedLogo = document.getElementById("n50-loom-red-logo");
+	const heroLogoEl = document.getElementById("n50-hero-logo");
+
+	// 50周年にちなんだ最終ゴール回数
+	const GOAL_CLICKS = 50;
+
+	// D1共有カウント（0スタート・連打分をまとめて1回送信するエコ設計）
+	let serverCount = Number(cheerCountEl?.dataset.initialCount || "0") || 0;
+	let pendingDelta = 0;
+	let inFlightDelta = 0;
+	let flushTimer: number | null = null;
+	let sessionClicks = 0;
+	let finaleTimer: number | null = null;
+	let centuryTimer: number | null = null;
+
+	const renderCheerCount = () => {
+		if (cheerCountEl) {
+			cheerCountEl.textContent = (serverCount + inFlightDelta + pendingDelta).toLocaleString("ja-JP");
+		}
+	};
+	renderCheerCount();
+
+	const flushCheers = async (useBeacon = false) => {
+		if (flushTimer !== null) {
+			window.clearTimeout(flushTimer);
+			flushTimer = null;
+		}
+		if (pendingDelta <= 0) return;
+
+		const deltaToSend = Math.min(pendingDelta, 150);
+		pendingDelta -= deltaToSend;
+
+		if (useBeacon && typeof navigator.sendBeacon === "function") {
+			const payload = JSON.stringify({ delta: deltaToSend });
+			const blob = new Blob([payload], { type: "text/plain;charset=UTF-8" });
+			navigator.sendBeacon("/api/50th-cheer", blob);
+			serverCount += deltaToSend;
+			return;
+		}
+
+		inFlightDelta += deltaToSend;
+		try {
+			const res = await fetch("/api/50th-cheer", {
+				method: "POST",
+				headers: { "Content-Type": "application/json" },
+				body: JSON.stringify({ delta: deltaToSend }),
+				keepalive: true,
+			});
+			const data = (await res.json().catch(() => null)) as { ok?: boolean; count?: number } | null;
+			inFlightDelta = Math.max(0, inFlightDelta - deltaToSend);
+			if (data?.ok && typeof data.count === "number") {
+				serverCount = Math.max(serverCount + deltaToSend, data.count);
+			} else {
+				serverCount += deltaToSend;
+			}
+			renderCheerCount();
+		} catch {
+			inFlightDelta = Math.max(0, inFlightDelta - deltaToSend);
+			// ネットワーク一時エラー時は表示を維持しつつ次回リトライ可能に
+			pendingDelta += deltaToSend;
+		}
+	};
+
+	const scheduleFlush = () => {
+		if (pendingDelta >= 100) {
+			void flushCheers(false);
+			return;
+		}
+		if (flushTimer !== null) window.clearTimeout(flushTimer);
+		flushTimer = window.setTimeout(() => {
+			void flushCheers(false);
+		}, 1500);
+	};
+
+	document.addEventListener("visibilitychange", () => {
+		if (document.visibilityState === "hidden" && pendingDelta > 0) {
+			void flushCheers(true);
+		}
+	});
+	window.addEventListener("pagehide", () => {
+		if (pendingDelta > 0) {
+			void flushCheers(true);
+		}
+	});
+
+	const closeCenturyOverlay = () => {
+		if (!centuryOverlay) return;
+		centuryOverlay.classList.remove("is-active");
+		centuryOverlay.setAttribute("aria-hidden", "true");
+		window.setTimeout(() => {
+			if (!centuryOverlay.classList.contains("is-active")) {
+				heroLogoEl?.classList.remove("is-looming");
+			}
+		}, 420);
+		if (centuryTimer !== null) {
+			window.clearTimeout(centuryTimer);
+			centuryTimer = null;
+		}
+	};
+
+	const triggerCenturyLoom = () => {
+		if (!centuryOverlay) return;
+		finaleBanner?.classList.remove("is-visible");
+
+		// 本物のヒーロー50ロゴと1pxのズレもなく完全一致させ、視覚的中心（円の合体部 45%, 51%）を画面中央へまっすぐ収束させる
+		if (loomRedLogo && heroLogoEl) {
+			const r = heroLogoEl.getBoundingClientRect();
+			const dx = window.innerWidth / 2 - (r.left + r.width * 0.45);
+			const dy = window.innerHeight / 2 - (r.top + r.height * 0.51);
+			loomRedLogo.style.transition = "none";
+			loomRedLogo.style.left = `${r.left}px`;
+			loomRedLogo.style.top = `${r.top}px`;
+			loomRedLogo.style.width = `${r.width}px`;
+			loomRedLogo.style.height = `${r.height}px`;
+			loomRedLogo.style.setProperty("--loom-dx", `${dx}px`);
+			loomRedLogo.style.setProperty("--loom-dy", `${dy}px`);
+			centuryOverlay.classList.remove("is-active");
+			void loomRedLogo.offsetWidth;
+			loomRedLogo.style.transition = "";
+		} else {
+			centuryOverlay.classList.remove("is-active");
+			void centuryOverlay.offsetWidth;
+		}
+
+		heroLogoEl?.classList.add("is-looming");
+		centuryOverlay.classList.add("is-active");
+		centuryOverlay.setAttribute("aria-hidden", "false");
+		if (centuryTimer !== null) window.clearTimeout(centuryTimer);
+		centuryTimer = window.setTimeout(closeCenturyOverlay, 7000);
+	};
+
+	centuryOverlay?.addEventListener("click", closeCenturyOverlay);
+
+	const showFinaleBanner = (kicker: string, title: string, sub: string, isLegend = false) => {
+		if (!finaleBanner) return;
+		if (finaleKicker) finaleKicker.textContent = kicker;
+		if (finaleTitle) finaleTitle.textContent = title;
+		if (finaleSub) finaleSub.textContent = sub;
+		finaleBanner.classList.toggle("is-legend", isLegend);
+		finaleBanner.classList.add("is-visible");
+		finaleBanner.setAttribute("aria-hidden", "false");
+		if (finaleTimer !== null) window.clearTimeout(finaleTimer);
+		finaleTimer = window.setTimeout(() => {
+			finaleBanner.classList.remove("is-visible");
+			finaleBanner.setAttribute("aria-hidden", "true");
+		}, 4200);
+	};
+
+	finaleBanner?.addEventListener("click", () => {
+		finaleBanner.classList.remove("is-visible");
+		finaleBanner.setAttribute("aria-hidden", "true");
+	});
+
+	const fireStarmine = (waves: Array<{ x: number; y: number; count: number; delay: number }>) => {
+		waves.forEach((w) => {
+			window.setTimeout(() => {
+				fireCelebrationBurst(window.innerWidth * w.x, window.innerHeight * w.y, w.count);
+			}, w.delay);
+		});
+	};
+
+	const floatWords = ["+1 祝!", "50th!", "✦ 祝 ✦", "ありがとう!"];
 
 	cheerBtn?.addEventListener("click", (e) => {
-		myCheers += 1;
-		try {
-			localStorage.setItem(STORAGE_KEY, String(myCheers));
-		} catch {
-			// ignore
-		}
-		if (cheerCountEl) {
-			cheerCountEl.textContent = (BASE_CHEERS + myCheers).toLocaleString("ja-JP");
-		}
-		if (cheerMsgEl) {
-			cheerMsgEl.textContent = "お祝いありがとうございます！";
-		}
+		pendingDelta += 1;
+		sessionClicks += 1;
+		renderCheerCount();
+		scheduleFlush();
 		cheerBtn.classList.remove("is-pop");
 		void cheerBtn.offsetWidth;
 		cheerBtn.classList.add("is-pop");
@@ -1015,7 +1227,106 @@ const navItems = [
 		const rect = cheerBtn.getBoundingClientRect();
 		const cx = e.clientX || rect.left + rect.width / 2;
 		const cy = e.clientY || rect.top + rect.height / 2;
-		fireCelebrationBurst(cx, cy);
+
+		let floatText = "+1 祝!";
+		let isGoldFloat = false;
+
+		if (sessionClicks === GOAL_CLICKS) {
+			floatText = `★ ${GOAL_CLICKS}回ゴール達成!! ★`;
+			isGoldFloat = true;
+			cheerBtn.classList.add("is-golden", "is-legend");
+			if (cheerMsgEl) cheerMsgEl.textContent = "たくさんのお祝い、本当にありがとうございました！";
+			triggerCenturyLoom();
+			fireStarmine([
+				{ x: 0.1, y: 0.58, count: 40, delay: 1080 },
+				{ x: 0.9, y: 0.58, count: 40, delay: 1160 },
+				{ x: 0.5, y: 0.24, count: 52, delay: 1320 },
+				{ x: 0.28, y: 0.42, count: 36, delay: 1580 },
+			]);
+		} else if (sessionClicks === 5) {
+			floatText = "✦ 5連祝!! ✦";
+			isGoldFloat = true;
+			if (cheerMsgEl) cheerMsgEl.textContent = "5回のお祝い！左右からクラッカー発射！";
+			fireStarmine([
+				{ x: 0.14, y: 0.56, count: 48, delay: 0 },
+				{ x: 0.86, y: 0.56, count: 48, delay: 90 },
+			]);
+		} else if (sessionClicks === 10) {
+			floatText = "★ 10連祝!! ★";
+			isGoldFloat = true;
+			cheerBtn.classList.add("is-golden");
+			if (cheerMsgEl) cheerMsgEl.textContent = "10回達成！ボタンがゴールド仕様に進化しました！";
+			fireStarmine([
+				{ x: 0.15, y: 0.52, count: 54, delay: 0 },
+				{ x: 0.85, y: 0.52, count: 54, delay: 140 },
+				{ x: 0.5, y: 0.36, count: 68, delay: 280 },
+			]);
+		} else if (sessionClicks === 20) {
+			floatText = "✦ 20連祝 達成!! ✦";
+			isGoldFloat = true;
+			cheerBtn.classList.add("is-golden");
+			if (cheerMsgEl) cheerMsgEl.textContent = "20回の大お祝い！左右から特大クラッカー発射！";
+			showFinaleBanner(
+				"NICOLE GROUP 1977 — 2027",
+				"20回のお祝い ありがとうございます！",
+				"皆さまの温かいお祝いが50周年の力になります！"
+			);
+			// 横（左右両端）から多めのクラッカーを時間差でたっぷり発射
+			fireStarmine([
+				{ x: 0.04, y: 0.62, count: 76, delay: 0 },
+				{ x: 0.96, y: 0.62, count: 76, delay: 60 },
+				{ x: 0.06, y: 0.42, count: 72, delay: 180 },
+				{ x: 0.94, y: 0.42, count: 72, delay: 240 },
+				{ x: 0.08, y: 0.28, count: 64, delay: 380 },
+				{ x: 0.92, y: 0.28, count: 64, delay: 440 },
+			]);
+		} else if (sessionClicks > 20 && sessionClicks % 10 === 0) {
+			floatText = `✦ ${sessionClicks}連祝!! ✦`;
+			isGoldFloat = true;
+			if (cheerMsgEl) cheerMsgEl.textContent = `${sessionClicks}回のお祝い！まだまだ盛り上がります！`;
+			fireStarmine([
+				{ x: 0.08, y: 0.52, count: 56, delay: 0 },
+				{ x: 0.92, y: 0.52, count: 56, delay: 120 },
+				{ x: 0.5, y: 0.36, count: 64, delay: 240 },
+			]);
+		} else {
+			if (sessionClicks >= 10) {
+				floatText = floatWords[sessionClicks % floatWords.length];
+				isGoldFloat = sessionClicks % 2 === 0;
+			}
+			if (cheerMsgEl) {
+				if (sessionClicks >= 45 && sessionClicks < 50) {
+					cheerMsgEl.textContent = `すごい…！あと${50 - sessionClicks}回で50ロゴに何かが起こる…！？`;
+				} else if (sessionClicks >= 16 && sessionClicks < 20) {
+					cheerMsgEl.textContent = `お祝いありがとうございます！（あと${20 - sessionClicks}回で…？）`;
+				} else if (sessionClicks >= 7 && sessionClicks < 10) {
+					cheerMsgEl.textContent = `お祝いありがとうございます！（あと${10 - sessionClicks}回で…？）`;
+				} else {
+					cheerMsgEl.textContent = "お祝いありがとうございます！";
+				}
+			}
+			fireCelebrationBurst(cx, cy, sessionClicks >= 10 ? 44 : 36);
+		}
+
+		if (cheerWrap) {
+			const wrapRect = cheerWrap.getBoundingClientRect();
+			const tag = document.createElement("span");
+			tag.className = isGoldFloat ? "n50-cheer-float is-gold" : "n50-cheer-float";
+			tag.setAttribute("aria-hidden", "true");
+			tag.textContent = floatText;
+			const jitterX = (Math.random() - 0.5) * 26;
+			tag.style.left = `${cx - wrapRect.left + jitterX}px`;
+			tag.style.top = `${cy - wrapRect.top - 10}px`;
+			cheerWrap.appendChild(tag);
+			tag.animate(
+				[
+					{ transform: "translate(-50%, 0) scale(0.85)", opacity: 1 },
+					{ transform: "translate(-50%, -40px) scale(1.15)", opacity: 0 },
+				],
+				{ duration: 820, easing: "ease-out", fill: "forwards" }
+			);
+			window.setTimeout(() => tag.remove(), 850);
+		}
 	});
 
 	// 4. 横スクロールレールの前後ボタン
@@ -1180,6 +1491,72 @@ const navItems = [
 			carsRail?.scrollTo({ left: 0, behavior: "smooth" });
 		});
 	});
+
+	// 8. 各セクションの時差表示モーション（スクロール連動・prefers-reduced-motion対応）
+	const pageRoot = document.querySelector<HTMLElement>(".n50-top");
+	if (pageRoot && !prefersReduced && "IntersectionObserver" in window) {
+		const sections = Array.from(
+			pageRoot.querySelectorAll<HTMLElement>("section:not(.n50-hero)")
+		);
+		const itemSelector = [
+			".n50-section-head",
+			".n50-message-body > *",
+			".n50-message-media",
+			".n50e-head",
+			".n50e-view-wrap",
+			".n50e-world",
+			".n50e-scrub",
+			".n50-quiz-split > *",
+			".n50-mosaic > *",
+			".n50-campaign-card",
+			".n50-brand-tabs",
+			".n50-car-card",
+			".n50-cel-banner-content",
+			".n50-cel-card",
+			".n50-cta-inner > *",
+			".n50-note",
+		].join(", ");
+
+		sections.forEach((sec) => {
+			// 背景色（セクション本体）は消さず下地の白を見せない。中の背景写真は親の色の上で静かに浮かび上がらせる
+			sec.querySelectorAll<HTMLElement>(".n50-cel-banner-img").forEach((img) => {
+				img.classList.add("n50-reveal-bg");
+			});
+			const targets = Array.from(sec.querySelectorAll<HTMLElement>(itemSelector)).filter(
+				(el) => !el.closest("dialog")
+			);
+			targets.forEach((el, idx) => {
+				el.classList.add("n50-reveal");
+				const delayMs = Math.min(idx, 7) * 80;
+				el.style.setProperty("--n50-reveal-delay", `${delayMs}ms`);
+			});
+		});
+
+		pageRoot.classList.add("has-reveal-motion");
+
+		const revealSection = (sec: HTMLElement) => {
+			if (sec.classList.contains("n50-reveal")) {
+				sec.classList.add("is-inview");
+			}
+			sec.querySelectorAll<HTMLElement>(".n50-reveal, .n50-reveal-bg").forEach((el) => {
+				el.classList.add("is-inview");
+			});
+		};
+
+		const sectionObserver = new IntersectionObserver(
+			(entries) => {
+				entries.forEach((entry) => {
+					if (!entry.isIntersecting) return;
+					const sec = entry.target as HTMLElement;
+					revealSection(sec);
+					sectionObserver.unobserve(sec);
+				});
+			},
+			{ threshold: 0.06, rootMargin: "0px 0px -40px 0px" }
+		);
+
+		sections.forEach((sec) => sectionObserver.observe(sec));
+	}
 </script>
 
 <style>
@@ -1213,7 +1590,7 @@ const navItems = [
 		width: 100vw;
 		height: 100vh;
 		pointer-events: none;
-		z-index: 40;
+		z-index: 60;
 	}
 
 	.n50-container {
@@ -1409,7 +1786,7 @@ const navItems = [
 		border-color: var(--n50-ink);
 	}
 
-	/* HERO: ブラウザサイズに合わせて堂々とスケールする紅白×プラチナクールグレー */
+	/* HERO: ブラウザサイズに合わせて堂々とスケールする紅白×プラチナクールグレー（常に赤い帯を画面最下部へ固定） */
 	.n50-hero {
 		position: relative;
 		overflow: hidden;
@@ -1419,8 +1796,7 @@ const navItems = [
 		display: flex;
 		flex-direction: column;
 		justify-content: space-between;
-		padding-top: clamp(104px, 11vw, 148px);
-		border-bottom: 1px solid var(--n50-border-light);
+		padding-top: clamp(78px, 9.5vw, 136px);
 	}
 
 	.n50-hero-wall {
@@ -1483,11 +1859,11 @@ const navItems = [
 		flex-direction: column;
 		align-items: center;
 		justify-content: center;
-		padding-block: clamp(24px, 4vh, 52px) clamp(40px, 6vh, 72px);
+		padding-block: clamp(6px, 1.4vh, 18px) clamp(14px, 2.8vh, 32px);
 	}
 
 	.n50-hero-logo-wrap {
-		margin: 0 0 clamp(20px, 3vh, 36px);
+		margin: 0 0 clamp(18px, 3.2vh, 36px);
 		display: flex;
 		align-items: center;
 		justify-content: center;
@@ -1495,24 +1871,166 @@ const navItems = [
 
 	.n50-hero-logo {
 		display: block;
-		width: clamp(240px, 34vw, 500px);
+		width: clamp(228px, 38.4vw, 576px);
 		height: auto;
+		/* 視覚的中心（5と0の合体部）が画面中央に揃うよう光学補正 */
+		transform: translateX(3%);
+	}
+
+	.n50-hero-logo.is-looming {
+		opacity: 0;
+	}
+
+	/* ゴールサプライズ：上の50ロゴが巨大化して迫り、ロゴの赤い部分が全画面を覆ってお礼を言う演出 */
+	.n50-century-overlay {
+		position: fixed;
+		inset: 0;
+		z-index: 48;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		padding: 24px;
+		overflow: hidden;
+		pointer-events: none;
+		visibility: hidden;
+		transition: visibility 0s linear 0.55s;
+	}
+
+	.n50-century-overlay.is-active {
+		pointer-events: auto;
+		cursor: pointer;
+		visibility: visible;
+		transition: visibility 0s linear 0s;
+	}
+
+	/* 掲載ロゴと完全同座標から、視覚的中心（赤いリング合体部 44.2% 50.1%）を軸に軽量GPU合成で迫り出す50ロゴ */
+	.n50-loom-red-logo {
+		position: fixed;
+		z-index: 1;
+		transform-origin: 44.2% 50.1%;
+		transform: translate3d(0, 0, 0) scale(1);
+		will-change: transform, opacity;
+		backface-visibility: hidden;
+		-webkit-backface-visibility: hidden;
+		contain: layout style;
+		opacity: 0;
+		pointer-events: none;
+		transition:
+			transform 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+			opacity 0.2s ease 0.35s;
+	}
+
+	.n50-century-overlay.is-active .n50-loom-red-logo {
+		opacity: 1;
+		transform: translate3d(var(--loom-dx, 0px), var(--loom-dy, 0px), 0) scale(7.5);
+		transition:
+			transform 0.96s cubic-bezier(0.38, 0.02, 0.78, 0.18),
+			opacity 0.01s linear;
+	}
+
+	/* ロゴの赤い部分がカメラいっぱいに迫りきった最終瞬間にだけ、同色(#e2231a)でシームレスに全画面を覆う */
+	.n50-century-redfill {
+		position: fixed;
+		inset: 0;
+		z-index: 2;
+		background: #e2231a;
+		will-change: opacity;
+		opacity: 0;
+		pointer-events: none;
+		transition: opacity 0.35s ease;
+	}
+
+	.n50-century-overlay.is-active .n50-century-redfill {
+		opacity: 1;
+		transition: opacity 0.24s ease 0.78s;
+	}
+
+	.n50-century-stage {
+		position: relative;
+		z-index: 3;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		text-align: center;
+		max-width: 660px;
+	}
+
+	.n50-century-logo {
+		display: block;
+		width: min(64vw, 320px);
+		height: auto;
+		transform: scale(0.86);
+		opacity: 0;
+		transition:
+			transform 0.35s ease,
+			opacity 0.28s ease;
+	}
+
+	.n50-century-overlay.is-active .n50-century-logo {
+		transform: scale(1);
+		opacity: 1;
+		transition:
+			transform 0.52s cubic-bezier(0.22, 1, 0.36, 1) 1.02s,
+			opacity 0.42s ease 1.02s;
+	}
+
+	.n50-century-thanks {
+		margin-top: clamp(22px, 3.8vh, 36px);
+		padding: 0 12px;
+		color: #ffffff;
+		transform: translateY(18px);
+		opacity: 0;
+		transition:
+			transform 0.3s ease,
+			opacity 0.25s ease;
+	}
+
+	.n50-century-overlay.is-active .n50-century-thanks {
+		transform: translateY(0);
+		opacity: 1;
+		transition:
+			transform 0.48s cubic-bezier(0.22, 1, 0.36, 1) 1.14s,
+			opacity 0.4s ease 1.14s;
+	}
+
+	.n50-century-kicker {
+		margin: 0 0 8px;
+		font-size: 11px;
+		font-weight: 700;
+		letter-spacing: 0.2em;
+		color: var(--n50-gold-soft);
+	}
+
+	.n50-century-title {
+		display: block;
+		margin: 0 0 10px;
+		font-size: clamp(19px, 4vw, 26px);
+		font-weight: 700;
+		line-height: 1.35;
+		color: #ffffff;
+	}
+
+	.n50-century-sub {
+		margin: 0;
+		font-size: 14px;
+		line-height: 1.7;
+		color: rgba(255, 255, 255, 0.92);
 	}
 
 	.n50-hero-title {
-		margin: 0 0 clamp(14px, 2vh, 22px);
-		font-size: clamp(32px, 6.2vw, 82px);
+		margin: 0 0 clamp(6px, 1vh, 12px);
+		font-size: clamp(26px, 5.8vw, 76px);
 		font-weight: 300;
 		letter-spacing: 0.14em;
-		line-height: 1.1;
+		line-height: 1.08;
 		color: var(--n50-ink);
 	}
 
 	.n50-hero-subtitle {
-		margin: 0 0 14px;
-		font-size: clamp(18px, 2.4vw, 30px);
+		margin: 0 0 8px;
+		font-size: clamp(15.5px, 2.3vw, 28px);
 		font-weight: 600;
-		line-height: 1.4;
+		line-height: 1.38;
 		color: var(--n50-ink);
 		max-width: 880px;
 		word-break: auto-phrase;
@@ -1520,8 +2038,9 @@ const navItems = [
 	}
 
 	.n50-hero-lead {
-		margin: 0 0 clamp(26px, 3.5vh, 38px);
-		font-size: clamp(14.5px, 1.3vw, 18px);
+		margin: 0 0 clamp(26px, 3.6vh, 40px);
+		font-size: clamp(13px, 1.25vw, 17px);
+		line-height: 1.6;
 		color: #3f3e3b;
 		max-width: 740px;
 		word-break: auto-phrase;
@@ -1536,8 +2055,9 @@ const navItems = [
 		margin-bottom: 22px;
 	}
 
-	/* お祝いリアクションボタン */
+	/* お祝いリアクションボタン（紅白クラッカー型） */
 	.n50-cheer-wrap {
+		position: relative;
 		display: flex;
 		flex-direction: column;
 		align-items: center;
@@ -1548,39 +2068,56 @@ const navItems = [
 		display: inline-flex;
 		align-items: center;
 		gap: 10px;
-		padding: 9px 20px;
+		padding: 10px 18px 10px 15px;
 		border-radius: var(--n50-radius-action);
-		border: 1px solid var(--n50-gold);
-		background: rgba(255, 255, 255, 0.92);
+		border: 1.5px solid var(--n50-red);
+		background: #ffffff;
 		color: var(--n50-ink);
-		font-size: 13px;
-		font-weight: 600;
+		font-size: 13.5px;
+		font-weight: 700;
 		cursor: pointer;
+		box-shadow: 0 4px 12px rgba(20, 22, 26, 0.08);
 		transition: transform 0.15s ease, background 0.2s, border-color 0.2s;
 	}
 
 	.n50-cheer-btn:hover {
-		background: #ffffff;
-		border-color: var(--n50-red);
+		background: #fffaf8;
+		border-color: var(--n50-red-dark);
+		transform: translateY(-1px);
 	}
 
-	.n50-cheer-btn.is-pop {
-		animation: n50-pop 0.28s ease;
+	.n50-cheer-btn:active {
+		transform: scale(0.96);
 	}
 
-	@keyframes n50-pop {
-		0% { transform: scale(1); }
-		50% { transform: scale(1.08); }
-		100% { transform: scale(1); }
+	.n50-cheer-cracker {
+		flex-shrink: 0;
+		transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+	}
+
+	.n50-cheer-btn:hover .n50-cheer-cracker {
+		transform: rotate(-14deg) scale(1.08);
+	}
+
+	.n50-cheer-btn.is-pop .n50-cheer-cracker {
+		animation: n50-cracker-kick 0.32s ease;
+	}
+
+	@keyframes n50-cracker-kick {
+		0% { transform: rotate(0deg) scale(1); }
+		35% { transform: rotate(-24deg) scale(1.22); }
+		70% { transform: rotate(8deg) scale(0.95); }
+		100% { transform: rotate(0deg) scale(1); }
 	}
 
 	.n50-cheer-count {
-		padding: 2px 9px;
+		padding: 2px 10px;
 		border-radius: var(--n50-radius-action);
-		background: #f0f2f5;
-		color: #363c46;
+		background: var(--n50-red);
+		color: #ffffff;
 		font-size: 12px;
 		font-weight: 700;
+		font-variant-numeric: tabular-nums;
 	}
 
 	.n50-cheer-msg {
@@ -1588,6 +2125,136 @@ const navItems = [
 		font-size: 12px;
 		font-weight: 600;
 		color: var(--n50-red);
+	}
+
+	:global(.n50-cheer-float) {
+		position: absolute;
+		font-size: 12.5px;
+		font-weight: 700;
+		color: #e2231a;
+		pointer-events: none;
+		white-space: nowrap;
+		z-index: 10;
+	}
+
+	:global(.n50-cheer-float.is-gold) {
+		color: #b08322;
+		font-size: 13.5px;
+		letter-spacing: 0.04em;
+	}
+
+	/* 10回連打でゴールド仕様へ進化 */
+	.n50-cheer-btn.is-golden {
+		position: relative;
+		overflow: hidden;
+		border-color: var(--n50-gold);
+		background: linear-gradient(135deg, #fffdf7 0%, #fcf4df 100%);
+		color: #1c1810;
+	}
+
+	.n50-cheer-btn.is-golden::after {
+		content: "";
+		position: absolute;
+		top: 0;
+		left: -120%;
+		width: 70%;
+		height: 100%;
+		background: linear-gradient(105deg, transparent 20%, rgba(255, 255, 255, 0.78) 50%, transparent 80%);
+		animation: n50-gold-sheen 2.8s ease-in-out infinite;
+		pointer-events: none;
+	}
+
+	.n50-cheer-btn.is-golden .n50-cheer-count {
+		background: linear-gradient(135deg, #c8a24a 0%, #a87e26 100%);
+		color: #ffffff;
+	}
+
+	/* 50回連打でレジェンド仕様（真紅×シャンパンゴールド） */
+	.n50-cheer-btn.is-legend {
+		border-color: var(--n50-gold);
+		background: linear-gradient(135deg, #b81424 0%, #e2231a 100%);
+		color: #ffffff;
+	}
+
+	.n50-cheer-btn.is-legend .n50-cheer-count {
+		background: #ffffff;
+		color: #b81424;
+	}
+
+	@keyframes n50-gold-sheen {
+		0% { left: -120%; }
+		45%, 100% { left: 160%; }
+	}
+
+	/* 20回・50回連打サプライズ：紅白×シャンパンゴールド祝賀フィナーレバナー */
+	.n50-finale-banner {
+		position: fixed;
+		top: 84px;
+		left: 50%;
+		z-index: 45;
+		transform: translate(-50%, -28px) scale(0.94);
+		opacity: 0;
+		pointer-events: none;
+		transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease;
+		width: min(92vw, 460px);
+	}
+
+	.n50-finale-banner.is-visible {
+		transform: translate(-50%, 0) scale(1);
+		opacity: 1;
+		pointer-events: auto;
+		cursor: pointer;
+	}
+
+	.n50-finale-card {
+		padding: 18px 24px 20px;
+		border-radius: var(--n50-radius-card);
+		background: linear-gradient(145deg, #c9181f 0%, #990f18 100%);
+		border: 2px solid var(--n50-gold);
+		color: #ffffff;
+		text-align: center;
+		box-shadow: 0 18px 40px rgba(20, 22, 26, 0.34);
+	}
+
+	.n50-finale-banner.is-legend .n50-finale-card {
+		background: linear-gradient(145deg, #1b1812 0%, #2d2414 55%, #171410 100%);
+		border-color: var(--n50-gold-soft);
+	}
+
+	.n50-finale-kicker {
+		font-size: 11px;
+		font-weight: 700;
+		letter-spacing: 0.16em;
+		color: var(--n50-gold-soft);
+		margin-bottom: 6px;
+	}
+
+	.n50-finale-title-row {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		gap: 10px;
+		margin-bottom: 6px;
+	}
+
+	.n50-finale-logo {
+		width: 44px;
+		height: auto;
+		flex-shrink: 0;
+	}
+
+	.n50-finale-title {
+		font-size: clamp(19px, 4.2vw, 24px);
+		font-weight: 700;
+		letter-spacing: 0.04em;
+		line-height: 1.25;
+	}
+
+	.n50-finale-sub {
+		margin: 0;
+		font-size: 13px;
+		line-height: 1.55;
+		color: rgba(255, 255, 255, 0.92);
 	}
 
 	/* 祝祭リボン帯（2グループ並列で絶対に途切れないシームレス無限ループ） */
@@ -1631,7 +2298,7 @@ const navItems = [
 	.n50-subnav {
 		position: relative;
 		z-index: 2;
-		border-top: 1px solid var(--n50-border-light);
+		border-bottom: 1px solid var(--n50-border-light);
 		background: #ffffff;
 	}
 
@@ -3564,6 +4231,79 @@ const navItems = [
 		.n50-hero-actions .n50-btn,
 		.n50-cta-actions .n50-btn {
 			width: 100%;
+		}
+	}
+
+	/* ファーストビュー（ヒーロー）初回入場時差モーション */
+	.n50-hero-logo-wrap,
+	.n50-hero-title,
+	.n50-hero-subtitle,
+	.n50-hero-lead,
+	.n50-cheer-wrap {
+		animation: n50-hero-enter 0.8s cubic-bezier(0.42, 0, 0, 1) both;
+	}
+
+	.n50-hero-logo-wrap { animation-delay: 0.04s; }
+	.n50-hero-title { animation-delay: 0.14s; }
+	.n50-hero-subtitle { animation-delay: 0.24s; }
+	.n50-hero-lead { animation-delay: 0.34s; }
+	.n50-cheer-wrap { animation-delay: 0.44s; }
+
+	@keyframes n50-hero-enter {
+		from {
+			opacity: 0;
+			transform: translate3d(0, 22px, 0);
+		}
+		to {
+			opacity: 1;
+			transform: translate3d(0, 0, 0);
+		}
+	}
+
+	/* 各セクションのスクロール時差表示モーション（Nicole Editorial Motion基準） */
+	:global(.n50-top.has-reveal-motion .n50-reveal) {
+		opacity: 0;
+		transform: translate3d(0, 28px, 0);
+		transition:
+			opacity 0.82s cubic-bezier(0.42, 0, 0, 1) var(--n50-reveal-delay, 0ms),
+			transform 0.82s cubic-bezier(0.42, 0, 0, 1) var(--n50-reveal-delay, 0ms);
+		will-change: opacity, transform;
+	}
+
+	:global(.n50-top.has-reveal-motion .n50-reveal.is-inview) {
+		opacity: 1;
+		transform: translate3d(0, 0, 0);
+	}
+
+	/* 背景写真専用リビール（親の背景色を維持して白下地を見せず、写真だけ静かに浮かび上がる） */
+	:global(.n50-top.has-reveal-motion .n50-reveal-bg) {
+		opacity: 0;
+		transform: scale(1.06);
+		transition:
+			opacity 1.05s cubic-bezier(0.42, 0, 0, 1),
+			transform 1.15s cubic-bezier(0.42, 0, 0, 1);
+		will-change: opacity, transform;
+	}
+
+	:global(.n50-top.has-reveal-motion .n50-reveal-bg.is-inview) {
+		opacity: 1;
+		transform: scale(1);
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.n50-hero-logo-wrap,
+		.n50-hero-title,
+		.n50-hero-subtitle,
+		.n50-hero-lead,
+		.n50-cheer-wrap {
+			animation: none !important;
+		}
+
+		:global(.n50-top.has-reveal-motion .n50-reveal),
+		:global(.n50-top.has-reveal-motion .n50-reveal-bg) {
+			opacity: 1 !important;
+			transform: none !important;
+			transition: none !important;
 		}
 	}
 </style>
