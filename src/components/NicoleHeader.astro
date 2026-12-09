@@ -158,7 +158,25 @@ const corporateLinks = [
 					</a>
 				</li>
 
-				<!-- 6. CONTACT (アクセントボタン) -->
+				<!-- 6. 50th Anniversary Special Page -->
+				<li class="nav-item nav-item--50th">
+					<a
+						href="/50th"
+						class="nav-50th-btn"
+						aria-label="ニコル・グループ 50周年特設サイト"
+						title="Nicole Group 50th Anniversary"
+					>
+						<img
+							src="/images/50th/N50_logo_No_Name_pos.svg"
+							alt="50th Anniversary 1977-2027"
+							width="28"
+							height="17"
+							class="nav-50th-btn__logo"
+						/>
+					</a>
+				</li>
+
+				<!-- 7. CONTACT (アクセントボタン) -->
 				<li class="nav-item nav-item--cta">
 					<a href="/contact" class="nav-cta-btn">
 						<span>CONTACT</span>
@@ -186,6 +204,25 @@ const corporateLinks = [
 		<div class="mobile-drawer__inner">
 			<div class="mobile-drawer__section">
 				<ul class="mobile-nav-list">
+					<!-- 50周年特設サイト（最上部） -->
+					<li class="mobile-nav-item">
+						<a href="/50th" class="mobile-main-link mobile-main-link--50th">
+							<div class="mobile-main-link__50th-row">
+								<span class="mobile-main-link__50th-pill">
+									<img
+										src="/images/50th/N50_logo_No_Name_pos.svg"
+										alt=""
+										width="28"
+										height="17"
+										class="mobile-main-link__50th-logo"
+									/>
+								</span>
+								<span>50TH ANNIVERSARY</span>
+							</div>
+							<span class="mobile-link-sub">創業50周年特設サイト</span>
+						</a>
+					</li>
+
 					<!-- Brands アコーディオン -->
 					<li class="mobile-nav-item">
 						<button type="button" class="mobile-accordion-toggle" aria-expanded="false">
@@ -400,7 +437,7 @@ const corporateLinks = [
 		});
 
 		// ドロップダウンを持たない他のメニュー項目に移動したら即座に閉じる
-		const directLinks = document.querySelectorAll('.desktop-nav .nav-link:not(.nav-link--btn), .nav-cta-btn');
+		const directLinks = document.querySelectorAll('.desktop-nav .nav-link:not(.nav-link--btn), .nav-cta-btn, .nav-50th-btn');
 		directLinks.forEach(link => {
 			link.addEventListener('mouseenter', () => {
 				dropdownItems.forEach(item => {
@@ -509,13 +546,13 @@ const corporateLinks = [
 	/* デスクトップナビゲーション */
 	.desktop-nav {
 		display: flex;
-		align-items: flex-end;
+		align-items: center;
 	}
 
 	.nav-list {
 		display: flex;
-		align-items: flex-end;
-		gap: 36px;
+		align-items: center;
+		gap: 32px;
 		list-style: none;
 		margin: 0;
 		padding: 0;
@@ -523,7 +560,7 @@ const corporateLinks = [
 
 	.nav-item {
 		display: flex;
-		align-items: flex-end;
+		align-items: center;
 		position: relative;
 	}
 
@@ -541,7 +578,7 @@ const corporateLinks = [
 		background: none;
 		border: none;
 		cursor: pointer;
-		padding: 4px 0 2px 0;
+		padding: 4px 0;
 		position: relative;
 		transition: color 0.3s ease;
 		line-height: 1.2;
@@ -587,18 +624,53 @@ const corporateLinks = [
 		opacity: 0.6;
 	}
 
+	/* 50周年特設サイトボタン（純白ピル＋公式カラー50ロゴ） */
+	.nav-item--50th {
+		display: flex;
+		align-items: center;
+	}
+
+	.nav-50th-btn {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		padding: 4px 12px;
+		background: #ffffff;
+		border: 1px solid #ffffff;
+		border-radius: var(--radius-action, 9999px);
+		text-decoration: none;
+		box-shadow: 0 2px 10px rgba(0, 0, 0, 0.28);
+		transition: background 0.25s ease, transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s ease;
+	}
+
+	.nav-50th-btn__logo {
+		height: 16px;
+		width: auto;
+		display: block;
+		transition: transform 0.25s ease;
+	}
+
+	.nav-50th-btn:hover {
+		background: #f4f4f6;
+		transform: translateY(-1px);
+		box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+	}
+
+	.nav-50th-btn:hover .nav-50th-btn__logo {
+		transform: scale(1.07);
+	}
+
 	/* CTAボタン（CONTACT） */
 	.nav-item--cta {
 		display: flex;
-		align-items: flex-end;
+		align-items: center;
 	}
 
 	.nav-cta-btn {
 		display: inline-flex;
 		align-items: center;
 		justify-content: center;
-		padding: 4px 14px;
-		margin-bottom: -2.5px;
+		padding: 5px 14px;
 		background: rgba(255, 255, 255, 0.08);
 		border: 1px solid rgba(255, 255, 255, 0.24);
 		border-radius: var(--radius-action, 9999px);
@@ -622,17 +694,15 @@ const corporateLinks = [
 
 
 	/* ============================================================== */
-	/* ドロップダウン付きナビアイテムのホバー領域拡張 */
+	/* ドロップダウン付きナビアイテム */
 	.nav-item--has-dropdown {
 		position: relative;
-		padding-bottom: 12px;
-		margin-bottom: -12px;
 	}
 
 	/* ドロップダウン・メガメニュー（エディトリアル展開） */
 	.dropdown-menu {
 		position: absolute;
-		top: 100%;
+		top: calc(100% + 12px);
 		left: 50%;
 		transform: translateX(-50%) translateY(10px);
 		background: rgba(11, 13, 17, 0.96);
@@ -1132,13 +1202,46 @@ const corporateLinks = [
 		border-bottom: none;
 	}
 
-	.mobile-main-link span:first-child {
+	.mobile-main-link > span:first-child {
 		font-family: 'Inter', sans-serif;
 		font-size: 18px;
 		font-weight: 600;
 		letter-spacing: 0.12em;
 		color: #ffffff;
 		margin-bottom: 4px;
+	}
+
+	.mobile-main-link__50th-row {
+		display: flex;
+		align-items: center;
+		gap: 10px;
+		margin-bottom: 4px;
+	}
+
+	.mobile-main-link__50th-row span:last-child {
+		font-family: 'Inter', sans-serif;
+		font-size: 18px;
+		font-weight: 600;
+		letter-spacing: 0.12em;
+		color: #ffffff;
+		line-height: 1;
+	}
+
+	.mobile-main-link__50th-pill {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		padding: 3px 9px;
+		margin-bottom: 0;
+		background: #ffffff;
+		border-radius: var(--radius-action, 9999px);
+		flex-shrink: 0;
+	}
+
+	.mobile-main-link__50th-logo {
+		height: 15px;
+		width: auto;
+		display: block;
 	}
 
 	.mobile-link-sub {
@@ -1182,6 +1285,12 @@ const corporateLinks = [
 	/* ============================================================== */
 	/* レスポンシブ切り替え */
 	/* ============================================================== */
+	@media (max-width: 1200px) {
+		.nav-list {
+			gap: 20px;
+		}
+	}
+
 	@media (max-width: 1024px) {
 		.header-container,
 		.nicole-header.is-scrolled .header-container {

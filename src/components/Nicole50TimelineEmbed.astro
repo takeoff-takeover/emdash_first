@@ -1,0 +1,1060 @@
+---
+// src/components/Nicole50TimelineEmbed.astro
+// 50周年LP埋め込み用・コンパクト横スクロール年表コンポーネント
+import timelineData from "../data/nicole50-timeline.json";
+
+interface TimelineItem {
+	year: number;
+	brand?: string;
+	title: string;
+	subtitle?: string;
+	rank?: string;
+	image?: string;
+	imageAlt?: string;
+	world?: string;
+	worldDesc?: string;
+	worldImage?: string;
+	worldCredit?: string;
+	worldSource?: string;
+}
+
+interface TimelineData {
+	foundedYear: number;
+	items: TimelineItem[];
+}
+
+const data = timelineData as TimelineData;
+const foundedYear = data.foundedYear ?? 1977;
+const items = data.items ?? [];
+
+// 下部目盛り（最大10点の代表年を自動抽出）
+const maxTicks = 10;
+const tickItems: Array<{ index: number; year: number }> = [];
+if (items.length <= maxTicks) {
+	items.forEach((d, i) => tickItems.push({ index: i, year: d.year }));
+} else {
+	const usedYears = new Set<number>();
+	for (let k = 0; k < maxTicks; k++) {
+		const rawIdx =
+			k === maxTicks - 1
+				? items.length - 1
+				: Math.round((k * (items.length - 1)) / (maxTicks - 1));
+		let idx = rawIdx;
+		if (usedYears.has(items[idx].year)) {
+			for (let offset = 1; offset < items.length; offset++) {
+				if (idx + offset < items.length && !usedYears.has(items[idx + offset].year)) {
+					idx = idx + offset;
+					break;
+				}
+				if (idx - offset >= 0 && !usedYears.has(items[idx - offset].year)) {
+					idx = idx - offset;
+					break;
+				}
+			}
+		}
+		if (!usedYears.has(items[idx].year)) {
+			usedYears.add(items[idx].year);
+			tickItems.push({ index: idx, year: items[idx].year });
+		}
+	}
+	tickItems.sort((a, b) => a.index - b.index);
+}
+---
+
+<div
+	class="n50e-wrap"
+	id="n50e-tl"
+	data-years={JSON.stringify(items.map((d) => d.year))}
+	data-start-year={String(foundedYear)}
+	aria-label="ニコル・グループ 50年の歩み 年表"
+>
+	<!-- 上部見出し（他セクションと同一ルール） -->
+	<div class="n50e-head">
+		<div class="n50e-title-group">
+			<h2 class="n50e-heading">
+				<span class="n50e-phrase">ニコル・グループ</span>
+				<span class="n50e-phrase">
+					<img
+						src="/images/50th/N50_logo_No_Name_mono_white.svg"
+						alt="50"
+						class="n50e-inline-logo"
+					/>年の歩み
+				</span>
+			</h2>
+			<p class="n50e-lead">横スクロールや下の目盛りで50年の軌跡をたどれます。</p>
+		</div>
+		<a href="/50th/history" class="n50e-full-link">
+			全画面で見る &#8599;
+		</a>
+	</div>
+
+	<!-- メイン写真横スクロール領域 -->
+	<div class="n50e-view-wrap">
+		<button
+			type="button"
+			id="n50e-prev"
+			class="n50e-nav-btn n50e-nav-btn--prev"
+			aria-label="前の出来事へ"
+		>
+			<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+				<path d="M15 18l-6-6 6-6" />
+			</svg>
+		</button>
+
+		<div class="n50e-view" id="n50e-scroller" tabindex="0" aria-label="年表横スクロール領域">
+			<div class="n50e-track" id="n50e-track">
+				{items.map((d, idx) => {
+					const yStr = String(d.year);
+					const eraLabel =
+						d.year < foundedYear ? "創業前史" : `創業 ${d.year - foundedYear} 年`;
+					return (
+						<article class="n50e-slide">
+							<div
+								class:list={["n50e-ph", { "is-empty": !d.image }]}
+								data-l={`写真を入れる ${d.year}`}
+							>
+								{d.brand && <span class="n50e-brand-badge">{d.brand}</span>}
+								{d.image && (
+									<img
+										src={d.image}
+										alt={d.imageAlt || d.title || `${d.year}年の記録写真`}
+										loading={idx < 4 ? "eager" : "lazy"}
+										decoding="async"
+										draggable="false"
+									/>
+								)}
+							</div>
+							<div class="n50e-cap">
+								<div class="n50e-cap-yr">
+									<div class="n50e-cap-num">
+										<span>{yStr.slice(0, 2)}</span><b>{yStr.slice(2)}</b>
+									</div>
+									<span class="n50e-cap-era">{eraLabel}</span>
+								</div>
+								<p class:list={[{ "is-tbd": !d.title }]}>
+									{d.title || "出来事を入れる"}
+									{d.subtitle && <small>{d.subtitle}</small>}
+								</p>
+							</div>
+						</article>
+					);
+				})}
+			</div>
+		</div>
+
+		<button
+			type="button"
+			id="n50e-next"
+			class="n50e-nav-btn n50e-nav-btn--next"
+			aria-label="次の出来事へ"
+		>
+			<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+				<path d="M9 18l6-6-6-6" />
+			</svg>
+		</button>
+	</div>
+
+	<!-- サブ歴史（日本・世界） -->
+	<div class="n50e-world">
+		<div class="n50e-wtrack" id="n50e-wtrack">
+			{items.map((d, idx) => (
+				<div class="n50e-w">
+					<div
+						class:list={["n50e-w-ph", { "is-empty": !d.worldImage }]}
+						data-l={`写真 ${d.year}`}
+						aria-hidden="true"
+					>
+						{d.worldImage && (
+							<img
+								src={d.worldImage}
+								alt=""
+								loading={idx < 6 ? "eager" : "lazy"}
+								decoding="async"
+								draggable="false"
+							/>
+						)}
+					</div>
+					<div class="n50e-w-body">
+						<div class="n50e-w-head">
+							<span class="n50e-w-label">{d.year} 日本・世界</span>
+							<strong>{d.world || "—"}</strong>
+						</div>
+						{d.worldDesc && <p class="n50e-w-desc">{d.worldDesc}</p>}
+						{d.worldCredit && (
+							<cite class="n50e-w-credit">
+								{d.worldSource ? (
+									<a href={d.worldSource} target="_blank" rel="noopener noreferrer">
+										Photo: {d.worldCredit}
+									</a>
+								) : (
+									`Photo: ${d.worldCredit}`
+								)}
+							</cite>
+						)}
+					</div>
+				</div>
+			))}
+		</div>
+	</div>
+
+	<!-- 下部西暦目盛り＆スライダー -->
+	<div class="n50e-scrub">
+		<div class="n50e-ticks" id="n50e-ticks">
+			{tickItems.map((tick, idx) => (
+				<button
+					type="button"
+					data-i={tick.index}
+					class:list={[{ "is-on": idx === 0 }]}
+				>
+					{tick.year}
+				</button>
+			))}
+		</div>
+		<input
+			type="range"
+			id="n50e-range"
+			class="n50e-range"
+			min="0"
+			max="1000"
+			value="0"
+			aria-label="年を選ぶ"
+		/>
+	</div>
+</div>
+
+<script>
+	{
+		const tl = document.getElementById("n50e-tl");
+		const scroller = document.getElementById("n50e-scroller");
+		const track = document.getElementById("n50e-track");
+		const wt = document.getElementById("n50e-wtrack");
+		const range = document.getElementById("n50e-range") as HTMLInputElement | null;
+		const ticks = document.getElementById("n50e-ticks");
+		const prevBtn = document.getElementById("n50e-prev") as HTMLButtonElement | null;
+		const nextBtn = document.getElementById("n50e-next") as HTMLButtonElement | null;
+
+		if (tl && scroller && track && wt && range && ticks) {
+			const years: number[] = JSON.parse(tl.dataset.years || "[]");
+			const slides = Array.from(track.children) as HTMLElement[];
+			const wItems = Array.from(wt.children) as HTMLElement[];
+			const tickButtons = Array.from(ticks.children) as HTMLButtonElement[];
+			const tickIndices = tickButtons.map((b) => Number(b.dataset.i || "0"));
+			const N = years.length;
+
+			if (N > 0 && slides.length === N) {
+				const denom = Math.max(1, N - 1);
+				const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+				const startYear = Number(tl.dataset.startYear || "1977");
+				const foundStartIdx = years.findIndex((y) => y >= startYear);
+				const startIndex = foundStartIdx >= 0 ? foundStartIdx : 0;
+				const startRatio = startIndex / denom;
+
+				let stepW = 1;
+				let maxScroll = 1;
+
+				const measure = () => {
+					const cs = getComputedStyle(slides[0]);
+					stepW = slides[0].offsetWidth + parseFloat(cs.marginRight || "0");
+					maxScroll = Math.max(1, scroller.scrollWidth - scroller.clientWidth);
+				};
+				measure();
+				scroller.scrollLeft = startRatio * maxScroll;
+
+				slides.forEach((s, i) => {
+					const d = Math.min(1, Math.abs(i - startIndex));
+					s.style.transform = `scale(${1 - d * 0.12})`;
+					s.style.opacity = String(1 - d * 0.76);
+					s.classList.toggle("is-active", i === startIndex);
+				});
+				wItems.forEach((w, i) => {
+					const wd = Math.min(1, Math.abs(i - startIndex));
+					w.style.opacity = String(1 - wd * 0.78);
+				});
+				wt.style.transform = `translate3d(${-startRatio * stepW * (N - 1)}px,0,0)`;
+
+				let target = startRatio;
+				let wcur = startRatio;
+				let rangeDragging = false;
+				let lastActiveTick = 0;
+				let lastRangeVal = -1;
+				let prevSlideCenter = startIndex;
+				let prevWorldCenter = startIndex;
+				let currentCenter = startIndex;
+
+				const updateNavButtons = (idx: number) => {
+					if (prevBtn) prevBtn.disabled = idx <= 0;
+					if (nextBtn) nextBtn.disabled = idx >= N - 1;
+				};
+				updateNavButtons(startIndex);
+
+				const scrollToIndex = (index: number, instant = false) => {
+					const clamped = Math.max(0, Math.min(N - 1, index));
+					const left = (clamped / denom) * maxScroll;
+					scroller.scrollTo({
+						left,
+						behavior: instant || reduce ? "auto" : "smooth",
+					});
+				};
+
+				prevBtn?.addEventListener("click", () => scrollToIndex(currentCenter - 1));
+				nextBtn?.addEventListener("click", () => scrollToIndex(currentCenter + 1));
+
+				ticks.addEventListener("click", (e) => {
+					const targetEl = e.target as HTMLElement | null;
+					const b = targetEl?.closest("button");
+					if (b && b.dataset.i !== undefined) {
+						scrollToIndex(Number(b.dataset.i));
+					}
+				});
+
+				range.addEventListener("input", () => {
+					rangeDragging = true;
+					const p = Number(range.value) / 1000;
+					scroller.scrollTo({ left: p * maxScroll, behavior: "auto" });
+				});
+
+				const endRangeDrag = () => {
+					if (!rangeDragging) return;
+					rangeDragging = false;
+					const nearest = Math.round((scroller.scrollLeft / maxScroll) * denom);
+					scrollToIndex(nearest);
+				};
+				range.addEventListener("change", endRangeDrag);
+				range.addEventListener("pointerup", endRangeDrag);
+
+				// PCマウスでの横ドラッグ
+				let mouseDown = false;
+				let startX = 0;
+				let startScrollLeft = 0;
+
+				scroller.addEventListener("pointerdown", (e) => {
+					if (e.pointerType !== "mouse" || e.button !== 0) return;
+					mouseDown = true;
+					startX = e.clientX;
+					startScrollLeft = scroller.scrollLeft;
+					scroller.classList.add("is-dragging");
+					scroller.setPointerCapture(e.pointerId);
+				});
+
+				scroller.addEventListener("pointermove", (e) => {
+					if (!mouseDown) return;
+					scroller.scrollLeft = startScrollLeft - (e.clientX - startX);
+				});
+
+				const endMouseDrag = (e: PointerEvent) => {
+					if (!mouseDown) return;
+					mouseDown = false;
+					scroller.classList.remove("is-dragging");
+					if (scroller.hasPointerCapture(e.pointerId)) {
+						scroller.releasePointerCapture(e.pointerId);
+					}
+				};
+				scroller.addEventListener("pointerup", endMouseDrag);
+				scroller.addEventListener("pointercancel", endMouseDrag);
+
+				// スクロール領域にフォーカスがあるときだけ ← / → キー対応
+				scroller.addEventListener("keydown", (e) => {
+					if (e.key === "ArrowRight") {
+						e.preventDefault();
+						scrollToIndex(currentCenter + 1);
+					} else if (e.key === "ArrowLeft") {
+						e.preventDefault();
+						scrollToIndex(currentCenter - 1);
+					}
+				});
+
+				window.addEventListener("resize", () => {
+					const ratio = scroller.scrollLeft / maxScroll;
+					measure();
+					scroller.scrollLeft = ratio * maxScroll;
+				}, { passive: true });
+
+				const step = () => {
+					target = Math.min(1, Math.max(0, scroller.scrollLeft / maxScroll));
+					const diffW = target - wcur;
+					const f = target * denom;
+					const center = Math.round(f);
+
+					const sStart = Math.max(0, Math.min(center, prevSlideCenter) - 3);
+					const sEnd = Math.min(N - 1, Math.max(center, prevSlideCenter) + 3);
+					for (let i = sStart; i <= sEnd; i++) {
+						const d = Math.min(1, Math.abs(i - f));
+						const s = slides[i];
+						s.style.transform = `scale(${1 - d * 0.12})`;
+						s.style.opacity = String(1 - d * 0.76);
+						s.classList.toggle("is-active", d < 0.45);
+					}
+					if (center !== currentCenter) {
+						currentCenter = center;
+						updateNavButtons(center);
+					}
+					prevSlideCenter = center;
+
+					if (Math.abs(diffW) > 0.00005) {
+						wcur += diffW * (reduce ? 1 : 0.09);
+						const wMaxX = stepW * (N - 1);
+						wt.style.transform = `translate3d(${-wcur * wMaxX}px,0,0)`;
+
+						const wf = wcur * denom;
+						const wCenter = Math.round(wf);
+						const wStart = Math.max(0, Math.min(wCenter, prevWorldCenter) - 3);
+						const wEnd = Math.min(N - 1, Math.max(wCenter, prevWorldCenter) + 3);
+						for (let i = wStart; i <= wEnd; i++) {
+							const wd = Math.min(1, Math.abs(i - wf));
+							wItems[i].style.opacity = String(1 - wd * 0.78);
+						}
+						prevWorldCenter = wCenter;
+					}
+
+					let activeTick = 0;
+					let minDist = Infinity;
+					for (let k = 0; k < tickIndices.length; k++) {
+						const dist = Math.abs(tickIndices[k] - center);
+						if (dist < minDist) {
+							minDist = dist;
+							activeTick = k;
+						}
+					}
+					if (activeTick !== lastActiveTick) {
+						tickButtons[lastActiveTick]?.classList.remove("is-on");
+						tickButtons[activeTick]?.classList.add("is-on");
+						lastActiveTick = activeTick;
+					}
+
+					const nextRangeVal = rangeDragging ? Number(range.value) : Math.round(target * 1000);
+					if (nextRangeVal !== lastRangeVal) {
+						if (!rangeDragging) range.value = String(nextRangeVal);
+						range.style.setProperty("--p", `${nextRangeVal / 10}%`);
+						lastRangeVal = nextRangeVal;
+					}
+
+					requestAnimationFrame(step);
+				};
+
+				requestAnimationFrame(step);
+			}
+		}
+	}
+</script>
+
+<style>
+	.n50e-wrap {
+		--n50e-bg: #0f1012;
+		--n50e-ink: #f3f2ee;
+		--n50e-soft: #a3a29c;
+		--n50e-line: #2c2d31;
+		--n50e-red: #e2231a;
+		--n50e-frame: #1b1c20;
+		--n50e-container: 1440px;
+		--n50e-pad: 40px;
+		--n50e-slide-w: min(56vw, 760px);
+		--n50e-ph-h: clamp(260px, 40vh, 410px);
+		--n50e-cap-h: 108px;
+		--n50e-gap: 16px;
+		--n50e-pb: 20px;
+		--n50e-track-start: calc((100vw - var(--n50e-slide-w)) / 2);
+		color: var(--n50e-ink);
+		background: var(--n50e-bg);
+		padding-block: clamp(64px, 7.5vw, 96px) clamp(56px, 6.5vw, 84px);
+	}
+
+	.n50e-wrap *,
+	.n50e-wrap *::before,
+	.n50e-wrap *::after {
+		box-sizing: border-box;
+		min-width: 0;
+	}
+
+	.n50e-head {
+		width: 100%;
+		max-width: var(--n50e-container);
+		margin-inline: auto;
+		padding-inline: var(--n50e-pad);
+		margin-bottom: 32px;
+		display: flex;
+		flex-wrap: wrap;
+		align-items: flex-end;
+		justify-content: space-between;
+		gap: 20px;
+	}
+
+	.n50e-heading {
+		margin: 0 0 18px !important;
+		font-size: clamp(29px, 3.85vw, 44px);
+		font-weight: 600;
+		line-height: 1.48;
+		letter-spacing: 0.02em;
+		color: var(--n50e-ink);
+	}
+
+	.n50e-heading::after {
+		content: "";
+		display: block;
+		width: 44px;
+		height: 2px;
+		margin-top: 12px;
+		background: linear-gradient(90deg, var(--n50e-red), #c8a24a);
+	}
+
+	.n50e-phrase {
+		display: inline-block;
+		white-space: nowrap;
+	}
+
+	.n50e-inline-logo {
+		display: inline-block;
+		height: 1.18em;
+		width: auto;
+		vertical-align: -0.14em;
+		margin-inline: 0.08em 0.2em;
+	}
+
+	.n50e-lead {
+		margin: 0;
+		max-width: 680px;
+		font-size: 15px;
+		line-height: 1.75;
+		color: var(--n50e-soft);
+	}
+
+	.n50e-full-link {
+		flex-shrink: 0;
+		display: inline-flex;
+		align-items: center;
+		padding: 7px 16px;
+		border-radius: 9999px;
+		border: 1px solid rgba(255, 255, 255, 0.28);
+		color: var(--n50e-ink);
+		font-size: 12px;
+		font-weight: 600;
+		text-decoration: none;
+		transition: background 0.2s, border-color 0.2s;
+	}
+
+	.n50e-full-link:hover {
+		background: rgba(255, 255, 255, 0.12);
+		border-color: rgba(255, 255, 255, 0.55);
+	}
+
+	/* メイン写真横スクロール領域 */
+	.n50e-view-wrap {
+		position: relative;
+		width: 100%;
+		height: calc(var(--n50e-ph-h) + var(--n50e-gap) + var(--n50e-cap-h) + var(--n50e-pb));
+	}
+
+	.n50e-view {
+		width: 100%;
+		height: 100%;
+		overflow-x: auto;
+		overflow-y: hidden;
+		scroll-snap-type: x proximity;
+		scrollbar-width: none;
+		-ms-overflow-style: none;
+		-webkit-overflow-scrolling: touch;
+		cursor: grab;
+	}
+
+	.n50e-view::-webkit-scrollbar {
+		display: none;
+	}
+
+	.n50e-view.is-dragging {
+		cursor: grabbing;
+		scroll-snap-type: none;
+		user-select: none;
+	}
+
+	.n50e-nav-btn {
+		position: absolute;
+		bottom: calc(var(--n50e-pb) + var(--n50e-cap-h) + var(--n50e-gap) + var(--n50e-ph-h) / 2);
+		transform: translateY(50%);
+		z-index: 20;
+		width: 44px;
+		height: 44px;
+		padding: 0;
+		border-radius: 50%;
+		background: rgba(12, 13, 16, 0.74);
+		backdrop-filter: blur(12px);
+		-webkit-backdrop-filter: blur(12px);
+		border: 1px solid rgba(255, 255, 255, 0.36);
+		color: #ffffff;
+		box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		cursor: pointer;
+		transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+	}
+
+	.n50e-nav-btn:hover:not(:disabled) {
+		transform: translateY(50%) scale(1.08);
+		background: rgba(18, 20, 24, 0.92);
+		border-color: rgba(255, 255, 255, 0.72);
+	}
+
+	.n50e-nav-btn:disabled {
+		opacity: 0.26;
+		cursor: default;
+	}
+
+	.n50e-nav-btn svg {
+		width: 20px;
+		height: 20px;
+	}
+
+	.n50e-nav-btn--prev {
+		left: clamp(20px, 3vw, 44px);
+	}
+
+	.n50e-nav-btn--next {
+		right: clamp(20px, 3vw, 44px);
+	}
+
+	.n50e-track {
+		display: flex;
+		align-items: flex-end;
+		height: 100%;
+		width: max-content;
+	}
+
+	.n50e-slide {
+		flex: 0 0 var(--n50e-slide-w);
+		width: var(--n50e-slide-w);
+		margin-right: clamp(18px, 3vw, 40px);
+		height: 100%;
+		display: flex;
+		flex-direction: column;
+		justify-content: flex-end;
+		gap: var(--n50e-gap);
+		padding-bottom: var(--n50e-pb);
+		scroll-snap-align: center;
+		transform-origin: 50% 60%;
+	}
+
+	.n50e-slide:first-child {
+		margin-left: var(--n50e-track-start);
+	}
+
+	.n50e-slide:last-child {
+		margin-right: var(--n50e-track-start);
+	}
+
+	.n50e-ph {
+		position: relative;
+		width: 100%;
+		flex: 0 0 auto;
+		height: var(--n50e-ph-h);
+		background: var(--n50e-frame);
+		overflow: hidden;
+		border: 1px solid var(--n50e-line);
+	}
+
+	.n50e-slide.is-active .n50e-ph {
+		border-color: rgba(255, 255, 255, 0.24);
+	}
+
+	.n50e-ph img {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+		display: block;
+		pointer-events: none;
+	}
+
+	.n50e-ph.is-empty {
+		background: repeating-linear-gradient(135deg, #191a1e 0 14px, #1d1e22 14px 28px);
+	}
+
+	.n50e-ph.is-empty::after {
+		content: attr(data-l);
+		position: absolute;
+		left: 14px;
+		bottom: 12px;
+		font-size: 12px;
+		color: var(--n50e-soft);
+	}
+
+	.n50e-brand-badge {
+		position: absolute;
+		top: 10px;
+		left: 10px;
+		z-index: 2;
+		display: inline-flex;
+		align-items: center;
+		padding: 3px 9px;
+		background: rgba(7, 8, 10, 0.9);
+		border: 1px solid rgba(255, 255, 255, 0.2);
+		border-radius: 0;
+		font-size: 10px;
+		font-weight: 700;
+		letter-spacing: 0.1em;
+		line-height: 1.3;
+		text-transform: uppercase;
+		color: #f2f3f6;
+		white-space: nowrap;
+	}
+
+	.n50e-cap {
+		flex: 0 0 var(--n50e-cap-h);
+		height: var(--n50e-cap-h);
+		overflow-y: auto;
+		scrollbar-width: none;
+		display: grid;
+		grid-template-columns: auto minmax(0, 1fr);
+		gap: 14px;
+		align-items: flex-start;
+		align-content: start;
+	}
+
+	.n50e-cap::-webkit-scrollbar {
+		display: none;
+	}
+
+	.n50e-cap-yr {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 2px;
+		flex-shrink: 0;
+	}
+
+	.n50e-cap-num {
+		font: 700 clamp(34px, 4.4vh, 48px) / 0.88 "Barlow Condensed", "Helvetica Neue", sans-serif;
+		font-variant-numeric: tabular-nums;
+		letter-spacing: -0.02em;
+		color: var(--n50e-ink);
+	}
+
+	.n50e-cap-num b {
+		color: var(--n50e-red);
+		font-weight: 700;
+	}
+
+	.n50e-cap-era {
+		font-size: 10.5px;
+		line-height: 1.2;
+		color: var(--n50e-soft);
+	}
+
+	.n50e-cap p {
+		margin: 0;
+		padding-top: 2px;
+		font-size: 14px;
+		line-height: 1.5;
+		font-weight: 500;
+		color: var(--n50e-ink);
+		white-space: pre-line;
+	}
+
+	.n50e-cap p small {
+		display: block;
+		font-size: 12px;
+		font-weight: 400;
+		color: var(--n50e-soft);
+	}
+
+	/* サブ歴史（コンパクト帯） */
+	.n50e-world {
+		width: 100%;
+		border-top: 1px solid var(--n50e-line);
+		border-bottom: 1px solid var(--n50e-line);
+		overflow: hidden;
+		background: #141518;
+	}
+
+	.n50e-wtrack {
+		display: flex;
+		will-change: transform;
+	}
+
+	.n50e-w {
+		flex: 0 0 var(--n50e-slide-w);
+		width: var(--n50e-slide-w);
+		margin-right: clamp(18px, 3vw, 40px);
+		padding: 8px 0;
+		display: flex;
+		align-items: center;
+		gap: 12px;
+	}
+
+	.n50e-w:first-child {
+		margin-left: var(--n50e-track-start);
+	}
+
+	.n50e-w-ph {
+		position: relative;
+		flex: 0 0 108px;
+		height: 66px;
+		background: var(--n50e-frame);
+		border: 1px solid var(--n50e-line);
+		overflow: hidden;
+	}
+
+	.n50e-w-ph img {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+		display: block;
+	}
+
+	.n50e-w-body {
+		flex: 1 1 auto;
+		min-width: 0;
+		display: flex;
+		flex-direction: column;
+		gap: 2px;
+	}
+
+	.n50e-w-head {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: baseline;
+		gap: 4px 8px;
+		line-height: 1.3;
+	}
+
+	.n50e-w-label {
+		font-size: 10.5px;
+		font-weight: 700;
+		letter-spacing: 0.06em;
+		color: var(--n50e-soft);
+		white-space: nowrap;
+	}
+
+	.n50e-w-head strong {
+		font-size: 13px;
+		font-weight: 600;
+		color: var(--n50e-ink);
+	}
+
+	.n50e-w-desc {
+		margin: 0;
+		font-size: 11.5px;
+		line-height: 1.42;
+		color: var(--n50e-soft);
+	}
+
+	.n50e-w-credit {
+		display: block;
+		font-style: normal;
+		font-size: 9.5px;
+		line-height: 1.25;
+		color: rgba(163, 162, 156, 0.7);
+		white-space: nowrap;
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
+
+	.n50e-w-credit a {
+		color: inherit;
+		text-decoration: none;
+	}
+
+	.n50e-w-credit a:hover {
+		color: var(--n50e-ink);
+		text-decoration: underline;
+	}
+
+	/* 下部目盛り＆スライダー */
+	.n50e-scrub {
+		width: 100%;
+		max-width: var(--n50e-container);
+		margin-inline: auto;
+		padding: 10px var(--n50e-pad) 0;
+	}
+
+	.n50e-ticks {
+		display: flex;
+		justify-content: space-between;
+		font: 700 clamp(14px, 1.5vw, 18px) / 1.1 "Barlow Condensed", "Helvetica Neue", sans-serif;
+		font-variant-numeric: tabular-nums;
+		color: var(--n50e-soft);
+		margin-bottom: 4px;
+	}
+
+	.n50e-ticks button {
+		all: unset;
+		cursor: pointer;
+		padding: 3px 2px;
+		font: inherit;
+		color: inherit;
+	}
+
+	.n50e-ticks button.is-on,
+	.n50e-ticks button:hover {
+		color: var(--n50e-ink);
+	}
+
+	.n50e-range {
+		-webkit-appearance: none;
+		appearance: none;
+		width: 100%;
+		height: 22px;
+		background: transparent;
+		margin: 0;
+		padding: 0;
+		border: 0;
+		cursor: grab;
+	}
+
+	.n50e-range::-webkit-slider-runnable-track {
+		height: 2px;
+		background: linear-gradient(90deg, var(--n50e-red) var(--p, 0%), var(--n50e-line) var(--p, 0%));
+	}
+
+	.n50e-range::-moz-range-track {
+		height: 2px;
+		background: var(--n50e-line);
+	}
+
+	.n50e-range::-moz-range-progress {
+		height: 2px;
+		background: var(--n50e-red);
+	}
+
+	.n50e-range::-webkit-slider-thumb {
+		-webkit-appearance: none;
+		width: 16px;
+		height: 16px;
+		border-radius: 50%;
+		background: var(--n50e-ink);
+		border: 4px solid var(--n50e-red);
+		margin-top: -7px;
+	}
+
+	.n50e-range::-moz-range-thumb {
+		width: 10px;
+		height: 10px;
+		border-radius: 50%;
+		background: var(--n50e-ink);
+		border: 4px solid var(--n50e-red);
+	}
+
+	@media (max-width: 1024px) {
+		.n50e-wrap {
+			--n50e-pad: 24px;
+		}
+	}
+
+	@media (max-width: 768px) {
+		.n50e-wrap {
+			--n50e-pad: 20px;
+			--n50e-slide-w: 80vw;
+		}
+
+		.n50e-nav-btn {
+			width: 34px;
+			height: 34px;
+		}
+
+		.n50e-nav-btn svg {
+			width: 15px;
+			height: 15px;
+		}
+
+		.n50e-nav-btn--prev {
+			left: 6px;
+		}
+
+		.n50e-nav-btn--next {
+			right: 6px;
+		}
+	}
+
+	@media (max-width: 640px) {
+		.n50e-heading {
+			font-size: clamp(22px, 6.2vw, 28px);
+			line-height: 1.58;
+		}
+
+		.n50e-phrase {
+		display: inline-block;
+		white-space: nowrap;
+	}
+
+	.n50e-inline-logo {
+			height: 1.12em;
+			vertical-align: -0.12em;
+		}
+	}
+
+	@media (max-width: 600px) {
+		.n50e-wrap {
+			--n50e-slide-w: 86vw;
+			--n50e-ph-h: calc(var(--n50e-slide-w) * 9 / 16);
+			--n50e-cap-h: 112px;
+			--n50e-gap: 8px;
+			--n50e-pb: 10px;
+		}
+
+		.n50e-head {
+			flex-direction: column;
+			align-items: flex-start;
+			text-align: left;
+			gap: 12px;
+			margin-bottom: 18px;
+		}
+
+		.n50e-lead {
+			font-size: 14px;
+		}
+
+		.n50e-slide,
+		.n50e-w {
+			margin-right: 4vw;
+		}
+
+		.n50e-slide:last-child {
+			margin-right: var(--n50e-track-start);
+		}
+
+		.n50e-cap {
+			grid-template-columns: 1fr;
+			gap: 4px;
+		}
+
+		.n50e-cap-yr {
+			flex-direction: row;
+			align-items: baseline;
+			gap: 8px;
+		}
+
+		.n50e-cap-num {
+			font-size: 32px;
+		}
+
+		.n50e-cap p {
+			font-size: 12.5px;
+			line-height: 1.46;
+		}
+
+		.n50e-w-ph {
+			flex: 0 0 80px;
+			height: 52px;
+		}
+
+		.n50e-w-desc {
+			font-size: 10.5px;
+		}
+
+		.n50e-ticks {
+			font-size: 14px;
+		}
+
+		.n50e-ticks button:nth-child(even) {
+			display: none;
+		}
+	}
+
+	@media (max-width: 480px) {
+		.n50e-wrap {
+			--n50e-pad: 16px;
+		}
+	}
+</style>

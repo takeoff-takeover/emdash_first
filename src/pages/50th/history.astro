@@ -1,6 +1,6 @@
 ---
 // src/pages/50th/history.astro
-// ニコル・グループ 50周年特設 年表ページ
+// ニコル・グループ 50周年特設 年表ページ（横スクロール仕様）
 import NicoleLayout from "../../layouts/NicoleLayout.astro";
 import timelineData from "../../data/nicole50-timeline.json";
 
@@ -82,63 +82,92 @@ const pageDescription =
 			class="n50-tl"
 			data-founded-year={foundedYear}
 			data-years={JSON.stringify(items.map((d) => d.year))}
-			aria-label="ニコルグループ 50年の歩み 年表"
+			aria-label="ニコル・グループ 50年の歩み 年表"
 		>
 			<div class="n50-stage">
 				<header class="n50-top-header n50-container">
-					<div class="n50-top-title">
-						<a href="/50th" class="n50-back-link">&#8592; 50周年特設トップへ戻る</a>
-						<h1>
-							NICOLE 50<span>ニコルグループ 50年の歩み</span>
-						</h1>
-						<p>
-							スクロールすると年表が横に流れます。下の目盛りから好きな年へ飛ぶこともできます。
-						</p>
+					<div class="n50-top-brand">
+						<img
+							src="/images/50th/logo/N50_logo_No_Name_white.svg"
+							alt="50th Anniversary 1977-2027"
+							class="n50-top-logo"
+							width="118"
+							height="70"
+						/>
+						<div class="n50-top-title">
+							<h1>ニコル・グループ 50年の歩み</h1>
+							<p>横スクロールや下の目盛りで50年の軌跡をたどれます。</p>
+						</div>
 					</div>
 					<div class="n50-hint" aria-hidden="true">
-						<span>SCROLL</span>
+						<span>SWIPE / DRAG</span>
 						<i></i>
 					</div>
 				</header>
 
-				<div class="n50-view">
-					<div class="n50-track" id="n50-track">
-						{items.map((d, idx) => {
-							const yStr = String(d.year);
-							const eraLabel =
-								d.year < foundedYear ? "創業前史" : `創業 ${d.year - foundedYear} 年`;
-							return (
-								<article class="n50-slide">
-									<div
-										class:list={["n50-ph", { "is-empty": !d.image }]}
-										data-l={`写真を入れる ${d.year}`}
-									>
-										{d.brand && <span class="n50-brand-badge">{d.brand}</span>}
-										{d.image && (
-											<img
-												src={d.image}
-												alt={d.imageAlt || d.title || `${d.year}年の記録写真`}
-												loading={idx < 4 ? "eager" : "lazy"}
-												decoding="async"
-											/>
-										)}
-									</div>
-									<div class="n50-cap">
-										<div class="n50-cap-yr">
-											<div class="n50-cap-num">
-												<span>{yStr.slice(0, 2)}</span><b>{yStr.slice(2)}</b>
-											</div>
-											<span class="n50-cap-era">{eraLabel}</span>
+				<div class="n50-view-wrap">
+					<button
+						type="button"
+						id="n50-prev"
+						class="n50-nav-btn n50-nav-btn--prev"
+						aria-label="前の出来事へ"
+					>
+						<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+							<path d="M15 18l-6-6 6-6" />
+						</svg>
+					</button>
+
+					<div class="n50-view" id="n50-scroller" tabindex="0" aria-label="年表横スクロール領域">
+						<div class="n50-track" id="n50-track">
+							{items.map((d, idx) => {
+								const yStr = String(d.year);
+								const eraLabel =
+									d.year < foundedYear ? "創業前史" : `創業 ${d.year - foundedYear} 年`;
+								return (
+									<article class="n50-slide">
+										<div
+											class:list={["n50-ph", { "is-empty": !d.image }]}
+											data-l={`写真を入れる ${d.year}`}
+										>
+											{d.brand && <span class="n50-brand-badge">{d.brand}</span>}
+											{d.image && (
+												<img
+													src={d.image}
+													alt={d.imageAlt || d.title || `${d.year}年の記録写真`}
+													loading={idx < 4 ? "eager" : "lazy"}
+													decoding="async"
+													draggable="false"
+												/>
+											)}
 										</div>
-										<p class:list={[{ "is-tbd": !d.title }]}>
-											{d.title || "出来事を入れる"}
-											{d.subtitle && <small>{d.subtitle}</small>}
-										</p>
-									</div>
-								</article>
-							);
-						})}
+										<div class="n50-cap">
+											<div class="n50-cap-yr">
+												<div class="n50-cap-num">
+													<span>{yStr.slice(0, 2)}</span><b>{yStr.slice(2)}</b>
+												</div>
+												<span class="n50-cap-era">{eraLabel}</span>
+											</div>
+											<p class:list={[{ "is-tbd": !d.title }]}>
+												{d.title || "出来事を入れる"}
+												{d.subtitle && <small>{d.subtitle}</small>}
+											</p>
+										</div>
+									</article>
+								);
+							})}
+						</div>
 					</div>
+
+					<button
+						type="button"
+						id="n50-next"
+						class="n50-nav-btn n50-nav-btn--next"
+						aria-label="次の出来事へ"
+					>
+						<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+							<path d="M9 18l6-6-6-6" />
+						</svg>
+					</button>
 				</div>
 
 				<div class="n50-world">
@@ -156,6 +185,7 @@ const pageDescription =
 											alt=""
 											loading={idx < 6 ? "eager" : "lazy"}
 											decoding="async"
+											draggable="false"
 										/>
 									)}
 								</div>
@@ -219,9 +249,6 @@ const pageDescription =
 				<p class="n50-note">
 					プロトタイプです。沿革データ（{items.length}件）を反映しています。日本・世界の出来事の写真には Public Domain / CC0 / Creative Commons ライセンス（Wikimedia Commons）の素材を使用し、各項目に出典およびライセンスを明記しています。
 				</p>
-				<div class="n50-outro-actions">
-					<a href="/50th" class="n50-back-btn">50周年特設トップへ戻る</a>
-				</div>
 			</div>
 		</section>
 	</main>
@@ -230,12 +257,15 @@ const pageDescription =
 <script>
 	{
 		const tl = document.getElementById("n50-tl");
+		const scroller = document.getElementById("n50-scroller");
 		const track = document.getElementById("n50-track");
 		const wt = document.getElementById("n50-wtrack");
 		const range = document.getElementById("n50-range") as HTMLInputElement | null;
 		const ticks = document.getElementById("n50-ticks");
+		const prevBtn = document.getElementById("n50-prev") as HTMLButtonElement | null;
+		const nextBtn = document.getElementById("n50-next") as HTMLButtonElement | null;
 
-		if (tl && track && wt && range && ticks) {
+		if (tl && scroller && track && wt && range && ticks) {
 			const years: number[] = JSON.parse(tl.dataset.years || "[]");
 			const slides = Array.from(track.children) as HTMLElement[];
 			const wItems = Array.from(wt.children) as HTMLElement[];
@@ -245,25 +275,19 @@ const pageDescription =
 
 			if (N > 0 && slides.length === N) {
 				const denom = Math.max(1, N - 1);
-				const perSlideVh = Math.max(32, Math.min(70, Math.round(2800 / N)));
+				const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-				// レイアウト計算は初期化・リサイズ時のみ行い、毎フレームの強制リフローを完全に排除
-				let tlTop = 0;
-				let span = 1;
-				let maxX = 0;
+				let stepW = 1;
+				let maxScroll = 1;
 
 				const measure = () => {
-					tl.style.height = `${N * perSlideVh + 100}vh`;
-					tlTop = window.scrollY + tl.getBoundingClientRect().top;
-					span = Math.max(1, tl.offsetHeight - window.innerHeight);
-					const sw =
-						slides[0].offsetWidth +
-						parseFloat(getComputedStyle(slides[0]).marginRight || "0");
-					maxX = sw * (N - 1);
+					const cs = getComputedStyle(slides[0]);
+					stepW = slides[0].offsetWidth + parseFloat(cs.marginRight || "0");
+					maxScroll = Math.max(1, scroller.scrollWidth - scroller.clientWidth);
 				};
 				measure();
 
-				// 初期状態で全スライドを控えめ設定に初期化
+				// 初期表示の明暗・サイズ設定
 				slides.forEach((s, i) => {
 					const d = Math.min(1, i);
 					s.style.transform = `scale(${1 - d * 0.12})`;
@@ -276,115 +300,134 @@ const pageDescription =
 				});
 
 				let target = 0;
-				let cur = 0;
 				let wcur = 0;
-				let dragging = false;
-				let snapTimer: number | null = null;
-				let suppressSnapUntil = 0;
+				let rangeDragging = false;
 				let lastActiveTick = 0;
 				let lastRangeVal = -1;
 				let prevSlideCenter = 0;
 				let prevWorldCenter = 0;
-				const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+				let currentCenter = 0;
 
-				const prog = () => Math.min(1, Math.max(0, (window.scrollY - tlTop) / span));
+				const updateNavButtons = (idx: number) => {
+					if (prevBtn) prevBtn.disabled = idx <= 0;
+					if (nextBtn) nextBtn.disabled = idx >= N - 1;
+				};
+				updateNavButtons(0);
 
-				const cancelSnap = () => {
-					if (snapTimer !== null) {
-						window.clearTimeout(snapTimer);
-						snapTimer = null;
-					}
+				const scrollToIndex = (index: number, instant = false) => {
+					const clamped = Math.max(0, Math.min(N - 1, index));
+					const left = (clamped / denom) * maxScroll;
+					scroller.scrollTo({
+						left,
+						behavior: instant || reduce ? "auto" : "smooth",
+					});
 				};
 
-				const goTo = (p: number) => {
-					cancelSnap();
-					suppressSnapUntil = performance.now() + 700;
-					const top = tlTop + p * span;
-					window.scrollTo({ top, behavior: reduce ? "auto" : "smooth" });
-				};
+				// 矢印ボタン
+				prevBtn?.addEventListener("click", () => scrollToIndex(currentCenter - 1));
+				nextBtn?.addEventListener("click", () => scrollToIndex(currentCenter + 1));
 
-				const scheduleSnap = () => {
-					if (reduce || dragging) return;
-					if (performance.now() < suppressSnapUntil) return;
-					cancelSnap();
-					snapTimer = window.setTimeout(() => {
-						snapTimer = null;
-						if (dragging || performance.now() < suppressSnapUntil) return;
-						const y = window.scrollY;
-						// 年表ステージが画面に固定中（最初・最後の外へ抜ける途中は除外）のみ吸着
-						if (y <= tlTop || y >= tlTop + span) return;
-						const p = prog();
-						const exactIndex = p * (N - 1);
-						const nearest = Math.round(exactIndex);
-						if (Math.abs(exactIndex - nearest) < 0.02) return;
-						goTo(nearest / denom);
-					}, 320);
-				};
-
-				window.addEventListener("scroll", scheduleSnap, { passive: true });
-				window.addEventListener("wheel", () => {
-					suppressSnapUntil = 0;
-					cancelSnap();
-				}, { passive: true });
-				window.addEventListener("touchstart", () => {
-					suppressSnapUntil = 0;
-					cancelSnap();
-				}, { passive: true });
-
+				// 下部目盛りクリック
 				ticks.addEventListener("click", (e) => {
 					const targetEl = e.target as HTMLElement | null;
 					const b = targetEl?.closest("button");
 					if (b && b.dataset.i !== undefined) {
-						goTo(Number(b.dataset.i) / denom);
+						scrollToIndex(Number(b.dataset.i));
 					}
 				});
 
+				// レンジスライダー操作
 				range.addEventListener("input", () => {
-					dragging = true;
-					cancelSnap();
+					rangeDragging = true;
 					const p = Number(range.value) / 1000;
-					window.scrollTo({ top: tlTop + p * span, behavior: "auto" });
+					scroller.scrollTo({ left: p * maxScroll, behavior: "auto" });
 				});
 
-				range.addEventListener("change", () => {
-					dragging = false;
-					scheduleSnap();
+				const endRangeDrag = () => {
+					if (!rangeDragging) return;
+					rangeDragging = false;
+					const nearest = Math.round((scroller.scrollLeft / maxScroll) * denom);
+					scrollToIndex(nearest);
+				};
+				range.addEventListener("change", endRangeDrag);
+				range.addEventListener("pointerup", endRangeDrag);
+
+				// PCマウスでの横ドラッグ操作（タッチはネイティブ横スクロールに任せる）
+				let mouseDown = false;
+				let startX = 0;
+				let startScrollLeft = 0;
+
+				scroller.addEventListener("pointerdown", (e) => {
+					if (e.pointerType !== "mouse" || e.button !== 0) return;
+					mouseDown = true;
+					startX = e.clientX;
+					startScrollLeft = scroller.scrollLeft;
+					scroller.classList.add("is-dragging");
+					scroller.setPointerCapture(e.pointerId);
 				});
 
-				range.addEventListener("pointerup", () => {
-					dragging = false;
-					scheduleSnap();
+				scroller.addEventListener("pointermove", (e) => {
+					if (!mouseDown) return;
+					const dx = e.clientX - startX;
+					scroller.scrollLeft = startScrollLeft - dx;
 				});
 
-				window.addEventListener("resize", measure, { passive: true });
+				const endMouseDrag = (e: PointerEvent) => {
+					if (!mouseDown) return;
+					mouseDown = false;
+					scroller.classList.remove("is-dragging");
+					if (scroller.hasPointerCapture(e.pointerId)) {
+						scroller.releasePointerCapture(e.pointerId);
+					}
+				};
+				scroller.addEventListener("pointerup", endMouseDrag);
+				scroller.addEventListener("pointercancel", endMouseDrag);
 
+				// キーボード ← / → ナビゲーション
+				window.addEventListener("keydown", (e) => {
+					if (e.key === "ArrowRight") {
+						scrollToIndex(currentCenter + 1);
+					} else if (e.key === "ArrowLeft") {
+						scrollToIndex(currentCenter - 1);
+					}
+				});
+
+				window.addEventListener("resize", () => {
+					const ratio = scroller.scrollLeft / maxScroll;
+					measure();
+					scroller.scrollLeft = ratio * maxScroll;
+				}, { passive: true });
+
+				// 横スクロール連動ループ（メインはネイティブ横スクロール、サブ歴史のみ滑らかに遅れて追従）
 				const step = () => {
-					target = prog();
-					const diffCur = target - cur;
+					target = Math.min(1, Math.max(0, scroller.scrollLeft / maxScroll));
 					const diffW = target - wcur;
+					const f = target * denom;
+					const center = Math.round(f);
 
-					if (Math.abs(diffCur) > 0.00005 || Math.abs(diffW) > 0.00005) {
-						cur += diffCur * (reduce ? 1 : 0.16);
-						wcur += diffW * (reduce ? 1 : 0.075);
+					// メインスライドのフォーカス更新（画面付近の前後3枚のみ）
+					const sStart = Math.max(0, Math.min(center, prevSlideCenter) - 3);
+					const sEnd = Math.min(N - 1, Math.max(center, prevSlideCenter) + 3);
+					for (let i = sStart; i <= sEnd; i++) {
+						const d = Math.min(1, Math.abs(i - f));
+						const s = slides[i];
+						s.style.transform = `scale(${1 - d * 0.12})`;
+						s.style.opacity = String(1 - d * 0.76);
+						s.classList.toggle("is-active", d < 0.45);
+					}
+					if (center !== currentCenter) {
+						currentCenter = center;
+						updateNavButtons(center);
+					}
+					prevSlideCenter = center;
 
-						track.style.transform = `translate3d(${-cur * maxX}px,0,0)`;
-						wt.style.transform = `translate3d(${-wcur * maxX}px,0,0)`;
+					// サブ歴史（日本・世界）の遅れ追従
+					if (Math.abs(diffW) > 0.00005) {
+						wcur += diffW * (reduce ? 1 : 0.09);
+						const wMaxX = stepW * (N - 1);
+						wt.style.transform = `translate3d(${-wcur * wMaxX}px,0,0)`;
 
-						// 画面付近（前後3枚）のみ更新し、画面外の約80枚は触らない
-						const f = cur * (N - 1);
-						const center = Math.round(f);
-						const sStart = Math.max(0, Math.min(center, prevSlideCenter) - 3);
-						const sEnd = Math.min(N - 1, Math.max(center, prevSlideCenter) + 3);
-						for (let i = sStart; i <= sEnd; i++) {
-							const d = Math.min(1, Math.abs(i - f));
-							const s = slides[i];
-							s.style.transform = `scale(${1 - d * 0.12})`;
-							s.style.opacity = String(1 - d * 0.76);
-							s.classList.toggle("is-active", d < 0.45);
-						}
-						prevSlideCenter = center;
-
-						const wf = wcur * (N - 1);
+						const wf = wcur * denom;
 						const wCenter = Math.round(wf);
 						const wStart = Math.max(0, Math.min(wCenter, prevWorldCenter) - 3);
 						const wEnd = Math.min(N - 1, Math.max(wCenter, prevWorldCenter) + 3);
@@ -393,26 +436,28 @@ const pageDescription =
 							wItems[i].style.opacity = String(1 - wd * 0.78);
 						}
 						prevWorldCenter = wCenter;
-
-						let activeTick = 0;
-						let minDist = Infinity;
-						for (let k = 0; k < tickIndices.length; k++) {
-							const dist = Math.abs(tickIndices[k] - center);
-							if (dist < minDist) {
-								minDist = dist;
-								activeTick = k;
-							}
-						}
-						if (activeTick !== lastActiveTick) {
-							tickButtons[lastActiveTick]?.classList.remove("is-on");
-							tickButtons[activeTick]?.classList.add("is-on");
-							lastActiveTick = activeTick;
-						}
 					}
 
-					const nextRangeVal = dragging ? Number(range.value) : Math.round(target * 1000);
+					// 下部目盛りのアクティブ更新
+					let activeTick = 0;
+					let minDist = Infinity;
+					for (let k = 0; k < tickIndices.length; k++) {
+						const dist = Math.abs(tickIndices[k] - center);
+						if (dist < minDist) {
+							minDist = dist;
+							activeTick = k;
+						}
+					}
+					if (activeTick !== lastActiveTick) {
+						tickButtons[lastActiveTick]?.classList.remove("is-on");
+						tickButtons[activeTick]?.classList.add("is-on");
+						lastActiveTick = activeTick;
+					}
+
+					// レンジスライダー同期
+					const nextRangeVal = rangeDragging ? Number(range.value) : Math.round(target * 1000);
 					if (nextRangeVal !== lastRangeVal) {
-						if (!dragging) range.value = String(nextRangeVal);
+						if (!rangeDragging) range.value = String(nextRangeVal);
 						range.style.setProperty("--p", `${nextRangeVal / 10}%`);
 						lastRangeVal = nextRangeVal;
 					}
@@ -438,7 +483,11 @@ const pageDescription =
 		--n50-container: 1440px;
 		--n50-pad: 40px;
 		--n50-slide-w: min(68vw, 960px);
-		/* センターフォーカス：最初のスライドが常に画面中央に来る左開始位置 */
+		--n50-ph-h: min(calc(var(--n50-slide-w) * 9 / 16), 37svh);
+		--n50-cap-h: 122px;
+		--n50-slide-gap: 12px;
+		--n50-slide-pb: 18px;
+		/* センターフォーカス：最初・最後のスライドが常に画面中央に来る余白 */
 		--n50-track-start: calc((100vw - var(--n50-slide-w)) / 2);
 		background: var(--n50-bg);
 		color: var(--n50-ink);
@@ -452,7 +501,7 @@ const pageDescription =
 		min-width: 0;
 	}
 
-	/* 写真以外のUI要素はサイト共通の最大幅に収める */
+	/* 写真以外のUI要素はヘッダー基準の最大幅（1440px）に収める */
 	.n50-container {
 		width: 100%;
 		max-width: var(--n50-container);
@@ -468,49 +517,55 @@ const pageDescription =
 		position: relative;
 	}
 
-	/* ファーストビュー一画面（100svh / 100dvh）でタイトル〜写真〜サブ歴史〜横軸グラフまで完結 */
+	/* ファーストビュー一画面（100svh / 100dvh）完結・50ロゴを写真の上端へ寄り添わせ上部に余裕を確保 */
 	.n50-stage {
-		position: sticky;
-		top: 0;
+		position: relative;
 		height: 100svh;
 		height: 100dvh;
 		overflow: hidden;
 		display: grid;
-		grid-template-rows: auto minmax(0, 1fr) auto auto;
+		grid-template-rows: minmax(0, 1fr) auto auto auto;
 		padding-top: calc(env(safe-area-inset-top, 0px) + 96px);
 	}
 
-	/* 1段目：コンパクトなファーストビュータイトル＆スクロール案内 */
+	/* 1段目：真っ白50周年ロゴ＋大きめタイトル（PCでは写真の上にゆとりある余白を確保） */
 	.n50-top-header {
+		position: relative;
+		align-self: end;
 		display: flex;
-		align-items: flex-end;
-		justify-content: space-between;
-		gap: 16px;
-		padding-bottom: 10px;
+		align-items: center;
+		justify-content: center;
+		gap: 20px;
+		padding-bottom: clamp(40px, 7.5svh, 88px);
+	}
+
+	.n50-top-brand {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		gap: 22px;
+	}
+
+	.n50-top-logo {
+		height: clamp(56px, 7.4svh, 80px);
+		width: auto;
+		object-fit: contain;
+		flex-shrink: 0;
+		display: block;
 	}
 
 	.n50-top-title {
 		display: flex;
 		flex-direction: column;
-		gap: 2px;
+		gap: 6px;
 	}
 
 	.n50-top-title h1 {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: baseline;
-		gap: 4px 14px;
-		font: 700 clamp(26px, 3.6svh, 40px) / 1 "Barlow Condensed", sans-serif;
-		letter-spacing: -0.01em;
+		font: 700 clamp(24px, 3.2svh, 36px) / 1.15 "Noto Sans JP", sans-serif;
+		letter-spacing: 0.04em;
 		margin: 0;
 		color: var(--n50-ink);
 		word-break: normal;
-	}
-
-	.n50-top-title h1 span {
-		font: 500 clamp(13px, 1.5vw, 15px) / 1.3 "Noto Sans JP", sans-serif;
-		color: var(--n50-soft);
-		letter-spacing: 0.02em;
 	}
 
 	.n50-top-title p {
@@ -521,6 +576,9 @@ const pageDescription =
 	}
 
 	.n50-hint {
+		position: absolute;
+		right: var(--n50-pad);
+		bottom: 8px;
 		flex-shrink: 0;
 		display: inline-flex;
 		align-items: center;
@@ -528,7 +586,6 @@ const pageDescription =
 		font: 600 11px / 1 "Barlow Condensed", sans-serif;
 		letter-spacing: 0.14em;
 		color: var(--n50-soft);
-		padding-bottom: 2px;
 	}
 
 	.n50-hint i {
@@ -538,46 +595,144 @@ const pageDescription =
 		display: block;
 	}
 
-	/* 2段目：フルワイド写真トラック＋直下の大きな西暦＆本文 */
-	.n50-view {
+	/* 2段目：ネイティブ横スクロール写真エリア＋左右ナビ矢印（高さ固定で全スライド水平揃え） */
+	.n50-view-wrap {
 		position: relative;
 		width: 100%;
-		overflow: hidden;
+		height: calc(var(--n50-ph-h) + var(--n50-slide-gap) + var(--n50-cap-h) + var(--n50-slide-pb));
 		min-height: 0;
 	}
 
-	.n50-track {
+	.n50-view {
+		position: relative;
+		width: 100%;
+		height: 100%;
+		overflow-x: auto;
+		overflow-y: hidden;
+		scroll-snap-type: x proximity;
+		scrollbar-width: none;
+		-ms-overflow-style: none;
+		-webkit-overflow-scrolling: touch;
+		cursor: grab;
+	}
+
+	.n50-view::-webkit-scrollbar {
+		display: none;
+	}
+
+	.n50-view.is-dragging {
+		cursor: grabbing;
+		scroll-snap-type: none;
+		user-select: none;
+	}
+
+	.n50-view:focus-visible {
+		outline: none;
+	}
+
+	/* 濃いダークフロストガラス＋白枠で、暗い写真・明るい写真どちらの上でも上品に視認できる円形矢印ボタン */
+	.n50-nav-btn {
 		position: absolute;
-		inset: 0;
+		bottom: calc(var(--n50-slide-pb) + var(--n50-cap-h) + var(--n50-slide-gap) + var(--n50-ph-h) / 2);
+		transform: translateY(50%);
+		z-index: 20;
+		width: 48px;
+		height: 48px;
+		min-width: 48px;
+		max-width: 48px;
+		padding: 0;
+		border-radius: 50%;
+		background: rgba(12, 13, 16, 0.72);
+		backdrop-filter: blur(14px) saturate(140%);
+		-webkit-backdrop-filter: blur(14px) saturate(140%);
+		border: 1px solid rgba(255, 255, 255, 0.36);
+		color: #ffffff;
+		box-shadow:
+			0 8px 28px rgba(0, 0, 0, 0.55),
+			inset 0 1px 0 rgba(255, 255, 255, 0.2);
 		display: flex;
 		align-items: center;
-		will-change: transform;
+		justify-content: center;
+		cursor: pointer;
+		transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+	}
+
+	.n50-nav-btn:hover:not(:disabled) {
+		transform: translateY(50%) scale(1.08);
+		background: rgba(18, 20, 24, 0.9);
+		border-color: rgba(255, 255, 255, 0.72);
+		box-shadow:
+			0 12px 34px rgba(0, 0, 0, 0.65),
+			inset 0 1px 0 rgba(255, 255, 255, 0.35);
+	}
+
+	.n50-nav-btn:active:not(:disabled) {
+		transform: translateY(50%) scale(0.96);
+		background: rgba(12, 13, 16, 0.85);
+	}
+
+	.n50-nav-btn:disabled {
+		background: rgba(12, 13, 16, 0.35);
+		border-color: rgba(255, 255, 255, 0.14);
+		box-shadow: none;
+		opacity: 0.28;
+		cursor: default;
+	}
+
+	.n50-nav-btn svg {
+		width: 22px;
+		height: 22px;
+		display: block;
+		stroke: #ffffff;
+		color: #ffffff;
+		fill: none;
+		flex-shrink: 0;
+	}
+
+	.n50-nav-btn--prev {
+		left: clamp(28px, 3.5vw, 48px);
+	}
+
+	.n50-nav-btn--next {
+		right: clamp(28px, 3.5vw, 48px);
+	}
+
+	.n50-track {
+		display: flex;
+		align-items: center;
+		height: 100%;
+		width: max-content;
 	}
 
 	.n50-slide {
 		flex: 0 0 var(--n50-slide-w);
+		width: var(--n50-slide-w);
 		margin-right: clamp(20px, 3.5vw, 48px);
 		height: 100%;
 		max-height: 100%;
 		display: flex;
 		flex-direction: column;
-		justify-content: center;
-		gap: 10px;
-		padding-bottom: 4px;
-		transform-origin: 50% 50%;
+		justify-content: flex-end;
+		gap: var(--n50-slide-gap);
+		padding-bottom: var(--n50-slide-pb);
+		scroll-snap-align: center;
+		transform-origin: 50% 65%;
 	}
 
 	.n50-slide:first-child {
 		margin-left: var(--n50-track-start);
 	}
 
+	.n50-slide:last-child {
+		margin-right: var(--n50-track-start);
+	}
+
+	/* 写真の高さ・上下位置を全スライドで完全固定（サブ歴史寄りの下重心配置） */
 	.n50-ph {
 		position: relative;
 		width: 100%;
-		flex: 0 1 auto;
-		min-height: 110px;
-		aspect-ratio: 16 / 9;
-		max-height: 46svh;
+		flex: 0 0 auto;
+		height: var(--n50-ph-h);
 		background: var(--n50-frame);
 		overflow: hidden;
 		border: 1px solid var(--n50-line);
@@ -594,6 +749,7 @@ const pageDescription =
 		height: 100%;
 		object-fit: cover;
 		display: block;
+		pointer-events: none;
 	}
 
 	.n50-ph.is-empty {
@@ -609,7 +765,7 @@ const pageDescription =
 		color: var(--n50-soft);
 	}
 
-	/* Magazine (.article-brand-pill) と統一したブランドバッジ（スクロール高速化のためblurなし） */
+	/* Magazine (.article-brand-pill) と統一したブランドバッジ */
 	.n50-brand-badge {
 		position: absolute;
 		top: 12px;
@@ -632,11 +788,19 @@ const pageDescription =
 	}
 
 	.n50-cap {
-		flex: 0 0 auto;
+		flex: 0 0 var(--n50-cap-h);
+		height: var(--n50-cap-h);
+		overflow-y: auto;
+		scrollbar-width: none;
 		display: grid;
 		grid-template-columns: auto minmax(0, 1fr);
 		gap: 16px;
 		align-items: flex-start;
+		align-content: start;
+	}
+
+	.n50-cap::-webkit-scrollbar {
+		display: none;
 	}
 
 	.n50-cap-yr {
@@ -704,6 +868,7 @@ const pageDescription =
 
 	.n50-w {
 		flex: 0 0 var(--n50-slide-w);
+		width: var(--n50-slide-w);
 		margin-right: clamp(20px, 3.5vw, 48px);
 		padding: 9px 0;
 		display: flex;
@@ -903,13 +1068,19 @@ const pageDescription =
 		margin-top: 12px;
 	}
 
+	@media (max-width: 1180px) {
+		.n50-hint {
+			display: none;
+		}
+	}
+
 	@media (max-width: 1024px) {
 		.n50-page {
 			--n50-pad: 24px;
 		}
 
 		.n50-stage {
-			padding-top: calc(env(safe-area-inset-top, 0px) + 74px);
+			padding-top: calc(env(safe-area-inset-top, 0px) + 88px);
 		}
 	}
 
@@ -928,11 +1099,35 @@ const pageDescription =
 		.n50-page {
 			--n50-pad: 20px;
 		}
+
+		.n50-nav-btn {
+			width: 34px;
+			height: 34px;
+			min-width: 34px;
+			max-width: 34px;
+		}
+
+		.n50-nav-btn svg {
+			width: 15px;
+			height: 15px;
+		}
+
+		.n50-nav-btn--prev {
+			left: 6px;
+		}
+
+		.n50-nav-btn--next {
+			right: 6px;
+		}
 	}
 
 	@media (max-width: 600px) {
 		.n50-page {
 			--n50-slide-w: 88vw;
+			--n50-ph-h: calc(var(--n50-slide-w) * 9 / 16);
+			--n50-cap-h: 152px;
+			--n50-slide-gap: 10px;
+			--n50-slide-pb: 16px;
 		}
 
 		.n50-stage {
@@ -940,16 +1135,28 @@ const pageDescription =
 		}
 
 		.n50-top-header {
-			padding-bottom: 6px;
+			padding-bottom: 10px;
+		}
+
+		.n50-top-brand {
+			flex-direction: column;
+			align-items: center;
+			text-align: center;
+			gap: 6px;
+		}
+
+		.n50-top-logo {
+			height: 38px;
+			width: auto;
+		}
+
+		.n50-top-title {
+			align-items: center;
+			gap: 3px;
 		}
 
 		.n50-top-title h1 {
-			font-size: 24px;
-			gap: 2px 8px;
-		}
-
-		.n50-top-title h1 span {
-			font-size: 12px;
+			font-size: 19px;
 		}
 
 		.n50-top-title p {
@@ -966,13 +1173,8 @@ const pageDescription =
 			margin-right: 4vw;
 		}
 
-		.n50-slide {
-			gap: 8px;
-			padding-bottom: 2px;
-		}
-
-		.n50-ph {
-			max-height: 34svh;
+		.n50-slide:last-child {
+			margin-right: var(--n50-track-start);
 		}
 
 		.n50-brand-badge {
@@ -1052,43 +1254,5 @@ const pageDescription =
 		.n50-page {
 			--n50-pad: 16px;
 		}
-	}
-
-	.n50-back-link {
-		display: inline-block;
-		margin-bottom: 18px;
-		font-size: 13px;
-		color: var(--n50-soft);
-		text-decoration: none;
-		letter-spacing: 0.04em;
-		transition: color 0.2s;
-	}
-
-	.n50-back-link:hover {
-		color: #ffffff;
-	}
-
-	.n50-outro-actions {
-		margin-top: 28px;
-	}
-
-	.n50-back-btn {
-		display: inline-flex;
-		align-items: center;
-		justify-content: center;
-		padding: 12px 28px;
-		border-radius: 9999px;
-		border: 1px solid rgba(255, 255, 255, 0.36);
-		color: #ffffff;
-		text-decoration: none;
-		font-size: 14px;
-		font-weight: 600;
-		transition: background 0.2s, color 0.2s, border-color 0.2s;
-	}
-
-	.n50-back-btn:hover {
-		background: #ffffff;
-		color: #000000;
-		border-color: #ffffff;
 	}
 </style>
