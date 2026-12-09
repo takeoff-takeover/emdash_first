@@ -177,7 +177,7 @@ const navItems = [
 ];
 ---
 
-<NicoleLayout title={pageTitle} description={pageDescription}>
+<NicoleLayout title={pageTitle} description={pageDescription} hideFloatingDock={true}>
 	<Fragment slot="head">
 		<link rel="preconnect" href="https://fonts.googleapis.com" />
 		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -783,7 +783,9 @@ const navItems = [
 			</div>
 			<div class="n50-container n50-cta-inner">
 				<div class="n50-gold-divider" aria-hidden="true"></div>
-				<h2 class="n50-cta-heading">{topData.showroomCta.heading}</h2>
+				<h2 class="n50-cta-heading">
+					<span class="n50-phrase">ショールームで、</span><span class="n50-phrase">50周年の</span><span class="n50-phrase">特別な体験を。</span>
+				</h2>
 				<p class="n50-cta-lead">{topData.showroomCta.lead}</p>
 				<div class="n50-cta-actions">
 					<a href={topData.showroomCta.primaryUrl} class="n50-btn n50-btn--primary">
@@ -1668,24 +1670,13 @@ const navItems = [
 		line-height: 1.3;
 		letter-spacing: 0.02em;
 		color: var(--n50-ink);
+		max-width: 100%;
+		overflow-wrap: break-word;
 	}
 
-	.n50-heading--accent::after {
-		content: "";
-		display: block;
-		width: 44px;
-		height: 2px;
-		margin-top: 12px;
-		background: linear-gradient(90deg, var(--n50-red), var(--n50-gold));
-	}
-
+	.n50-heading--accent::after,
 	.n50-heading--accent-center::after {
-		content: "";
-		display: block;
-		width: 48px;
-		height: 2px;
-		margin: 12px auto 0;
-		background: linear-gradient(90deg, var(--n50-red), var(--n50-gold));
+		display: none;
 	}
 
 	.n50-lead {
@@ -2958,11 +2949,10 @@ const navItems = [
 		position: relative;
 		display: block;
 		line-height: 1.48;
-		padding-bottom: 16px;
+		max-width: 100%;
 	}
 
 	.n50-heading--with-logo > span {
-		display: inline;
 		line-height: inherit;
 	}
 
@@ -2971,22 +2961,12 @@ const navItems = [
 	}
 
 	.n50-heading--with-logo::after {
-		position: absolute;
-		left: 0;
-		bottom: 0;
-		margin-top: 0;
-		width: 48px;
-		height: 2px;
-	}
-
-	.n50-heading--with-logo-center::after {
-		left: 50%;
-		transform: translateX(-50%);
-		margin: 0;
+		display: none;
 	}
 
 	.n50-phrase {
 		display: inline-block;
+		max-width: 100%;
 		white-space: nowrap;
 	}
 
@@ -3007,6 +2987,18 @@ const navItems = [
 
 		.n50-heading--with-logo {
 			line-height: 1.58;
+		}
+
+		.n50-phrase {
+			display: inline-block;
+			max-width: 100%;
+			white-space: normal;
+		}
+
+		.n50-hashtag {
+			display: inline-block;
+			margin-left: 0;
+			margin-inline-start: 0.3em;
 		}
 
 		.n50-inline-logo {
@@ -3104,6 +3096,14 @@ const navItems = [
 
 	.n50-section-head {
 		margin-bottom: clamp(32px, 4vw, 46px);
+		max-width: 100%;
+	}
+
+	.n50-section-head > div,
+	.n50-section-head--split > div,
+	.n50-cel-banner-content > div {
+		min-width: 0;
+		max-width: 100%;
 	}
 
 	.n50-section-head--split {

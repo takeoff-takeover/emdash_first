@@ -384,6 +384,43 @@ const pageDescription =
 				scroller.addEventListener("pointerup", endMouseDrag);
 				scroller.addEventListener("pointercancel", endMouseDrag);
 
+				// スマホの軽いフリックで確実に次／前の写真を中央へ吸い付ける
+				let touchStartX = 0;
+				let touchStartY = 0;
+				let touchStartTime = 0;
+				let touchStartIndex = startIndex;
+				let touchActive = false;
+
+				scroller.addEventListener("touchstart", (e) => {
+					if (e.touches.length !== 1) return;
+					touchActive = true;
+					touchStartX = e.touches[0].clientX;
+					touchStartY = e.touches[0].clientY;
+					touchStartTime = performance.now();
+					touchStartIndex = Math.round((scroller.scrollLeft / maxScroll) * denom);
+				}, { passive: true });
+
+				scroller.addEventListener("touchend", (e) => {
+					if (!touchActive || e.changedTouches.length === 0) return;
+					touchActive = false;
+					const dx = e.changedTouches[0].clientX - touchStartX;
+					const dy = e.changedTouches[0].clientY - touchStartY;
+					const dt = Math.max(1, performance.now() - touchStartTime);
+					const absX = Math.abs(dx);
+					const absY = Math.abs(dy);
+
+					// 縦スクロール意図のときは干渉しない
+					if (absX < 18 || absX <= absY * 1.15) return;
+
+					const velocity = absX / dt;
+					const isLightFlick = (absX >= 22 && dt <= 380 && velocity >= 0.14) || (absX >= stepW * 0.16 && absX < stepW * 0.9);
+					if (isLightFlick) {
+						const dir = dx < 0 ? 1 : -1;
+						const targetIdx = Math.max(0, Math.min(N - 1, touchStartIndex + dir));
+						requestAnimationFrame(() => scrollToIndex(targetIdx));
+					}
+				}, { passive: true });
+
 				// キーボード ← / → ナビゲーション
 				window.addEventListener("keydown", (e) => {
 					if (e.key === "ArrowRight") {
@@ -1099,6 +1136,16 @@ const pageDescription =
 	@media (max-width: 768px) {
 		.n50-page {
 			--n50-pad: 20px;
+		}
+
+		.n50-view {
+			scroll-snap-type: x mandatory;
+			overscroll-behavior-x: contain;
+		}
+
+		.n50-slide {
+			scroll-snap-align: center;
+			scroll-snap-stop: always;
 		}
 
 		.n50-nav-btn {

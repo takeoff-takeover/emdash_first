@@ -84,9 +84,6 @@ if (items.length <= maxTicks) {
 			</h2>
 			<p class="n50e-lead">横スクロールや下の目盛りで50年の軌跡をたどれます。</p>
 		</div>
-		<a href="/50th/history" class="n50e-full-link">
-			全画面で見る &#8599;
-		</a>
 	</div>
 
 	<!-- メイン写真横スクロール領域 -->
@@ -354,6 +351,43 @@ if (items.length <= maxTicks) {
 				scroller.addEventListener("pointerup", endMouseDrag);
 				scroller.addEventListener("pointercancel", endMouseDrag);
 
+				// スマホの軽いフリックで確実に次／前の写真を中央へ吸い付ける
+				let touchStartX = 0;
+				let touchStartY = 0;
+				let touchStartTime = 0;
+				let touchStartIndex = startIndex;
+				let touchActive = false;
+
+				scroller.addEventListener("touchstart", (e) => {
+					if (e.touches.length !== 1) return;
+					touchActive = true;
+					touchStartX = e.touches[0].clientX;
+					touchStartY = e.touches[0].clientY;
+					touchStartTime = performance.now();
+					touchStartIndex = Math.round((scroller.scrollLeft / maxScroll) * denom);
+				}, { passive: true });
+
+				scroller.addEventListener("touchend", (e) => {
+					if (!touchActive || e.changedTouches.length === 0) return;
+					touchActive = false;
+					const dx = e.changedTouches[0].clientX - touchStartX;
+					const dy = e.changedTouches[0].clientY - touchStartY;
+					const dt = Math.max(1, performance.now() - touchStartTime);
+					const absX = Math.abs(dx);
+					const absY = Math.abs(dy);
+
+					// 縦スクロール意図のときは干渉しない
+					if (absX < 18 || absX <= absY * 1.15) return;
+
+					const velocity = absX / dt;
+					const isLightFlick = (absX >= 22 && dt <= 380 && velocity >= 0.14) || (absX >= stepW * 0.16 && absX < stepW * 0.9);
+					if (isLightFlick) {
+						const dir = dx < 0 ? 1 : -1;
+						const targetIdx = Math.max(0, Math.min(N - 1, touchStartIndex + dir));
+						requestAnimationFrame(() => scrollToIndex(targetIdx));
+					}
+				}, { passive: true });
+
 				// スクロール領域にフォーカスがあるときだけ ← / → キー対応
 				scroller.addEventListener("keydown", (e) => {
 					if (e.key === "ArrowRight") {
@@ -451,9 +485,9 @@ if (items.length <= maxTicks) {
 		--n50e-pad: 40px;
 		--n50e-slide-w: min(56vw, 760px);
 		--n50e-ph-h: clamp(260px, 40vh, 410px);
-		--n50e-cap-h: 108px;
-		--n50e-gap: 16px;
-		--n50e-pb: 20px;
+		--n50e-cap-h: 112px;
+		--n50e-gap: 14px;
+		--n50e-pb: 14px;
 		--n50e-track-start: calc((100vw - var(--n50e-slide-w)) / 2);
 		color: var(--n50e-ink);
 		background: var(--n50e-bg);
@@ -489,17 +523,14 @@ if (items.length <= maxTicks) {
 		color: var(--n50e-ink);
 	}
 
-	.n50e-heading::after {
-		content: "";
-		display: block;
-		width: 44px;
-		height: 2px;
-		margin-top: 12px;
-		background: linear-gradient(90deg, var(--n50e-red), #c8a24a);
+	.n50e-title-group {
+		min-width: 0;
+		max-width: 100%;
 	}
 
 	.n50e-phrase {
 		display: inline-block;
+		max-width: 100%;
 		white-space: nowrap;
 	}
 
@@ -947,6 +978,17 @@ if (items.length <= maxTicks) {
 		.n50e-wrap {
 			--n50e-pad: 20px;
 			--n50e-slide-w: 80vw;
+			--n50e-cap-h: 124px;
+		}
+
+		.n50e-view {
+			scroll-snap-type: x mandatory;
+			overscroll-behavior-x: contain;
+		}
+
+		.n50e-slide {
+			scroll-snap-align: center;
+			scroll-snap-stop: always;
 		}
 
 		.n50e-nav-btn {
@@ -975,11 +1017,12 @@ if (items.length <= maxTicks) {
 		}
 
 		.n50e-phrase {
-		display: inline-block;
-		white-space: nowrap;
-	}
+			display: inline-block;
+			max-width: 100%;
+			white-space: normal;
+		}
 
-	.n50e-inline-logo {
+		.n50e-inline-logo {
 			height: 1.12em;
 			vertical-align: -0.12em;
 		}
@@ -989,9 +1032,9 @@ if (items.length <= maxTicks) {
 		.n50e-wrap {
 			--n50e-slide-w: 86vw;
 			--n50e-ph-h: calc(var(--n50e-slide-w) * 9 / 16);
-			--n50e-cap-h: 112px;
+			--n50e-cap-h: 146px;
 			--n50e-gap: 8px;
-			--n50e-pb: 10px;
+			--n50e-pb: 8px;
 		}
 
 		.n50e-head {
@@ -1012,7 +1055,7 @@ if (items.length <= maxTicks) {
 		}
 
 		.n50e-w {
-			padding: 16px 0;
+			padding: 12px 0;
 		}
 
 		.n50e-slide:last-child {
