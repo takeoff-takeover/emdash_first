@@ -2,6 +2,7 @@
 // src/components/Nicole50TimelineEmbed.astro
 // 50周年LP埋め込み用・コンパクト横スクロール年表コンポーネント
 import timelineData from "../data/nicole50-timeline.json";
+import awardsData from "../data/nicole50-awards.json";
 
 interface TimelineItem {
 	year: number;
@@ -11,11 +12,20 @@ interface TimelineItem {
 	rank?: string;
 	image?: string;
 	imageAlt?: string;
-	world?: string;
-	worldDesc?: string;
-	worldImage?: string;
-	worldCredit?: string;
-	worldSource?: string;
+}
+
+interface AwardRaw {
+	year: number;
+	brand: string;
+	title: string;
+	tier: "top" | "excellence";
+}
+
+interface SlideAwardLine {
+	yearLabel: string;
+	brand: string;
+	title: string;
+	isTop: boolean;
 }
 
 interface TimelineData {
@@ -27,6 +37,56 @@ const data = timelineData as TimelineData;
 const foundedYear = data.foundedYear ?? 1977;
 // 創業年（1977年）以降のみを表示（一番左が1977）
 const items = (data.items ?? []).filter((d) => d.year >= foundedYear);
+
+// 全受賞歴（昇順）を各スライドの西暦区間へ漏れなく紐付け
+const allAwards = ([...(awardsData.items ?? [])] as AwardRaw[]).sort((a, b) => a.year - b.year);
+
+const slideAwards: Array<{ rangeLabel: string; entries: SlideAwardLine[] }> = items.map((d, idx) => {
+	const prevYear = idx === 0 ? foundedYear - 1 : items[idx - 1].year;
+	const matched =
+		d.year === prevYear
+			? allAwards.filter((a) => a.year === d.year)
+			: allAwards.filter((a) => a.year > prevYear && a.year <= d.year);
+
+	if (matched.length === 0) {
+		return { rangeLabel: String(d.year), entries: [] };
+	}
+
+	const minY = matched[0].year;
+	const maxY = matched[matched.length - 1].year;
+	const rangeLabel = minY === maxY ? String(minY) : `${minY}–${maxY}`;
+
+	// 1997–2001のように4件以上まとまる区間は、BMW最優秀(1–3回目)と優秀賞を2行に簡潔集約
+	if (matched.length >= 4 && minY === 1997 && maxY === 2001) {
+		return {
+			rangeLabel,
+			entries: [
+				{
+					yearLabel: "1997・98・00",
+					brand: "BMW",
+					title: "全国BMW最優秀ディーラー賞 受賞（1〜3回目）※以後通算23回・全国唯一7度の最優秀賞",
+					isTop: true,
+				},
+				{
+					yearLabel: "1999・2001",
+					brand: "BMW",
+					title: "全国BMW優秀ディーラー賞 受賞",
+					isTop: false,
+				},
+			],
+		};
+	}
+
+	return {
+		rangeLabel,
+		entries: matched.map((a) => ({
+			yearLabel: String(a.year),
+			brand: a.brand,
+			title: a.title.replace(/。$/, ""),
+			isTop: a.tier === "top",
+		})),
+	};
+});
 
 // 下部目盛り（1977年〜最新年から最大10点の代表年を自動抽出）
 const maxTicks = 10;
@@ -82,7 +142,11 @@ if (items.length <= maxTicks) {
 					/>年の歩み
 				</span>
 			</h2>
-			<p class="n50e-lead">横スクロールや下の目盛りで50年の軌跡をたどれます。</p>
+			<p class="n50e-lead">横スクロールや下の目盛りで50年の軌跡と受賞歴をたどれます。</p>
+			<p class="n50e-awards-summary">
+				<span class="n50e-awards-summary-kicker">AWARDS</span>
+				BMW全国最優秀 7回（全国唯一・通算23回）／ MINI全国最優秀 ／ Ferrari サービス世界一 ／ Rolls-Royce グローバル賞
+			</p>
 		</div>
 	</div>
 
@@ -152,44 +216,30 @@ if (items.length <= maxTicks) {
 		</button>
 	</div>
 
-	<!-- サブ歴史（日本・世界） -->
-	<div class="n50e-world">
-		<div class="n50e-wtrack" id="n50e-wtrack">
-			{items.map((d, idx) => (
-				<div class="n50e-w">
-					<div
-						class:list={["n50e-w-ph", { "is-empty": !d.worldImage }]}
-						data-l={`写真 ${d.year}`}
-						aria-hidden="true"
-					>
-						{d.worldImage && (
-							<img
-								src={d.worldImage}
-								alt=""
-								loading={idx < 6 ? "eager" : "lazy"}
-								decoding="async"
-								draggable="false"
-							/>
-						)}
+	<!-- 連動サブレーン：受賞歴（AWARDS） -->
+	<div class="n50e-awards" aria-label="年代別受賞歴">
+		<div class="n50e-atrack" id="n50e-atrack">
+			{slideAwards.map((aw) => (
+				<div class:list={["n50e-aw", { "has-awards": aw.entries.length > 0 }]}>
+					<div class="n50e-aw-kicker">
+						<span class="n50e-aw-tag">AWARDS</span>
+						<span class="n50e-aw-yr">{aw.rangeLabel}</span>
 					</div>
-					<div class="n50e-w-body">
-						<div class="n50e-w-head">
-							<span class="n50e-w-label">{d.year} 日本・世界</span>
-							<strong>{d.world || "—"}</strong>
-						</div>
-						{d.worldDesc && <p class="n50e-w-desc">{d.worldDesc}</p>}
-						{d.worldCredit && (
-							<cite class="n50e-w-credit">
-								{d.worldSource ? (
-									<a href={d.worldSource} target="_blank" rel="noopener noreferrer">
-										Photo: {d.worldCredit}
-									</a>
-								) : (
-									`Photo: ${d.worldCredit}`
-								)}
-							</cite>
-						)}
-					</div>
+					{aw.entries.length > 0 ? (
+						<ul class="n50e-aw-list">
+							{aw.entries.map((entry) => (
+								<li class:list={["n50e-aw-item", { "is-top": entry.isTop }]}>
+									<span class="n50e-aw-brand">{entry.brand}</span>
+									<span class="n50e-aw-text">
+										{aw.entries.length > 1 && <em class="n50e-aw-eyr">{entry.yearLabel}</em>}
+										{entry.title}
+									</span>
+								</li>
+							))}
+						</ul>
+					) : (
+						<p class="n50e-aw-empty" aria-hidden="true">—</p>
+					)}
 				</div>
 			))}
 		</div>
@@ -225,16 +275,16 @@ if (items.length <= maxTicks) {
 		const tl = document.getElementById("n50e-tl");
 		const scroller = document.getElementById("n50e-scroller");
 		const track = document.getElementById("n50e-track");
-		const wt = document.getElementById("n50e-wtrack");
+		const at = document.getElementById("n50e-atrack");
 		const range = document.getElementById("n50e-range") as HTMLInputElement | null;
 		const ticks = document.getElementById("n50e-ticks");
 		const prevBtn = document.getElementById("n50e-prev") as HTMLButtonElement | null;
 		const nextBtn = document.getElementById("n50e-next") as HTMLButtonElement | null;
 
-		if (tl && scroller && track && wt && range && ticks) {
+		if (tl && scroller && track && at && range && ticks) {
 			const years: number[] = JSON.parse(tl.dataset.years || "[]");
 			const slides = Array.from(track.children) as HTMLElement[];
-			const wItems = Array.from(wt.children) as HTMLElement[];
+			const aItems = Array.from(at.children) as HTMLElement[];
 			const tickButtons = Array.from(ticks.children) as HTMLButtonElement[];
 			const tickIndices = tickButtons.map((b) => Number(b.dataset.i || "0"));
 			const N = years.length;
@@ -265,19 +315,19 @@ if (items.length <= maxTicks) {
 					s.style.opacity = String(1 - d * 0.76);
 					s.classList.toggle("is-active", i === startIndex);
 				});
-				wItems.forEach((w, i) => {
-					const wd = Math.min(1, Math.abs(i - startIndex));
-					w.style.opacity = String(1 - wd * 0.78);
+				aItems.forEach((a, i) => {
+					const ad = Math.min(1, Math.abs(i - startIndex));
+					a.style.opacity = String(1 - ad * 0.78);
 				});
-				wt.style.transform = `translate3d(${-startRatio * stepW * (N - 1)}px,0,0)`;
+				at.style.transform = `translate3d(${-startRatio * stepW * (N - 1)}px,0,0)`;
 
 				let target = startRatio;
-				let wcur = startRatio;
+				let acur = startRatio;
 				let rangeDragging = false;
 				let lastActiveTick = 0;
 				let lastRangeVal = -1;
 				let prevSlideCenter = startIndex;
-				let prevWorldCenter = startIndex;
+				let prevAwardCenter = startIndex;
 				let currentCenter = startIndex;
 
 				const updateNavButtons = (idx: number) => {
@@ -407,7 +457,7 @@ if (items.length <= maxTicks) {
 
 				const step = () => {
 					target = Math.min(1, Math.max(0, scroller.scrollLeft / maxScroll));
-					const diffW = target - wcur;
+					const diffA = target - acur;
 					const f = target * denom;
 					const center = Math.round(f);
 
@@ -426,20 +476,20 @@ if (items.length <= maxTicks) {
 					}
 					prevSlideCenter = center;
 
-					if (Math.abs(diffW) > 0.00005) {
-						wcur += diffW * (reduce ? 1 : 0.09);
-						const wMaxX = stepW * (N - 1);
-						wt.style.transform = `translate3d(${-wcur * wMaxX}px,0,0)`;
+					if (Math.abs(diffA) > 0.00005) {
+						acur += diffA * (reduce ? 1 : 0.1);
+						const aMaxX = stepW * (N - 1);
+						at.style.transform = `translate3d(${-acur * aMaxX}px,0,0)`;
 
-						const wf = wcur * denom;
-						const wCenter = Math.round(wf);
-						const wStart = Math.max(0, Math.min(wCenter, prevWorldCenter) - 3);
-						const wEnd = Math.min(N - 1, Math.max(wCenter, prevWorldCenter) + 3);
-						for (let i = wStart; i <= wEnd; i++) {
-							const wd = Math.min(1, Math.abs(i - wf));
-							wItems[i].style.opacity = String(1 - wd * 0.78);
+						const af = acur * denom;
+						const aCenter = Math.round(af);
+						const aStart = Math.max(0, Math.min(aCenter, prevAwardCenter) - 3);
+						const aEnd = Math.min(N - 1, Math.max(aCenter, prevAwardCenter) + 3);
+						for (let i = aStart; i <= aEnd; i++) {
+							const ad = Math.min(1, Math.abs(i - af));
+							aItems[i].style.opacity = String(1 - ad * 0.78);
 						}
-						prevWorldCenter = wCenter;
+						prevAwardCenter = aCenter;
 					}
 
 					let activeTick = 0;
@@ -789,8 +839,34 @@ if (items.length <= maxTicks) {
 		color: var(--n50e-soft);
 	}
 
-	/* サブ歴史（コンパクト帯） */
-	.n50e-world {
+	/* 上部通算受賞サマリー（1行・控えめなゴールドアクセント） */
+	.n50e-awards-summary {
+		margin: 10px 0 0;
+		font-size: 12.5px;
+		line-height: 1.6;
+		color: var(--n50e-soft);
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 6px 10px;
+	}
+
+	.n50e-awards-summary-kicker {
+		display: inline-block;
+		padding: 2px 7px;
+		border-radius: 0;
+		border: 1px solid rgba(200, 162, 74, 0.45);
+		background: rgba(200, 162, 74, 0.08);
+		font-family: "Barlow Condensed", "Helvetica Neue", Arial, sans-serif;
+		font-size: 11px;
+		font-weight: 700;
+		letter-spacing: 0.14em;
+		color: #d7b665;
+		line-height: 1.2;
+	}
+
+	/* 連動サブレーン：受賞歴（AWARDS） */
+	.n50e-awards {
 		width: 100%;
 		border-top: 1px solid var(--n50e-line);
 		border-bottom: 1px solid var(--n50e-line);
@@ -798,99 +874,127 @@ if (items.length <= maxTicks) {
 		background: #141518;
 	}
 
-	.n50e-wtrack {
+	.n50e-atrack {
 		display: flex;
+		align-items: stretch;
 		will-change: transform;
 	}
 
-	.n50e-w {
+	.n50e-aw {
 		flex: 0 0 var(--n50e-slide-w);
 		width: var(--n50e-slide-w);
 		margin-right: clamp(18px, 3vw, 40px);
-		padding: 20px 0;
+		padding: 16px 0;
+		min-height: 86px;
 		display: flex;
 		align-items: center;
-		gap: 14px;
+		gap: 16px;
 	}
 
-	.n50e-w:first-child {
+	.n50e-aw:first-child {
 		margin-left: var(--n50e-track-start);
 	}
 
-	.n50e-w-ph {
-		position: relative;
-		flex: 0 0 108px;
-		height: 66px;
-		background: var(--n50e-frame);
-		border: 1px solid var(--n50e-line);
-		overflow: hidden;
-	}
-
-	.n50e-w-ph img {
-		position: absolute;
-		inset: 0;
-		width: 100%;
-		height: 100%;
-		object-fit: cover;
-		display: block;
-	}
-
-	.n50e-w-body {
-		flex: 1 1 auto;
-		min-width: 0;
+	.n50e-aw-kicker {
+		flex: 0 0 88px;
 		display: flex;
 		flex-direction: column;
-		gap: 5px;
+		align-items: flex-start;
+		gap: 3px;
 	}
 
-	.n50e-w-head {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: baseline;
-		gap: 4px 8px;
-		line-height: 1.3;
-	}
-
-	.n50e-w-label {
-		font-size: 10.5px;
+	.n50e-aw-tag {
+		font-family: "Barlow Condensed", "Helvetica Neue", Arial, sans-serif;
+		font-size: 11px;
 		font-weight: 700;
-		letter-spacing: 0.06em;
-		color: var(--n50e-soft);
-		white-space: nowrap;
+		letter-spacing: 0.16em;
+		color: rgba(163, 162, 156, 0.65);
+		line-height: 1;
 	}
 
-	.n50e-w-head strong {
-		font-size: 13px;
-		font-weight: 600;
+	.n50e-aw.has-awards .n50e-aw-tag {
+		color: #d7b665;
+	}
+
+	.n50e-aw-yr {
+		font-family: "Barlow Condensed", "Helvetica Neue", Arial, sans-serif;
+		font-size: 18px;
+		font-weight: 700;
+		font-variant-numeric: tabular-nums;
+		line-height: 1.1;
+		color: rgba(163, 162, 156, 0.5);
+	}
+
+	.n50e-aw.has-awards .n50e-aw-yr {
 		color: var(--n50e-ink);
 	}
 
-	.n50e-w-desc {
+	.n50e-aw-list {
+		flex: 1 1 auto;
+		min-width: 0;
+		list-style: none;
 		margin: 0;
-		font-size: 11.5px;
-		line-height: 1.55;
+		padding: 0;
+		display: flex;
+		flex-direction: column;
+		gap: 6px;
+	}
+
+	.n50e-aw-item {
+		display: flex;
+		align-items: baseline;
+		gap: 8px;
+		min-width: 0;
+		font-size: 12.5px;
+		line-height: 1.45;
 		color: var(--n50e-soft);
 	}
 
-	.n50e-w-credit {
-		display: block;
-		font-style: normal;
-		font-size: 9.5px;
-		line-height: 1.25;
-		color: rgba(163, 162, 156, 0.7);
-		white-space: nowrap;
-		overflow: hidden;
-		text-overflow: ellipsis;
-	}
-
-	.n50e-w-credit a {
-		color: inherit;
-		text-decoration: none;
-	}
-
-	.n50e-w-credit a:hover {
+	.n50e-aw-item.is-top {
 		color: var(--n50e-ink);
-		text-decoration: underline;
+		font-weight: 600;
+	}
+
+	.n50e-aw-brand {
+		flex: 0 0 auto;
+		display: inline-block;
+		padding: 2px 6px;
+		border-radius: 0;
+		border: 1px solid rgba(255, 255, 255, 0.14);
+		background: rgba(255, 255, 255, 0.04);
+		font-family: "Helvetica Neue", Arial, sans-serif;
+		font-size: 10px;
+		font-weight: 700;
+		letter-spacing: 0.08em;
+		color: var(--n50e-soft);
+		line-height: 1.25;
+	}
+
+	.n50e-aw-item.is-top .n50e-aw-brand {
+		border-color: rgba(200, 162, 74, 0.45);
+		background: rgba(200, 162, 74, 0.1);
+		color: #f3e4b8;
+	}
+
+	.n50e-aw-text {
+		flex: 1 1 auto;
+		min-width: 0;
+	}
+
+	.n50e-aw-eyr {
+		font-style: normal;
+		font-family: "Barlow Condensed", "Helvetica Neue", Arial, sans-serif;
+		font-size: 13px;
+		font-weight: 700;
+		font-variant-numeric: tabular-nums;
+		color: #d7b665;
+		margin-right: 6px;
+	}
+
+	.n50e-aw-empty {
+		margin: 0;
+		font-size: 13px;
+		color: rgba(163, 162, 156, 0.35);
 	}
 
 	/* 下部目盛り＆スライダー */
@@ -1050,12 +1154,36 @@ if (items.length <= maxTicks) {
 		}
 
 		.n50e-slide,
-		.n50e-w {
+		.n50e-aw {
 			margin-right: 4vw;
 		}
 
-		.n50e-w {
+		.n50e-aw {
 			padding: 12px 0;
+			min-height: 78px;
+			flex-direction: column;
+			align-items: flex-start;
+			justify-content: center;
+			gap: 6px;
+		}
+
+		.n50e-aw-kicker {
+			flex: 0 0 auto;
+			flex-direction: row;
+			align-items: baseline;
+			gap: 8px;
+		}
+
+		.n50e-aw-yr {
+			font-size: 15px;
+		}
+
+		.n50e-aw-item {
+			font-size: 11.5px;
+		}
+
+		.n50e-awards-summary {
+			font-size: 11.5px;
 		}
 
 		.n50e-slide:last-child {
@@ -1080,15 +1208,6 @@ if (items.length <= maxTicks) {
 		.n50e-cap p {
 			font-size: 12.5px;
 			line-height: 1.46;
-		}
-
-		.n50e-w-ph {
-			flex: 0 0 80px;
-			height: 52px;
-		}
-
-		.n50e-w-desc {
-			font-size: 10.5px;
 		}
 
 		.n50e-ticks {

@@ -1,0 +1,202 @@
+{
+  "summary": [
+    {
+      "value": "7",
+      "unit": "回",
+      "brand": "BMW",
+      "label": "全国BMW最優秀ディーラー賞",
+      "note": "全国唯一の7度受賞（最優秀・優秀 通算23回）"
+    },
+    {
+      "value": "No.1",
+      "unit": "",
+      "brand": "Ferrari",
+      "label": "サービス部門 世界一",
+      "note": "Global Top Service Dealer Award 2025（世界60市場超）"
+    },
+    {
+      "value": "Global",
+      "unit": "",
+      "brand": "Rolls-Royce",
+      "label": "グローバル・ビスポーク賞",
+      "note": "2024年 グローバル・ビスポーク・ディーラー・オブ・ザ・イヤー"
+    },
+    {
+      "value": "No.1",
+      "unit": "",
+      "brand": "MINI",
+      "label": "全国MINI最優秀ディーラー賞",
+      "note": "2015年 全国最優秀ディーラー賞ほか優秀賞多数"
+    }
+  ],
+  "items": [
+    {
+      "year": 2026,
+      "brand": "NICOLE",
+      "title": "ニコル・グループ「ウルトラ・ラグジュアリー・パフォーマンス・アワード」受賞",
+      "tier": "top"
+    },
+    {
+      "year": 2025,
+      "brand": "Rolls-Royce",
+      "title": "「リージョナル・オーナーシップ・サービス・ディーラー・オブ・ザ・イヤー」受賞",
+      "tier": "top"
+    },
+    {
+      "year": 2025,
+      "brand": "Ferrari",
+      "title": "2025年度のサービス部門最高賞「Global Top Service Dealer Award 2025」を受賞。世界60以上の市場で展開されるフェラーリ正規ディーラーネットワークの中で、サービス部門世界一の栄冠を獲得。",
+      "tier": "top"
+    },
+    {
+      "year": 2025,
+      "brand": "Ferrari",
+      "title": "「Dealer of the Year in Japan（日本最優秀ディーラー）」 を受賞",
+      "tier": "top"
+    },
+    {
+      "year": 2024,
+      "brand": "Ferrari",
+      "title": "「Dealer of the Year in Japan（日本最優秀ディーラー）」 を初受賞",
+      "tier": "top"
+    },
+    {
+      "year": 2024,
+      "brand": "Rolls-Royce",
+      "title": "「グローバル・ビスポーク・ディーラー・オブ・ザ・イヤー」受賞",
+      "tier": "top"
+    },
+    {
+      "year": 2015,
+      "brand": "MINI",
+      "title": "全国MINI最優秀ディーラー賞 受賞。",
+      "tier": "top"
+    },
+    {
+      "year": 2015,
+      "brand": "BMW",
+      "title": "全国BMW優秀ディーラー賞 受賞",
+      "tier": "excellence"
+    },
+    {
+      "year": 2014,
+      "brand": "MINI",
+      "title": "全国MINI優秀ディーラー賞 受賞。",
+      "tier": "excellence"
+    },
+    {
+      "year": 2014,
+      "brand": "BMW",
+      "title": "全国BMW最優秀ディーラー賞 受賞（7回目）",
+      "tier": "top"
+    },
+    {
+      "year": 2013,
+      "brand": "MINI",
+      "title": "全国MINI優秀ディーラー賞 受賞。",
+      "tier": "excellence"
+    },
+    {
+      "year": 2013,
+      "brand": "BMW",
+      "title": "全国BMW優秀ディーラー賞 受賞",
+      "tier": "excellence"
+    },
+    {
+      "year": 2012,
+      "brand": "BMW",
+      "title": "全国BMW優秀ディーラー賞 受賞",
+      "tier": "excellence"
+    },
+    {
+      "year": 2011,
+      "brand": "BMW",
+      "title": "全国BMW最優秀ディーラー賞 受賞（6回目）",
+      "tier": "top"
+    },
+    {
+      "year": 2010,
+      "brand": "BMW",
+      "title": "全国BMW最優秀ディーラー賞 受賞（5回目）",
+      "tier": "top"
+    },
+    {
+      "year": 2009,
+      "brand": "BMW",
+      "title": "全国BMW優秀ディーラー賞 受賞",
+      "tier": "excellence"
+    },
+    {
+      "year": 2008,
+      "brand": "BMW",
+      "title": "全国BMW優秀ディーラー賞 受賞",
+      "tier": "excellence"
+    },
+    {
+      "year": 2007,
+      "brand": "BMW",
+      "title": "全国BMW優秀ディーラー賞 受賞",
+      "tier": "excellence"
+    },
+    {
+      "year": 2006,
+      "brand": "BMW",
+      "title": "全国BMW優秀ディーラー賞 受賞",
+      "tier": "excellence"
+    },
+    {
+      "year": 2005,
+      "brand": "BMW",
+      "title": "全国BMW優秀ディーラー賞 受賞",
+      "tier": "excellence"
+    },
+    {
+      "year": 2004,
+      "brand": "BMW",
+      "title": "全国BMW優秀ディーラー賞 受賞",
+      "tier": "excellence"
+    },
+    {
+      "year": 2003,
+      "brand": "BMW",
+      "title": "全国BMW優秀ディーラー賞 受賞",
+      "tier": "excellence"
+    },
+    {
+      "year": 2002,
+      "brand": "BMW",
+      "title": "全国BMW最優秀ディーラー賞 受賞（4回目）",
+      "tier": "top"
+    },
+    {
+      "year": 2001,
+      "brand": "BMW",
+      "title": "全国BMW優秀ディーラー賞 受賞",
+      "tier": "excellence"
+    },
+    {
+      "year": 2000,
+      "brand": "BMW",
+      "title": "全国BMW最優秀ディーラー賞 受賞（3回目）",
+      "tier": "top"
+    },
+    {
+      "year": 1999,
+      "brand": "BMW",
+      "title": "全国BMW優秀ディーラー賞 受賞",
+      "tier": "excellence"
+    },
+    {
+      "year": 1998,
+      "brand": "BMW",
+      "title": "全国BMW最優秀ディーラー賞 受賞（2回目）",
+      "tier": "top"
+    },
+    {
+      "year": 1997,
+      "brand": "BMW",
+      "title": "全国BMW最優秀ディーラー賞 受賞（1回目）。以後、BMW Japanによる全国ディーラー表彰において、最優秀・優秀ディーラー賞を通算23回受賞し、最優秀賞については全国唯一となる7度の受賞。",
+      "tier": "top"
+    }
+  ]
+}
