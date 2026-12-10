@@ -969,6 +969,7 @@ const corporateLinks = [
 		display: none;
 		width: 44px;
 		height: 44px;
+		box-sizing: border-box;
 		background: none;
 		border: none;
 		cursor: pointer;
@@ -1309,6 +1310,8 @@ const corporateLinks = [
 
 		.hamburger-btn {
 			display: flex !important;
+			/* ロゴSVGのテキスト部分（下寄せ配置）の光学的中心と2本線の高さを一致させる */
+			padding-top: 12px;
 		}
 	}
 
@@ -1323,6 +1326,10 @@ const corporateLinks = [
 			max-width: calc(100vw - 90px) !important;
 			width: auto !important;
 		}
+
+		.hamburger-btn {
+			padding-top: 11px;
+		}
 	}
 
 	@media (max-width: 480px) {
@@ -1335,6 +1342,10 @@ const corporateLinks = [
 			height: 19.5px !important;
 			max-width: calc(100vw - 80px) !important;
 			width: auto !important;
+		}
+
+		.hamburger-btn {
+			padding-top: 10px;
 		}
 	}
 </style>

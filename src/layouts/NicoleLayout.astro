@@ -31,7 +31,8 @@ import DevMobilePreview from "../components/dev/DevMobilePreview.astro";
 const isHome = Astro.url.pathname === "/" || Astro.url.pathname === "";
 
 const siteUrl = getSiteUrl(Astro.site);
-const canonicalUrl = canonical || `${siteUrl}${Astro.url.pathname}`;
+const normalizedPath = Astro.url.pathname.length > 1 ? Astro.url.pathname.replace(/\/+$/, "") : "/";
+const canonicalUrl = canonical || `${siteUrl}${normalizedPath}`;
 const ogImageUrl = image 
 	? (image.startsWith("http") ? image : `${siteUrl}${image.startsWith("/") ? "" : "/"}${image}`)
 	: `${siteUrl}/images/og-default.png`;
@@ -52,8 +53,7 @@ const organizationSchema = {
 		{ "@type": "Brand", "name": "BMW" },
 		{ "@type": "Brand", "name": "MINI" },
 		{ "@type": "Brand", "name": "Rolls-Royce" },
-		{ "@type": "Brand", "name": "Ferrari" },
-		{ "@type": "Brand", "name": "BMW ALPINA" }
+		{ "@type": "Brand", "name": "Ferrari" }
 	],
 	"areaServed": ["東京都", "神奈川県"]
 };

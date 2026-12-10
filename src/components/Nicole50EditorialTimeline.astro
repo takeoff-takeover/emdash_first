@@ -1,0 +1,1345 @@
+---
+// src/components/Nicole50EditorialTimeline.astro
+// 50周年LP埋め込み用・モダンエディトリアル2カラム年表
+// 左：2枚重ねクロスフェード写真＋オドメーター特大西暦 ／ 右：現在年フォーカス全西暦年表 ／ 下：西暦目盛り＆赤進捗ライン
+import timelineData from "../data/nicole50-timeline.json";
+import awardsData from "../data/nicole50-awards.json";
+
+interface RawTimelineItem {
+	year: number;
+	brand?: string;
+	title: string;
+	subtitle?: string;
+	rank?: string;
+	image?: string;
+	imageAlt?: string;
+}
+
+interface RawAwardItem {
+	year: number;
+	brand: string;
+	title: string;
+	tier: "top" | "excellence";
+}
+
+interface UnifiedEvent {
+	year: number;
+	brand: string;
+	title: string;
+	subtitle?: string;
+	image?: string;
+	imageAlt?: string;
+	isAward: boolean;
+	awardTier?: "top" | "excellence";
+	photoIdx?: number;
+}
+
+interface PhotoSlide {
+	year: number;
+	eraLabel: string;
+	brand: string;
+	title: string;
+	image: string;
+	imageAlt: string;
+	isAward: boolean;
+}
+
+interface YearBlock {
+	year: number;
+	events: UnifiedEvent[];
+}
+
+const foundedYear = timelineData.foundedYear ?? 1977;
+
+const baseEvents: UnifiedEvent[] = (timelineData.items as RawTimelineItem[])
+	.filter((d) => d.year >= foundedYear)
+	.map((d) => ({
+		year: d.year,
+		brand: d.brand || "NICOLE",
+		title: d.title.trim(),
+		subtitle: d.subtitle || "",
+		image: d.image || "",
+		imageAlt: d.imageAlt || d.title || `${d.year}年の記録写真`,
+		isAward: false,
+	}));
+
+const normalizeForMatch = (s: string) =>
+	s
+		.replace(/[「」『』（）()\s。・、]/g, "")
+		.toLowerCase();
+
+const allAwards = ([...(awardsData.items ?? [])] as RawAwardItem[]).sort((a, b) => a.year - b.year);
+
+const awardPhotoMap: Record<string, string> = {
+	"1997:bmw": "/images/50th/1997_bmw_best_dealer_1.jpg",
+	"1998:bmw": "/images/50th/1998_bmw_best_dealer_2.jpg",
+	"2000:bmw": "/images/50th/2000_bmw_best_dealer_3.jpg",
+	"2002:bmw": "/images/50th/2002_bmw_best_dealer_4.jpg",
+	"2010:bmw": "/images/50th/2010_bmw_best_dealer_5.jpg",
+	"2011:bmw": "/images/50th/2011_bmw_best_dealer_6.jpg",
+	"2014:bmw": "/images/50th/2014_bmw_best_dealer_7.jpg",
+};
+
+for (const aw of allAwards) {
+	const awNorm = normalizeForMatch(aw.title);
+	const existing = baseEvents.find((ev) => {
+		if (ev.year !== aw.year || ev.brand.toLowerCase() !== aw.brand.toLowerCase()) return false;
+		const evNorm = normalizeForMatch(ev.title);
+		return (
+			evNorm.includes(awNorm.slice(0, 12)) ||
+			awNorm.includes(evNorm.slice(0, 12))
+		);
+	});
+
+	const mappedPhoto =
+		aw.tier === "top" ? awardPhotoMap[`${aw.year}:${aw.brand.toLowerCase()}`] || "" : "";
+
+	if (existing) {
+		existing.isAward = true;
+		existing.awardTier = aw.tier;
+		if (!existing.image && mappedPhoto) {
+			existing.image = mappedPhoto;
+			existing.imageAlt = `${aw.year}年 ${aw.brand} ${aw.title}`;
+		}
+	} else {
+		baseEvents.push({
+			year: aw.year,
+			brand: aw.brand,
+			title: aw.title.replace(/。$/, ""),
+			image: mappedPhoto,
+			imageAlt: mappedPhoto ? `${aw.year}年 ${aw.brand} ${aw.title}` : "",
+			isAward: true,
+			awardTier: aw.tier,
+		});
+	}
+}
+
+baseEvents.sort((a, b) => {
+	if (a.year !== b.year) return a.year - b.year;
+	if (a.isAward !== b.isAward) return a.isAward ? 1 : -1;
+	if (a.awardTier !== b.awardTier) return a.awardTier === "top" ? -1 : 1;
+	return 0;
+});
+
+const photos: PhotoSlide[] = [];
+for (const ev of baseEvents) {
+	if (ev.image) {
+		ev.photoIdx = photos.length;
+		photos.push({
+			year: ev.year,
+			eraLabel: ev.year === foundedYear ? "創業元年" : `創業 ${ev.year - foundedYear} 年`,
+			brand: ev.brand,
+			title: ev.title.split("\n")[0],
+			image: ev.image,
+			imageAlt: ev.imageAlt || ev.title,
+			isAward: ev.isAward,
+		});
+	}
+}
+
+const yearBlocks: YearBlock[] = [];
+for (const ev of baseEvents) {
+	const last = yearBlocks[yearBlocks.length - 1];
+	if (last && last.year === ev.year) {
+		last.events.push(ev);
+	} else {
+		yearBlocks.push({ year: ev.year, events: [ev] });
+	}
+}
+
+const rulerYears = [1977, 1988, 1997, 2004, 2013, 2020, 2027];
+const firstPhoto = photos[0];
+const initDigits = String(foundedYear).padStart(4, "0").split("").map(Number);
+// 3周分（30コマ）を並べ、中央周（index 10..19）をホームにすることで 9→0 / 0→9 を一方向シームレス回転
+const digitStrip = [
+	0, 1, 2, 3, 4, 5, 6, 7, 8, 9,
+	0, 1, 2, 3, 4, 5, 6, 7, 8, 9,
+	0, 1, 2, 3, 4, 5, 6, 7, 8, 9,
+];
+---
+
+<div
+	class="n50ed-wrap"
+	id="n50ed-root"
+	data-photos={JSON.stringify(photos)}
+	aria-label="ニコル・グループ 50年の歩み 年表"
+>
+	<!-- 奥行きのあるぼかし黒背景（2枚重ねクロスフェード） -->
+	<div class="n50ed-bg-layer" aria-hidden="true">
+		{firstPhoto && (
+			<>
+				<img
+					id="n50ed-bg-a"
+					class="n50ed-bg-img is-visible"
+					src={firstPhoto.image}
+					alt=""
+					loading="eager"
+					decoding="async"
+				/>
+				<img
+					id="n50ed-bg-b"
+					class="n50ed-bg-img"
+					src={firstPhoto.image}
+					alt=""
+					loading="lazy"
+					decoding="async"
+				/>
+			</>
+		)}
+		<div class="n50ed-bg-veil"></div>
+	</div>
+
+	<div class="n50ed-inner">
+		<div class="n50ed-pinned" id="n50ed-pinned">
+			<!-- 上部見出し -->
+			<div class="n50ed-head">
+				<div class="n50ed-title-row">
+					<h2 class="n50ed-heading">
+						<span class="n50ed-phrase">ニコル・グループ</span>
+						<span class="n50ed-phrase">
+							<img
+								src="/images/50th/N50_logo_No_Name_mono_white.svg"
+								alt="50"
+								class="n50ed-inline-logo"
+							/>年の歩み
+						</span>
+					</h2>
+					<p class="n50ed-lead">
+						1977年の創業から50年。歩みと受賞歴を西暦でたどれます。
+					</p>
+				</div>
+			</div>
+
+			<!-- 左カラム（PC）／上段（スマホ）：2枚重ね写真ステージ＋PC左下オドメーター特大西暦 -->
+			<aside class="n50ed-stage-col" aria-label="年代写真ステージ">
+				<div class="n50ed-stage" id="n50ed-stage">
+					<div class="n50ed-frame">
+						{firstPhoto && (
+							<>
+								<img
+									id="n50ed-stage-img-a"
+									class="n50ed-stage-img is-visible"
+									src={firstPhoto.image}
+									alt={firstPhoto.imageAlt}
+									loading="eager"
+									decoding="async"
+								/>
+								<img
+									id="n50ed-stage-img-b"
+									class="n50ed-stage-img"
+									src={firstPhoto.image}
+									alt=""
+									loading="lazy"
+									decoding="async"
+								/>
+							</>
+						)}
+						<span class="n50ed-stage-brand" id="n50ed-stage-brand">
+							{firstPhoto?.brand || "NICOLE"}
+						</span>
+						<span class="n50ed-stage-count" id="n50ed-stage-count">
+							{firstPhoto?.year ?? 1977} · 01 / {String(photos.length).padStart(2, "0")}
+						</span>
+					</div>
+
+					<div class="n50ed-stage-meta">
+						<p class="n50ed-stage-cap" id="n50ed-stage-cap">
+							{firstPhoto?.title || ""}
+						</p>
+					</div>
+
+					<!-- PC左下デザイン要素：創業年＋オドメーター（機械式ドラムロール）特大西暦 -->
+					<div class="n50ed-big-year-wrap" aria-hidden="true">
+						<span class="n50ed-big-year-era" id="n50ed-big-year-era">創業元年</span>
+						<div class="n50ed-big-year" id="n50ed-big-year">
+							{initDigits.map((d, di) => (
+								<span class="n50ed-odo-slot">
+									<span
+										class="n50ed-odo-strip"
+										data-odo-digit={String(di)}
+										style={`transform: translate3d(0, ${-((10 + d) * 100) / 30}%, 0);`}
+									>
+										{digitStrip.map((n) => (
+											<span class="n50ed-odo-num">{n}</span>
+										))}
+									</span>
+								</span>
+							))}
+						</div>
+					</div>
+				</div>
+			</aside>
+		</div>
+
+		<!-- 右カラム（PC）／下段小窓（スマホ）：現在年フォーカス全西暦年表 -->
+		<div class="n50ed-list-shell">
+			<div class="n50ed-list-col" id="n50ed-list" tabindex="0" aria-label="1977年から2027年までの年表リスト">
+				{yearBlocks.map((block, bIdx) => (
+					<div
+						class:list={["n50ed-year-block", { "is-active-year": bIdx === 0 }]}
+						id={`n50ed-y-${block.year}`}
+						data-year={block.year}
+					>
+						<div class="n50ed-year-label">
+							<span class="n50ed-year-num">{block.year}</span>
+						</div>
+
+						<div class="n50ed-events">
+							{block.events.map((ev) => {
+								const hasPhoto = typeof ev.photoIdx === "number";
+								return (
+									<article
+										class:list={[
+											"n50ed-event",
+											{
+												"has-photo": hasPhoto,
+												"is-award": ev.isAward,
+												"is-top-award": ev.isAward && ev.awardTier === "top",
+												"is-current": ev.photoIdx === 0,
+											},
+										]}
+										data-photo-idx={hasPhoto ? String(ev.photoIdx) : undefined}
+									>
+										<div class="n50ed-event-head">
+											<span class="n50ed-brand">{ev.brand}</span>
+											{ev.isAward && (
+												<span class:list={["n50ed-award-pill", { "is-top": ev.awardTier === "top" }]}>
+													AWARD
+												</span>
+											)}
+											{hasPhoto && (
+												<span class="n50ed-photo-dot" title="写真あり" aria-hidden="true">
+													<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+														<path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
+														<circle cx="12" cy="13" r="4" />
+													</svg>
+												</span>
+											)}
+										</div>
+
+										<p class="n50ed-event-title">{ev.title}</p>
+									</article>
+								);
+							})}
+						</div>
+					</div>
+				))}
+			</div>
+		</div>
+
+		<!-- 最下部：西暦目盛り＆赤い進捗スライダーライン -->
+		<div class="n50ed-ruler" aria-label="西暦タイムライン">
+			<div class="n50ed-ticks" id="n50ed-ticks">
+				{rulerYears.map((yr, idx) => (
+					<button
+						type="button"
+						data-jump-year={String(yr)}
+						class:list={["n50ed-tick", { "is-on": idx === 0 }]}
+					>
+						{yr}
+					</button>
+				))}
+			</div>
+			<input
+				type="range"
+				id="n50ed-range"
+				class="n50ed-range"
+				min="0"
+				max="1000"
+				value="0"
+				aria-label="年表の西暦を選ぶ"
+			/>
+		</div>
+	</div>
+</div>
+
+<script>
+	{
+		const root = document.getElementById("n50ed-root");
+		const stageImgA = document.getElementById("n50ed-stage-img-a") as HTMLImageElement | null;
+		const stageImgB = document.getElementById("n50ed-stage-img-b") as HTMLImageElement | null;
+		const bgImgA = document.getElementById("n50ed-bg-a") as HTMLImageElement | null;
+		const bgImgB = document.getElementById("n50ed-bg-b") as HTMLImageElement | null;
+		const stageBrand = document.getElementById("n50ed-stage-brand");
+		const stageCount = document.getElementById("n50ed-stage-count");
+		const stageCap = document.getElementById("n50ed-stage-cap");
+		const bigYearEl = document.getElementById("n50ed-big-year");
+		const bigYearEraEl = document.getElementById("n50ed-big-year-era");
+		const list = document.getElementById("n50ed-list");
+		const ticks = document.getElementById("n50ed-ticks");
+		const range = document.getElementById("n50ed-range") as HTMLInputElement | null;
+
+		if (root && stageImgA && stageImgB && stageBrand && stageCount && stageCap && list && ticks && range) {
+			interface PhotoData {
+				year: number;
+				eraLabel: string;
+				brand: string;
+				title: string;
+				image: string;
+				imageAlt: string;
+			}
+			const photos: PhotoData[] = JSON.parse(root.dataset.photos || "[]");
+			const photoEvents = Array.from(list.querySelectorAll<HTMLElement>("[data-photo-idx]"));
+			const yearBlocksEl = Array.from(list.querySelectorAll<HTMLElement>(".n50ed-year-block"));
+			const tickButtons = Array.from(ticks.querySelectorAll<HTMLButtonElement>("[data-jump-year]"));
+			const tickYears = tickButtons.map((b) => Number(b.dataset.jumpYear || "1977"));
+			const odoStrips = bigYearEl
+				? Array.from(bigYearEl.querySelectorAll<HTMLElement>("[data-odo-digit]"))
+				: [];
+			const foundedYear = 1977;
+
+			if (photos.length > 0 && photoEvents.length > 0) {
+				let currentIdx = 0;
+				let currentDisplayYear = photos[0].year;
+				let activeBlockEl: HTMLElement | null = yearBlocksEl[0] || null;
+				let rangeDragging = false;
+				let usingLayerA = true;
+				let usingBgA = true;
+				let stageToken = 0;
+				const totalStr = String(photos.length).padStart(2, "0");
+
+				// オドメーター（本物の機械式ドラム式ロール：9→0 / 0→9 も一方向シームレス回転）
+				const odoResetTimers: Array<number | null> = [null, null, null, null];
+				const odoCurrentSlot: number[] = String(currentDisplayYear)
+					.padStart(4, "0")
+					.split("")
+					.map((c) => 10 + Number(c));
+
+				const setOdoTransform = (strip: HTMLElement, slotIdx: number, instant = false) => {
+					if (instant) {
+						strip.style.transition = "none";
+						strip.style.transform = `translate3d(0, ${-(slotIdx * 100) / 30}%, 0)`;
+						void strip.offsetWidth;
+						strip.style.transition = "";
+					} else {
+						strip.style.transform = `translate3d(0, ${-(slotIdx * 100) / 30}%, 0)`;
+					}
+				};
+
+				const setBigYear = (yr: number) => {
+					if (yr === currentDisplayYear) return;
+					const prevYr = currentDisplayYear;
+					const forward = yr > prevYr;
+					currentDisplayYear = yr;
+
+					if (odoStrips.length === 4) {
+						const prevDigits = String(prevYr).padStart(4, "0").split("").map(Number);
+						const nextDigits = String(yr).padStart(4, "0").split("").map(Number);
+
+						nextDigits.forEach((nextD, i) => {
+							const prevD = prevDigits[i];
+							if (nextD === prevD) return;
+
+							const strip = odoStrips[i];
+							if (odoResetTimers[i] !== null) {
+								window.clearTimeout(odoResetTimers[i]!);
+								odoResetTimers[i] = null;
+							}
+							const homePrev = 10 + prevD;
+							if (odoCurrentSlot[i] !== homePrev) {
+								setOdoTransform(strip, homePrev, true);
+								odoCurrentSlot[i] = homePrev;
+							}
+
+							let targetSlot = 10 + nextD;
+							if (forward && nextD < prevD) {
+								targetSlot = 20 + nextD;
+							} else if (!forward && nextD > prevD) {
+								targetSlot = nextD;
+							}
+
+							setOdoTransform(strip, targetSlot, false);
+							odoCurrentSlot[i] = targetSlot;
+
+							if (targetSlot < 10 || targetSlot >= 20) {
+								const homeNext = 10 + nextD;
+								odoResetTimers[i] = window.setTimeout(() => {
+									setOdoTransform(strip, homeNext, true);
+									odoCurrentSlot[i] = homeNext;
+									odoResetTimers[i] = null;
+								}, 380);
+							}
+						});
+					}
+
+					if (bigYearEraEl) {
+						bigYearEraEl.textContent =
+							yr <= foundedYear ? "創業元年" : `創業 ${yr - foundedYear} 年`;
+					}
+
+					let nearestIdx = 0;
+					let minDiff = Infinity;
+					for (let k = 0; k < tickYears.length; k++) {
+						const diff = Math.abs(tickYears[k] - yr);
+						if (diff < minDiff) {
+							minDiff = diff;
+							nearestIdx = k;
+						}
+					}
+					tickButtons.forEach((b, k) => b.classList.toggle("is-on", k === nearestIdx));
+				};
+
+				// 2枚重ねクロスフェード（暗転ゼロで滑らかに溶け込む写真切り替え）
+				const setStage = (idx: number) => {
+					if (idx === currentIdx || idx < 0 || idx >= photos.length) return;
+					currentIdx = idx;
+					const p = photos[idx];
+					const token = ++stageToken;
+
+					stageBrand.textContent = p.brand;
+					stageCount.textContent = `${p.year} · ${String(idx + 1).padStart(2, "0")} / ${totalStr}`;
+					stageCap.textContent = p.title;
+
+					const nextImg = usingLayerA ? stageImgB : stageImgA;
+					const prevImg = usingLayerA ? stageImgA : stageImgB;
+					const commitCrossfade = () => {
+						if (token !== stageToken) return;
+						nextImg.classList.add("is-visible");
+						prevImg.classList.remove("is-visible");
+						usingLayerA = !usingLayerA;
+					};
+
+					nextImg.alt = p.imageAlt;
+					if (nextImg.getAttribute("src") === p.image && nextImg.complete) {
+						commitCrossfade();
+					} else {
+						nextImg.onload = commitCrossfade;
+						nextImg.src = p.image;
+						if (nextImg.complete) commitCrossfade();
+					}
+
+					// 背景ぼかしレイヤーも2枚重ねでクロスフェード
+					if (bgImgA && bgImgB) {
+						const nextBg = usingBgA ? bgImgB : bgImgA;
+						const prevBg = usingBgA ? bgImgA : bgImgB;
+						nextBg.src = p.image;
+						nextBg.classList.add("is-visible");
+						prevBg.classList.remove("is-visible");
+						usingBgA = !usingBgA;
+					}
+
+					photoEvents.forEach((el) => {
+						el.classList.toggle("is-current", Number(el.dataset.photoIdx) === idx);
+					});
+				};
+
+				// 各目盛り西暦の実際のスクロール位置を計測（1:1マッピング）
+				const tickTargets = tickYears.map((ty) => {
+					const exact = document.getElementById(`n50ed-y-${ty}`);
+					if (exact) return exact;
+					return yearBlocksEl.reduce((prev, curr) => {
+						const pDiff = Math.abs(Number(prev.dataset.year || 0) - ty);
+						const cDiff = Math.abs(Number(curr.dataset.year || 0) - ty);
+						return cDiff < pDiff ? curr : prev;
+					});
+				});
+
+				let tickScrollYs: number[] = [];
+				const measureTicks = () => {
+					const maxScroll = Math.max(1, list.scrollHeight - list.clientHeight);
+					const listTop = list.getBoundingClientRect().top;
+					tickScrollYs = tickTargets.map((el, idx) => {
+						if (idx === 0) return 0;
+						if (idx === tickTargets.length - 1) return maxScroll;
+						const y = list.scrollTop + (el.getBoundingClientRect().top - listTop) - 8;
+						return Math.max(0, Math.min(maxScroll, y));
+					});
+				};
+				measureTicks();
+				window.addEventListener("resize", measureTicks, { passive: true });
+
+				const scrollTopToRatio = (st: number): number => {
+					const count = tickScrollYs.length;
+					if (count < 2) return 0;
+					if (st <= tickScrollYs[0]) return 0;
+					if (st >= tickScrollYs[count - 1]) return 1;
+					const segs = count - 1;
+					for (let k = 0; k < segs; k++) {
+						const y0 = tickScrollYs[k];
+						const y1 = tickScrollYs[k + 1];
+						if (st <= y1) {
+							const span = Math.max(1, y1 - y0);
+							return (k + (st - y0) / span) / segs;
+						}
+					}
+					return 1;
+				};
+
+				const ratioToScrollTop = (ratio: number): number => {
+					const count = tickScrollYs.length;
+					if (count < 2) return 0;
+					const clamped = Math.max(0, Math.min(1, ratio));
+					const segs = count - 1;
+					const scaled = clamped * segs;
+					const k = Math.min(segs - 1, Math.floor(scaled));
+					const frac = scaled - k;
+					return tickScrollYs[k] + frac * (tickScrollYs[k + 1] - tickScrollYs[k]);
+				};
+
+				const updateProgressBar = () => {
+					const ratio = scrollTopToRatio(list.scrollTop);
+					if (!rangeDragging) {
+						range.value = String(Math.round(ratio * 1000));
+					}
+					range.style.setProperty("--p", `${ratio * 100}%`);
+				};
+
+				let ticking = false;
+				const updateFromScroll = () => {
+					ticking = false;
+					const listRect = list.getBoundingClientRect();
+					const maxScroll = Math.max(1, list.scrollHeight - list.clientHeight);
+					const scrollRatio = Math.min(1, Math.max(0, list.scrollTop / maxScroll));
+
+					const endBlend = Math.max(0, Math.min(1, (scrollRatio - 0.78) / 0.22));
+					const offsetInList = 48 + endBlend * Math.max(0, list.clientHeight - 88);
+					const triggerY = listRect.top + offsetInList;
+					const atBottom = maxScroll - list.scrollTop <= 4;
+
+					let bestIdx = 0;
+					for (let i = 0; i < photoEvents.length; i++) {
+						const rect = photoEvents[i].getBoundingClientRect();
+						if (rect.top <= triggerY) {
+							bestIdx = Number(photoEvents[i].dataset.photoIdx || "0");
+						} else {
+							break;
+						}
+					}
+					setStage(bestIdx);
+
+					let activeYear = photos[bestIdx]?.year ?? foundedYear;
+					let nextActiveBlock = yearBlocksEl[0] || null;
+					if (atBottom && yearBlocksEl.length > 0) {
+						nextActiveBlock = yearBlocksEl[yearBlocksEl.length - 1];
+						activeYear = Number(nextActiveBlock.dataset.year || activeYear);
+					} else {
+						for (let i = 0; i < yearBlocksEl.length; i++) {
+							const rect = yearBlocksEl[i].getBoundingClientRect();
+							if (rect.top <= triggerY) {
+								activeYear = Number(yearBlocksEl[i].dataset.year || activeYear);
+								nextActiveBlock = yearBlocksEl[i];
+							} else {
+								break;
+							}
+						}
+					}
+					if (nextActiveBlock && nextActiveBlock !== activeBlockEl) {
+						activeBlockEl?.classList.remove("is-active-year");
+						nextActiveBlock.classList.add("is-active-year");
+						activeBlockEl = nextActiveBlock;
+					}
+
+					setBigYear(activeYear);
+					updateProgressBar();
+				};
+
+				const onScroll = () => {
+					if (!ticking) {
+						ticking = true;
+						requestAnimationFrame(updateFromScroll);
+					}
+				};
+
+				list.addEventListener("scroll", onScroll, { passive: true });
+
+				range.addEventListener("input", () => {
+					rangeDragging = true;
+					const p = Number(range.value) / 1000;
+					list.scrollTop = ratioToScrollTop(p);
+					range.style.setProperty("--p", `${p * 100}%`);
+					updateFromScroll();
+				});
+
+				const endRangeDrag = () => {
+					rangeDragging = false;
+					updateFromScroll();
+				};
+				range.addEventListener("change", endRangeDrag);
+				range.addEventListener("pointerup", endRangeDrag);
+
+				ticks.addEventListener("click", (e) => {
+					const btn = (e.target as HTMLElement | null)?.closest<HTMLButtonElement>("[data-jump-year]");
+					if (!btn) return;
+					const idx = tickButtons.indexOf(btn);
+					if (idx < 0 || idx >= tickScrollYs.length) return;
+					list.scrollTo({ top: tickScrollYs[idx], behavior: "smooth" });
+				});
+
+				photoEvents.forEach((el) => {
+					const idx = Number(el.dataset.photoIdx || "0");
+					el.addEventListener("click", () => {
+						setStage(idx);
+						if (photos[idx]) setBigYear(photos[idx].year);
+					});
+					el.addEventListener("mouseenter", () => {
+						if (window.innerWidth > 960) {
+							setStage(idx);
+							if (photos[idx]) setBigYear(photos[idx].year);
+						}
+					});
+				});
+
+				updateFromScroll();
+			}
+		}
+	}
+</script>
+
+<style>
+	.n50ed-wrap {
+		--n50ed-bg: #0a0b0d;
+		--n50ed-surface: #17181c;
+		--n50ed-ink: #f3f2ee;
+		--n50ed-soft: #a3a29c;
+		--n50ed-muted: #6f6e69;
+		--n50ed-line: rgba(255, 255, 255, 0.12);
+		--n50ed-red: #e2231a;
+		--n50ed-gold: #d7b665;
+		--n50ed-container: 1440px;
+		--n50ed-pad: 40px;
+		--n50ed-panel-h: clamp(480px, 66vh, 640px);
+		position: relative;
+		overflow: hidden;
+		background: var(--n50ed-bg);
+		color: var(--n50ed-ink);
+		padding-block: clamp(72px, 8.5vw, 110px);
+		scroll-margin-top: 72px;
+	}
+
+	/* ぼかしありの漆黒背景レイヤー（2枚重ねクロスフェード） */
+	.n50ed-bg-layer {
+		position: absolute;
+		inset: 0;
+		z-index: 0;
+		pointer-events: none;
+		overflow: hidden;
+	}
+
+	.n50ed-bg-img {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+		transform: scale(1.18);
+		filter: blur(64px) saturate(0.55) brightness(0.45);
+		opacity: 0;
+		transition: opacity 0.65s ease;
+	}
+
+	.n50ed-bg-img.is-visible {
+		opacity: 0.45;
+	}
+
+	.n50ed-bg-veil {
+		position: absolute;
+		inset: 0;
+		background: radial-gradient(
+			ellipse 82% 72% at 28% 44%,
+			rgba(12, 13, 16, 0.42) 0%,
+			rgba(9, 10, 12, 0.86) 68%,
+			rgba(7, 8, 10, 0.96) 100%
+		);
+	}
+
+	.n50ed-wrap *,
+	.n50ed-wrap *::before,
+	.n50ed-wrap *::after {
+		box-sizing: border-box;
+		min-width: 0;
+	}
+
+	.n50ed-inner {
+		position: relative;
+		z-index: 1;
+		width: 100%;
+		max-width: var(--n50ed-container);
+		margin-inline: auto;
+		padding-inline: var(--n50ed-pad);
+		display: grid;
+		grid-template-columns: minmax(0, 46%) minmax(0, 54%);
+		column-gap: clamp(32px, 4.5vw, 64px);
+		align-items: start;
+	}
+
+	.n50ed-pinned {
+		display: contents;
+	}
+
+	/* 上部見出し */
+	.n50ed-head {
+		grid-column: 1 / -1;
+		padding-bottom: 24px;
+		margin-bottom: 36px;
+		border-bottom: 1px solid var(--n50ed-line);
+	}
+
+	.n50ed-title-row {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: flex-end;
+		justify-content: space-between;
+		gap: 12px 32px;
+	}
+
+	.n50ed-heading {
+		margin: 0 !important;
+		font-size: clamp(28px, 3.6vw, 42px);
+		font-weight: 600;
+		line-height: 1.35;
+		letter-spacing: 0.02em;
+		color: var(--n50ed-ink);
+	}
+
+	.n50ed-phrase {
+		display: inline-block;
+		white-space: nowrap;
+	}
+
+	.n50ed-inline-logo {
+		display: inline-block;
+		height: 1.18em;
+		width: auto;
+		vertical-align: -0.14em;
+		margin-inline: 0.08em 0.2em;
+	}
+
+	.n50ed-lead {
+		margin: 0;
+		font-size: 14px;
+		line-height: 1.6;
+		color: var(--n50ed-soft);
+	}
+
+	/* 最下部：西暦目盛り＆赤い進捗スライダー */
+	.n50ed-ruler {
+		grid-column: 1 / -1;
+		width: 100%;
+		margin-top: 24px;
+	}
+
+	.n50ed-ticks {
+		display: flex;
+		justify-content: space-between;
+		align-items: baseline;
+		margin-bottom: 2px;
+	}
+
+	.n50ed-tick {
+		all: unset;
+		cursor: pointer;
+		padding: 2px 2px 4px;
+		font-family: "Barlow Condensed", "Helvetica Neue", Helvetica, sans-serif;
+		font-size: clamp(14px, 1.4vw, 18px);
+		font-weight: 700;
+		font-variant-numeric: tabular-nums;
+		letter-spacing: 0.03em;
+		color: var(--n50ed-muted);
+		transition: color 0.18s ease;
+	}
+
+	.n50ed-tick:hover,
+	.n50ed-tick.is-on {
+		color: var(--n50ed-ink);
+	}
+
+	.n50ed-range {
+		-webkit-appearance: none;
+		appearance: none;
+		width: 100%;
+		height: 20px;
+		background: transparent;
+		margin: 0;
+		padding: 0;
+		border: 0;
+		cursor: grab;
+	}
+
+	.n50ed-range:active {
+		cursor: grabbing;
+	}
+
+	.n50ed-range::-webkit-slider-runnable-track {
+		height: 2px;
+		background: linear-gradient(90deg, var(--n50ed-red) var(--p, 0%), var(--n50ed-line) var(--p, 0%));
+	}
+
+	.n50ed-range::-moz-range-track {
+		height: 2px;
+		background: var(--n50ed-line);
+	}
+
+	.n50ed-range::-moz-range-progress {
+		height: 2px;
+		background: var(--n50ed-red);
+	}
+
+	.n50ed-range::-webkit-slider-thumb {
+		-webkit-appearance: none;
+		width: 14px;
+		height: 14px;
+		border-radius: 50%;
+		background: var(--n50ed-ink);
+		border: 3px solid var(--n50ed-red);
+		margin-top: -6px;
+		transition: transform 0.15s ease;
+	}
+
+	.n50ed-range:hover::-webkit-slider-thumb {
+		transform: scale(1.18);
+	}
+
+	.n50ed-range::-moz-range-thumb {
+		width: 8px;
+		height: 8px;
+		border-radius: 50%;
+		background: var(--n50ed-ink);
+		border: 3px solid var(--n50ed-red);
+	}
+
+	/* 左カラム：写真ステージ（2枚重ねクロスフェード） */
+	.n50ed-stage-col {
+		grid-column: 1;
+	}
+
+	.n50ed-stage {
+		display: flex;
+		flex-direction: column;
+		gap: 14px;
+		height: var(--n50ed-panel-h);
+	}
+
+	.n50ed-frame {
+		position: relative;
+		width: 100%;
+		aspect-ratio: 16 / 10;
+		max-height: clamp(220px, 38vh, 380px);
+		background: var(--n50ed-surface);
+		border: 1px solid rgba(255, 255, 255, 0.12);
+		border-radius: 4px;
+		overflow: hidden;
+	}
+
+	.n50ed-stage-img {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+		display: block;
+		opacity: 0;
+		transition: opacity 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+	}
+
+	.n50ed-stage-img.is-visible {
+		opacity: 1;
+	}
+
+	.n50ed-stage-brand {
+		position: absolute;
+		top: 12px;
+		left: 12px;
+		z-index: 2;
+		padding: 3px 9px;
+		background: rgba(7, 8, 10, 0.85);
+		border: 1px solid rgba(255, 255, 255, 0.2);
+		border-radius: 0;
+		font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+		font-size: 10px;
+		font-weight: 700;
+		letter-spacing: 0.1em;
+		text-transform: uppercase;
+		color: #f2f3f6;
+		line-height: 1.3;
+	}
+
+	.n50ed-stage-count {
+		position: absolute;
+		right: 12px;
+		bottom: 10px;
+		z-index: 2;
+		padding: 2px 7px;
+		background: rgba(7, 8, 10, 0.65);
+		font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+		font-size: 11px;
+		font-weight: 700;
+		font-variant-numeric: tabular-nums;
+		letter-spacing: 0.08em;
+		color: rgba(243, 242, 238, 0.9);
+	}
+
+	.n50ed-stage-meta {
+		display: block;
+	}
+
+	.n50ed-stage-cap {
+		margin: 0;
+		font-size: 14px;
+		line-height: 1.6;
+		font-weight: 500;
+		color: var(--n50ed-ink);
+	}
+
+	/* PC左下デザイン要素：創業年＋オドメーター（機械式ロール）特大西暦 */
+	.n50ed-big-year-wrap {
+		margin-top: auto;
+		padding-top: clamp(20px, 3vh, 36px);
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 8px;
+		user-select: none;
+	}
+
+	.n50ed-big-year-era {
+		font-size: 13px;
+		font-weight: 600;
+		letter-spacing: 0.08em;
+		color: var(--n50ed-soft);
+		line-height: 1.2;
+	}
+
+	.n50ed-big-year {
+		display: inline-flex;
+		align-items: flex-start;
+		font-family: "Barlow Condensed", "Helvetica Neue", Helvetica, sans-serif;
+		font-size: clamp(52px, min(9.5vw, 12.5vh), 148px);
+		font-weight: 700;
+		font-variant-numeric: tabular-nums;
+		line-height: 0.92;
+		letter-spacing: -0.02em;
+		color: rgba(243, 242, 238, 0.22);
+	}
+
+	.n50ed-odo-slot {
+		display: inline-block;
+		height: 0.92em;
+		overflow: hidden;
+	}
+
+	.n50ed-odo-strip {
+		display: flex;
+		flex-direction: column;
+		transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+		will-change: transform;
+	}
+
+	.n50ed-odo-num {
+		display: block;
+		height: 0.92em;
+		line-height: 0.92;
+	}
+
+	/* 右カラム：現在年フォーカス全西暦縦年表 */
+	.n50ed-list-shell {
+		grid-column: 2;
+		position: relative;
+	}
+
+	.n50ed-list-col {
+		display: flex;
+		flex-direction: column;
+		max-height: var(--n50ed-panel-h);
+		overflow-y: auto;
+		overscroll-behavior-y: auto;
+		padding-right: 16px;
+		padding-bottom: 44px;
+		scrollbar-width: thin;
+		scrollbar-color: rgba(255, 255, 255, 0.2) transparent;
+		-webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 calc(100% - 48px), transparent 100%);
+		mask-image: linear-gradient(to bottom, #000 0%, #000 calc(100% - 48px), transparent 100%);
+	}
+
+	.n50ed-list-col::-webkit-scrollbar {
+		width: 4px;
+	}
+
+	.n50ed-list-col::-webkit-scrollbar-track {
+		background: transparent;
+	}
+
+	.n50ed-list-col::-webkit-scrollbar-thumb {
+		background: rgba(255, 255, 255, 0.2);
+		border-radius: 9999px;
+	}
+
+	.n50ed-list-col::-webkit-scrollbar-thumb:hover {
+		background: rgba(226, 35, 26, 0.7);
+	}
+
+	.n50ed-year-block {
+		display: grid;
+		grid-template-columns: 76px minmax(0, 1fr);
+		gap: 20px;
+		align-items: start;
+		padding: 18px 0;
+		border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+		scroll-margin-top: 96px;
+		opacity: 0.56;
+		transition: opacity 0.26s ease;
+	}
+
+	.n50ed-year-block:hover {
+		opacity: 0.86;
+	}
+
+	.n50ed-year-block.is-active-year {
+		opacity: 1;
+	}
+
+	.n50ed-year-block:first-child {
+		padding-top: 4px;
+	}
+
+	.n50ed-year-label {
+		padding-top: 0;
+		line-height: 1;
+	}
+
+	.n50ed-year-num {
+		display: block;
+		font-family: "Barlow Condensed", "Helvetica Neue", Helvetica, sans-serif;
+		font-size: 26px;
+		font-weight: 700;
+		font-variant-numeric: tabular-nums;
+		line-height: 0.84;
+		color: rgba(243, 242, 238, 0.55);
+		letter-spacing: 0.01em;
+		transition: color 0.22s ease;
+	}
+
+	.n50ed-year-block.is-active-year .n50ed-year-num {
+		color: var(--n50ed-ink);
+	}
+
+	.n50ed-events {
+		display: flex;
+		flex-direction: column;
+		gap: 14px;
+	}
+
+	.n50ed-event {
+		padding: 6px 10px;
+		margin: -6px -10px;
+		border-radius: 4px;
+		transition: background 0.18s ease;
+	}
+
+	.n50ed-event.has-photo {
+		cursor: pointer;
+	}
+
+	.n50ed-event.has-photo:hover {
+		background: rgba(255, 255, 255, 0.04);
+	}
+
+	.n50ed-event.is-current {
+		background: rgba(255, 255, 255, 0.06);
+	}
+
+	.n50ed-event-head {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 6px;
+		margin-bottom: 5px;
+	}
+
+	.n50ed-brand {
+		display: inline-block;
+		padding: 2px 7px;
+		border-radius: 0;
+		border: 1px solid rgba(255, 255, 255, 0.15);
+		background: rgba(255, 255, 255, 0.04);
+		font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+		font-size: 10px;
+		font-weight: 700;
+		letter-spacing: 0.08em;
+		color: var(--n50ed-soft);
+		line-height: 1.25;
+	}
+
+	.n50ed-award-pill {
+		display: inline-block;
+		padding: 2px 6px;
+		border-radius: 0;
+		font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+		font-size: 10px;
+		font-weight: 700;
+		letter-spacing: 0.08em;
+		color: var(--n50ed-soft);
+		background: rgba(255, 255, 255, 0.05);
+		line-height: 1.25;
+	}
+
+	.n50ed-award-pill.is-top {
+		color: var(--n50ed-gold);
+		background: rgba(215, 182, 101, 0.12);
+	}
+
+	.n50ed-photo-dot {
+		margin-left: auto;
+		display: inline-flex;
+		align-items: center;
+		color: var(--n50ed-muted);
+		transition: color 0.18s ease;
+	}
+
+	.n50ed-photo-dot svg {
+		width: 15px;
+		height: 15px;
+		display: block;
+	}
+
+	.n50ed-event.is-current .n50ed-photo-dot {
+		color: var(--n50ed-ink);
+	}
+
+	.n50ed-event-title {
+		margin: 0;
+		font-size: 14px;
+		line-height: 1.6;
+		color: var(--n50ed-ink);
+		white-space: pre-line;
+	}
+
+	.n50ed-event.is-award:not(.is-top-award) .n50ed-event-title {
+		color: var(--n50ed-soft);
+		font-size: 13.5px;
+	}
+
+	.n50ed-event.is-top-award .n50ed-event-title {
+		font-weight: 600;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.n50ed-odo-strip,
+		.n50ed-stage-img,
+		.n50ed-bg-img,
+		.n50ed-year-block {
+			transition: none !important;
+		}
+	}
+
+	@media (max-width: 1024px) {
+		.n50ed-wrap {
+			--n50ed-pad: 24px;
+		}
+	}
+
+	@media (max-width: 960px) {
+		.n50ed-wrap {
+			scroll-margin-top: 60px;
+		}
+
+		.n50ed-inner {
+			display: block;
+		}
+
+		.n50ed-pinned {
+			display: block;
+			position: static;
+			background: transparent;
+			padding-bottom: 26px;
+			border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+		}
+
+		.n50ed-head {
+			padding-bottom: 14px;
+			margin-bottom: 28px;
+		}
+
+		.n50ed-ruler {
+			margin-top: 14px;
+		}
+
+		.n50ed-lead {
+			display: none;
+		}
+
+		.n50ed-stage-col {
+			position: static;
+		}
+
+		.n50ed-stage {
+			gap: 0;
+			height: auto;
+		}
+
+		.n50ed-stage-meta,
+		.n50ed-big-year-wrap {
+			display: none;
+		}
+
+		.n50ed-frame {
+			width: 100%;
+			max-width: 560px;
+			margin-inline: auto;
+			aspect-ratio: 16 / 10;
+			height: auto;
+			max-height: clamp(220px, 38svh, 350px);
+		}
+
+		.n50ed-list-shell {
+			position: relative;
+			padding: 16px 0 0;
+			overflow: hidden;
+		}
+
+		.n50ed-list-col {
+			height: clamp(320px, 46svh, 420px);
+			max-height: none;
+			overflow-y: auto;
+			padding-top: 6px;
+			padding-right: 10px;
+			padding-bottom: 32px;
+			-webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 calc(100% - 36px), transparent 100%);
+			mask-image: linear-gradient(to bottom, #000 0%, #000 calc(100% - 36px), transparent 100%);
+		}
+	}
+
+	@media (max-width: 640px) {
+		.n50ed-wrap {
+			--n50ed-pad: 20px;
+		}
+
+		.n50ed-heading {
+			font-size: clamp(22px, 6.2vw, 28px);
+			line-height: 1.4;
+		}
+
+		.n50ed-tick {
+			font-size: 14px;
+		}
+
+		.n50ed-year-block {
+			grid-template-columns: 48px minmax(0, 1fr);
+			gap: 10px;
+			padding: 12px 0;
+		}
+
+		.n50ed-year-num {
+			font-size: 20px;
+		}
+
+		.n50ed-events {
+			gap: 10px;
+		}
+
+		.n50ed-event {
+			padding: 6px 8px;
+			margin: -6px -8px;
+		}
+
+		.n50ed-event-title {
+			font-size: 13px;
+			line-height: 1.5;
+		}
+	}
+
+	@media (max-width: 480px) {
+		.n50ed-wrap {
+			--n50ed-pad: 16px;
+		}
+	}
+</style>

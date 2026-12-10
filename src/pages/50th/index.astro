@@ -2,7 +2,7 @@
 // src/pages/50th/index.astro
 // ニコル・グループ 50周年特設トップページ（明るい紅白×シャンパンゴールド祝祭仕様）
 import NicoleLayout from "../../layouts/NicoleLayout.astro";
-import Nicole50TimelineEmbed from "../../components/Nicole50TimelineEmbed.astro";
+import Nicole50EditorialTimeline from "../../components/Nicole50EditorialTimeline.astro";
 import { getEmDashCollection, getTermsForEntries } from "emdash";
 import { env } from "cloudflare:workers";
 import topData from "../../data/nicole50-top.json";
@@ -186,7 +186,7 @@ const navItems = [
 			rel="stylesheet"
 		/>
 	</Fragment>
-	<div class="n50-top">
+	<div class="n50-top" id="n50-top">
 		<!-- 画面全体のクラッカー紙吹雪オーバーレイ（クイズ正解・お祝いボタン用） -->
 		<canvas id="n50-burst-canvas" class="n50-burst-canvas" aria-hidden="true"></canvas>
 
@@ -319,20 +319,73 @@ const navItems = [
 			</div>
 		</section>
 
-		<!-- ページ内ジャンプナビ -->
-		<nav class="n50-subnav" aria-label="50周年特設ページ内ナビゲーション">
-			<div class="n50-container">
-				<ul class="n50-subnav-list">
+		<!-- ページ内ジャンプナビ（PC/タブレット：sticky 1行固定 ／ スマホ：1行スリムバー sticky＋タップ開閉2列メニュー） -->
+		<div class="n50-subnav-sentinel" id="n50-subnav-sentinel" aria-hidden="true"></div>
+		<nav class="n50-subnav" id="n50-subnav" aria-label="50周年特設ページ内ナビゲーション">
+			<div class="n50-container n50-subnav-inner">
+				<a href="#n50-top" class="n50-subnav-brand" aria-label="50周年特設ページトップへ">
+					<img
+						src="/images/50th/logo/N50_logo_No_Name_pos.svg"
+						alt="NICOLE 50th"
+						width="36"
+						height="21"
+						class="n50-subnav-logo"
+					/>
+				</a>
+				<ul class="n50-subnav-list" id="n50-subnav-list">
 					{navItems.map((item) => (
 						<li>
-							<a href={item.href} class="n50-subnav-link">
-								{item.label}
+							<a href={item.href} class="n50-subnav-link" data-section-id={item.href.slice(1)}>
+								<span>{item.label}</span>
 							</a>
 						</li>
 					))}
 				</ul>
+				<a href="#n50-top" class="n50-subnav-top-btn" aria-label="ページの先頭へ戻る" title="トップへ戻る">
+					<svg class="n50-top-arrow-icon" viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+						<path d="M8 13V3M3.5 7.5L8 3l4.5 4.5" />
+					</svg>
+				</a>
+
+				<!-- スマホ専用アクション（768px以下のみ表示：メニュー開閉＋トップへ戻るアイコン） -->
+				<div class="n50-mobile-sticky-actions">
+					<button
+						type="button"
+						class="n50-mobile-sticky-toggle"
+						id="n50-mobile-sticky-toggle"
+						aria-expanded="false"
+						aria-controls="n50-mobile-sticky-drawer"
+					>
+						<span class="n50-mobile-sticky-current" id="n50-mobile-sticky-current">ページ内メニュー</span>
+						<svg class="n50-mobile-sticky-chevron" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+							<path d="M4 6l4 4 4-4" />
+						</svg>
+					</button>
+					<a href="#n50-top" class="n50-mobile-top-icon" aria-label="ページの先頭へ戻る" title="トップへ戻る">
+						<svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+							<path d="M8 13V3M3.5 7.5L8 3l4.5 4.5" />
+						</svg>
+					</a>
+				</div>
+			</div>
+
+			<!-- スマホ専用2列開閉ドロワー -->
+			<div class="n50-mobile-sticky-drawer" id="n50-mobile-sticky-drawer" hidden>
+				<ul class="n50-mobile-drawer-grid">
+					{navItems.map((item) => (
+						<li>
+							<a href={item.href} class="n50-mobile-drawer-link" data-section-id={item.href.slice(1)}>
+								<span>{item.label}</span>
+							</a>
+						</li>
+					))}
+				</ul>
+				<div class="n50-mobile-drawer-foot">
+					<a href="#n50-top" class="n50-mobile-drawer-top">ページの先頭へ戻る</a>
+				</div>
 			</div>
 		</nav>
+		<div class="n50-mobile-sticky-backdrop" id="n50-mobile-sticky-backdrop" hidden aria-hidden="true"></div>
 
 		<!-- 代表のご挨拶（明るい白背景＋ゴールド装飾＋3枚フォトストリップ） -->
 		{topData.message.status === "live" && (
@@ -369,10 +422,10 @@ const navItems = [
 			</section>
 		)}
 
-		<!-- 50年の歩み（コンパクト横スクロール年表 埋め込みテスト） -->
+		<!-- 50年の歩み（エディトリアル2カラム年表：左固定写真ステージ × 右全西暦年表） -->
 		{topData.historyDigest.status === "live" && (
 			<section id="history" class="n50-section--history-embed">
-				<Nicole50TimelineEmbed />
+				<Nicole50EditorialTimeline />
 			</section>
 		)}
 
@@ -1289,7 +1342,12 @@ const navItems = [
 		} else if (sessionClicks > 20 && sessionClicks % 10 === 0) {
 			floatText = `✦ ${sessionClicks}連祝!! ✦`;
 			isGoldFloat = true;
-			if (cheerMsgEl) cheerMsgEl.textContent = `${sessionClicks}回のお祝い！まだまだ盛り上がります！`;
+			if (cheerMsgEl) {
+				cheerMsgEl.textContent =
+					sessionClicks > GOAL_CLICKS
+						? `${sessionClicks}回ものお祝い、本当にありがとうございます！`
+						: `${sessionClicks}回のお祝い！まだまだ盛り上がります！`;
+			}
 			fireStarmine([
 				{ x: 0.08, y: 0.52, count: 56, delay: 0 },
 				{ x: 0.92, y: 0.52, count: 56, delay: 120 },
@@ -1562,6 +1620,149 @@ const navItems = [
 		);
 
 		sections.forEach((sec) => sectionObserver.observe(sec));
+	}
+
+	// 9. サブメニュー sticky 固定連動（全画面共通 sticky ＋ スマホ1行スリム開閉メニュー）
+	const subnav = document.getElementById("n50-subnav");
+	const subnavSentinel = document.getElementById("n50-subnav-sentinel");
+	const mobileToggle = document.getElementById("n50-mobile-sticky-toggle") as HTMLButtonElement | null;
+	const mobileDrawer = document.getElementById("n50-mobile-sticky-drawer");
+	const mobileBackdrop = document.getElementById("n50-mobile-sticky-backdrop");
+	const mobileCurrentLabel = document.getElementById("n50-mobile-sticky-current");
+
+	if (subnav && subnavSentinel) {
+		const mobileMq = window.matchMedia("(max-width: 960px)");
+		let isStuck = false;
+		let drawerOpen = false;
+
+		const setDrawerOpen = (open: boolean) => {
+			if (!mobileToggle || !mobileDrawer || !mobileBackdrop) return;
+			drawerOpen = open;
+			mobileToggle.setAttribute("aria-expanded", open ? "true" : "false");
+			subnav.classList.toggle("is-drawer-open", open);
+			mobileDrawer.hidden = !open;
+			mobileBackdrop.hidden = !open;
+		};
+
+		const setStuckState = (stuck: boolean) => {
+			if (isStuck === stuck) return;
+			isStuck = stuck;
+			subnav.classList.toggle("is-stuck", stuck);
+			document.body.classList.toggle("n50-subnav-stuck", stuck);
+		};
+
+		if (typeof IntersectionObserver !== "undefined") {
+			const stickyObserver = new IntersectionObserver(
+				(entries) => {
+					const entry = entries[0];
+					if (!entry) return;
+					setStuckState(!entry.isIntersecting && entry.boundingClientRect.top <= 0);
+				},
+				{ threshold: 0 }
+			);
+			stickyObserver.observe(subnavSentinel);
+		} else {
+			const onScrollFallback = () => {
+				setStuckState(subnavSentinel.getBoundingClientRect().top <= 0);
+			};
+			window.addEventListener("scroll", onScrollFallback, { passive: true });
+			onScrollFallback();
+		}
+
+		mobileMq.addEventListener("change", () => {
+			if (!mobileMq.matches && drawerOpen) {
+				setDrawerOpen(false);
+			}
+		});
+
+		mobileToggle?.addEventListener("click", () => {
+			setDrawerOpen(!drawerOpen);
+		});
+
+		mobileBackdrop?.addEventListener("click", () => {
+			setDrawerOpen(false);
+		});
+
+		document.addEventListener("keydown", (e) => {
+			if (e.key === "Escape" && drawerOpen) {
+				setDrawerOpen(false);
+			}
+		});
+
+		// ドロワー内リンク・ロゴ・トップアイコンクリックでメニューを閉じる
+		subnav.querySelectorAll<HTMLAnchorElement>(".n50-mobile-sticky-drawer a, .n50-subnav-brand, .n50-mobile-top-icon").forEach((anchor) => {
+			anchor.addEventListener("click", () => {
+				if (drawerOpen) setDrawerOpen(false);
+			});
+		});
+
+		// 現在表示中のセクションに合わせてリンク＆スマホ現在地ラベルを更新
+		const allSubnavLinks = Array.from(
+			subnav.querySelectorAll<HTMLAnchorElement>(
+				".n50-subnav-link[data-section-id], .n50-mobile-drawer-link[data-section-id]"
+			)
+		);
+		const desktopLinks = Array.from(
+			subnav.querySelectorAll<HTMLAnchorElement>(".n50-subnav-link[data-section-id]")
+		);
+		const trackedSections = desktopLinks
+			.map((link) => {
+				const id = link.dataset.sectionId || "";
+				const el = id ? document.getElementById(id) : null;
+				const label = link.textContent?.trim() || "";
+				return el ? { id, el, label } : null;
+			})
+			.filter((item): item is { id: string; el: HTMLElement; label: string } => Boolean(item));
+
+		let currentActiveId = "";
+		const setActiveLink = (id: string) => {
+			if (currentActiveId === id) return;
+			currentActiveId = id;
+			allSubnavLinks.forEach((link) => {
+				const matched = link.dataset.sectionId === id;
+				link.classList.toggle("is-active", matched);
+				if (matched) {
+					link.setAttribute("aria-current", "location");
+				} else {
+					link.removeAttribute("aria-current");
+				}
+			});
+			if (mobileCurrentLabel) {
+				const found = trackedSections.find((s) => s.id === id);
+				mobileCurrentLabel.textContent = found ? found.label : "ページ内メニュー";
+			}
+		};
+
+		let spyTicking = false;
+		const updateActiveSection = () => {
+			spyTicking = false;
+			if (!isStuck) {
+				setActiveLink("");
+				return;
+			}
+			const offset = subnav.offsetHeight + 48;
+			let activeId = "";
+			for (const item of trackedSections) {
+				if (item.el.getBoundingClientRect().top <= offset) {
+					activeId = item.id;
+				} else {
+					break;
+				}
+			}
+			setActiveLink(activeId);
+		};
+
+		window.addEventListener(
+			"scroll",
+			() => {
+				if (!spyTicking) {
+					spyTicking = true;
+					window.requestAnimationFrame(updateActiveSection);
+				}
+			},
+			{ passive: true }
+		);
+		updateActiveSection();
 	}
 </script>
 
@@ -2301,12 +2502,67 @@ const navItems = [
 		.n50-ribbon-group { animation: none; }
 	}
 
-	/* ページ内ジャンプナビ */
-	.n50-subnav {
-		position: relative;
-		z-index: 2;
-		border-bottom: 1px solid var(--n50-border-light);
+	/* ページ内ジャンプナビ（PC/タブレット: sticky 1行固定 ／ スマホ: 1行スリムバー＋開閉） */
+	.n50-subnav-sentinel {
+		height: 18px;
 		background: #ffffff;
+		pointer-events: none;
+	}
+
+	.n50-subnav {
+		position: sticky;
+		top: 0;
+		z-index: 10005;
+		border-top: 1px solid #e4e7ec;
+		border-bottom: 1px solid #d8dce3;
+		background: #f5f6f8;
+		box-shadow: 0 2px 8px rgba(20, 22, 26, 0.04);
+		transition: background-color 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+	}
+
+	.n50-subnav.is-stuck {
+		background: rgba(255, 255, 255, 0.96);
+		backdrop-filter: blur(10px);
+		-webkit-backdrop-filter: blur(10px);
+		border-top-color: transparent;
+		border-bottom-color: rgba(20, 22, 26, 0.14);
+		box-shadow: 0 6px 22px rgba(0, 0, 0, 0.09);
+	}
+
+	.n50-subnav-inner {
+		display: grid;
+		grid-template-columns: 44px minmax(0, 1fr) 44px;
+		align-items: center;
+		gap: 12px;
+	}
+
+	.n50-subnav-brand {
+		display: inline-flex;
+		align-items: center;
+		justify-self: start;
+		text-decoration: none;
+		color: var(--n50-ink);
+		opacity: 0;
+		pointer-events: none;
+		transform: translateY(-4px);
+		transition: opacity 0.25s ease, transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+	}
+
+	.n50-subnav.is-stuck .n50-subnav-brand {
+		opacity: 1;
+		pointer-events: auto;
+		transform: translateY(0);
+	}
+
+	.n50-subnav-brand:hover {
+		opacity: 0.78;
+	}
+
+	.n50-subnav-logo {
+		display: block;
+		width: 36px;
+		height: auto;
+		flex-shrink: 0;
 	}
 
 	.n50-subnav-list {
@@ -2316,30 +2572,88 @@ const navItems = [
 		display: flex;
 		align-items: center;
 		justify-content: center;
-		gap: 4px;
-		overflow-x: auto;
-		scrollbar-width: none;
+		gap: 0;
+		flex: 1 1 auto;
+		min-width: 0;
 	}
 
-	.n50-subnav-list::-webkit-scrollbar {
-		display: none;
+	.n50-subnav-list li {
+		display: flex;
+		align-items: center;
+	}
+
+	.n50-subnav-list li + li::before {
+		content: "";
+		display: block;
+		width: 1px;
+		height: 14px;
+		background: rgba(20, 22, 26, 0.18);
+		flex-shrink: 0;
 	}
 
 	.n50-subnav-link {
 		display: block;
-		padding: 16px 15px;
-		font-size: 13px;
+		padding: 17px 18px;
+		font-size: 13.5px;
 		font-weight: 600;
-		color: var(--n50-ink-sec);
+		letter-spacing: 0.01em;
+		color: #262a31;
 		text-decoration: none;
 		white-space: nowrap;
-		border-bottom: 2px solid transparent;
+		border-bottom: 2.5px solid transparent;
 		transition: color 0.2s, border-color 0.2s;
 	}
 
-	.n50-subnav-link:hover {
-		color: var(--n50-ink);
+	.n50-subnav-link:hover,
+	.n50-subnav-link.is-active {
+		color: var(--n50-red);
 		border-bottom-color: var(--n50-red);
+	}
+
+	.n50-subnav-top-btn {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		justify-self: end;
+		width: 36px;
+		height: 36px;
+		border-radius: var(--n50-radius-action);
+		background: #f4f5f7;
+		color: var(--n50-ink);
+		text-decoration: none;
+		border: 1px solid rgba(20, 22, 26, 0.16);
+		opacity: 0;
+		pointer-events: none;
+		transform: translateY(-4px);
+		transition: opacity 0.25s ease, transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+	}
+
+	.n50-subnav.is-stuck .n50-subnav-top-btn {
+		opacity: 1;
+		pointer-events: auto;
+		transform: translateY(0);
+	}
+
+	.n50-top-arrow-icon {
+		flex-shrink: 0;
+	}
+
+	.n50-subnav-top-btn:hover {
+		background: var(--n50-ink);
+		border-color: var(--n50-ink);
+		color: #ffffff;
+	}
+
+	/* スマホ専用アクション＆開閉ドロワー（PC/タブレットでは非表示） */
+	.n50-mobile-sticky-actions,
+	.n50-mobile-sticky-drawer,
+	.n50-mobile-sticky-backdrop {
+		display: none;
+	}
+
+	/* ページ内アンカー遷移時に固定サブメニューで見出しが隠れないよう余白を確保 */
+	.n50-top section[id] {
+		scroll-margin-top: 64px;
 	}
 
 	/* セクション配色バリエーション（明主体＋要所ダーク） */
@@ -4237,8 +4551,13 @@ const navItems = [
 			grid-template-rows: repeat(4, 1fr);
 		}
 
-		.n50-subnav-list {
-			justify-content: flex-start;
+		.n50-mobile-sticky-drawer {
+			padding: 12px 16px 16px;
+		}
+
+		.n50-mobile-drawer-link {
+			padding: 11px 12px;
+			font-size: 12.5px;
 		}
 
 		.n50-campaign-grid {
@@ -4342,5 +4661,217 @@ const navItems = [
 			transform: none !important;
 			transition: none !important;
 		}
+	}
+
+	/* iPad縦〜スマホ（960px以下）：1行スリムバー sticky ＋ タップ開閉2列パネル（ギュウギュウ詰め・横スクロール完全回避） */
+	@media (max-width: 960px) {
+		.n50-subnav-sentinel {
+			height: 10px;
+		}
+
+		.n50-subnav-inner {
+			display: flex;
+			justify-content: space-between;
+			gap: 12px;
+			height: 54px;
+		}
+
+		.n50-subnav-brand {
+			opacity: 1;
+			pointer-events: auto;
+			transform: none;
+		}
+
+		.n50-subnav-list,
+		.n50-subnav-top-btn {
+			display: none;
+		}
+
+		.n50-mobile-sticky-actions {
+			display: inline-flex;
+			align-items: center;
+			gap: 8px;
+			flex-shrink: 0;
+		}
+
+		.n50-mobile-sticky-toggle {
+			display: inline-flex;
+			align-items: center;
+			gap: 8px;
+			height: 36px;
+			padding: 0 14px;
+			border-radius: var(--n50-radius-action);
+			border: 1px solid rgba(20, 22, 26, 0.16);
+			background: #f4f5f7;
+			color: var(--n50-ink);
+			font-family: inherit;
+			font-size: 12.5px;
+			font-weight: 600;
+			cursor: pointer;
+			transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+		}
+
+		.n50-mobile-top-icon {
+			display: inline-flex;
+			align-items: center;
+			justify-content: center;
+			width: 36px;
+			height: 36px;
+			border-radius: var(--n50-radius-action);
+			border: 1px solid rgba(20, 22, 26, 0.16);
+			background: #f4f5f7;
+			color: var(--n50-ink);
+			text-decoration: none;
+			flex-shrink: 0;
+			transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+		}
+
+		.n50-mobile-top-icon:hover,
+		.n50-mobile-top-icon:active {
+			background: var(--n50-ink);
+			border-color: var(--n50-ink);
+			color: #ffffff;
+		}
+
+		.n50-subnav.is-drawer-open .n50-mobile-sticky-toggle {
+			background: var(--n50-ink);
+			border-color: var(--n50-ink);
+			color: #ffffff;
+		}
+
+		.n50-mobile-sticky-chevron {
+			flex-shrink: 0;
+			transition: transform 0.22s ease;
+		}
+
+		.n50-subnav.is-drawer-open .n50-mobile-sticky-chevron {
+			transform: rotate(180deg);
+		}
+
+		.n50-mobile-sticky-drawer {
+			display: block;
+			position: absolute;
+			top: 100%;
+			left: 0;
+			width: 100%;
+			padding: 14px 20px 18px;
+			border-top: 1px solid var(--n50-border-light);
+			border-bottom: 1px solid rgba(20, 22, 26, 0.12);
+			background: #ffffff;
+			box-shadow: 0 12px 28px rgba(0, 0, 0, 0.12);
+		}
+
+		.n50-mobile-sticky-drawer[hidden] {
+			display: none;
+		}
+
+		.n50-mobile-drawer-grid {
+			list-style: none;
+			margin: 0 auto;
+			padding: 0;
+			max-width: 680px;
+			display: grid;
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+			gap: 8px;
+		}
+
+		.n50-mobile-drawer-grid li:last-child:nth-child(odd) {
+			grid-column: 1 / -1;
+		}
+
+		.n50-mobile-drawer-link {
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			gap: 6px;
+			padding: 11px 14px;
+			font-size: 13px;
+			font-weight: 600;
+			color: var(--n50-ink);
+			text-decoration: none;
+			background: #f8f9fb;
+			border: 1px solid var(--n50-border-light);
+			border-radius: 4px;
+		}
+
+		.n50-mobile-drawer-link::after {
+			content: "";
+			width: 6px;
+			height: 6px;
+			border-right: 1.5px solid var(--n50-ink-muted);
+			border-bottom: 1.5px solid var(--n50-ink-muted);
+			transform: rotate(-45deg);
+			flex-shrink: 0;
+		}
+
+		.n50-mobile-drawer-link.is-active {
+			background: #ffffff;
+			border-color: var(--n50-red);
+			color: var(--n50-red);
+		}
+
+		.n50-mobile-drawer-link.is-active::after {
+			border-color: var(--n50-red);
+		}
+
+		.n50-mobile-drawer-foot {
+			margin: 10px auto 0;
+			max-width: 680px;
+			padding-top: 10px;
+			border-top: 1px solid var(--n50-border-light);
+			text-align: center;
+		}
+
+		.n50-mobile-drawer-top {
+			display: inline-flex;
+			align-items: center;
+			justify-content: center;
+			padding: 7px 18px;
+			border-radius: var(--n50-radius-action);
+			background: #f4f5f7;
+			border: 1px solid rgba(20, 22, 26, 0.14);
+			color: var(--n50-ink-sec);
+			font-size: 12px;
+			font-weight: 600;
+			text-decoration: none;
+		}
+
+		.n50-mobile-sticky-backdrop {
+			display: block;
+			position: fixed;
+			inset: 0;
+			z-index: 10004;
+			background: rgba(16, 17, 20, 0.38);
+		}
+
+		.n50-mobile-sticky-backdrop[hidden] {
+			display: none;
+		}
+
+		.n50-top section[id] {
+			scroll-margin-top: 58px;
+		}
+	}
+
+	/* iPad横（961px〜1120px）：1行7項目をゆとりを持って整列 */
+	@media (max-width: 1120px) and (min-width: 961px) {
+		.n50-subnav-inner {
+			grid-template-columns: 40px minmax(0, 1fr) 40px;
+			gap: 10px;
+		}
+
+		.n50-subnav-link {
+			padding: 16px 13px;
+			font-size: 13px;
+		}
+	}
+</style>
+
+<style is:global>
+	/* 50周年サブメニューが画面上端に固定されている間は、メインヘッダーを隠して重なりを防ぐ */
+	body.n50-subnav-stuck #nicole-site-header {
+		transform: translateY(-100%) !important;
+		pointer-events: none !important;
+		transition: transform 0.35s ease !important;
 	}
 </style>

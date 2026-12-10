@@ -16,10 +16,12 @@ export const GET: APIRoute = async ({ site }) => {
 
 	const staticPages: SitemapPage[] = [
 		{ url: `${siteUrl}/`, priority: "1.0", changefreq: "daily" },
-		{ url: `${siteUrl}/magazine/`, priority: "0.9", changefreq: "daily" },
+		{ url: `${siteUrl}/magazine`, priority: "0.9", changefreq: "daily" },
 		{ url: `${siteUrl}/news`, priority: "0.9", changefreq: "daily" },
 		{ url: `${siteUrl}/locations`, priority: "0.8", changefreq: "weekly" },
 		{ url: `${siteUrl}/campaigns`, priority: "0.8", changefreq: "daily" },
+		{ url: `${siteUrl}/50th`, priority: "0.8", changefreq: "weekly" },
+		{ url: `${siteUrl}/50th/history`, priority: "0.7", changefreq: "monthly" },
 		{ url: `${siteUrl}/corporate`, priority: "0.7", changefreq: "monthly" },
 		{ url: `${siteUrl}/corporate/nicole-cars`, priority: "0.7", changefreq: "monthly" },
 		{ url: `${siteUrl}/corporate/nicole-competizione`, priority: "0.7", changefreq: "monthly" },

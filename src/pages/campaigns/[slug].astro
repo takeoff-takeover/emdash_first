@@ -4,6 +4,7 @@
 import NicoleLayout from "../../layouts/NicoleLayout.astro";
 import { getEmDashEntry, getEmDashCollection, getTermsForEntries } from "emdash";
 import RichPortableText from "../../components/blocks/RichPortableText.astro";
+import { getSiteUrl } from "../../utils/siteUrl";
 import "../../styles/prose.css";
 
 const { slug } = Astro.params;
@@ -176,11 +177,53 @@ const otherCampaigns = allCampaigns.filter(c => c.slug !== item.slug).slice(0, 3
 const parsedContent = typeof item.content === "string"
 	? (() => { try { return JSON.parse(item.content); } catch { return null; } })()
 	: item.content;
+
+const siteUrl = getSiteUrl(Astro.site);
+const campaignUrl = `${siteUrl}/campaigns/${item.slug}`;
+const campaignImageUrl = item.featured_image
+	? (item.featured_image.startsWith("http") ? item.featured_image : `${siteUrl}${item.featured_image.startsWith("/") ? "" : "/"}${item.featured_image}`)
+	: `${siteUrl}/images/og-default.png`;
+
+const campaignJsonLd: any[] = [
+	{
+		"@context": "https://schema.org",
+		"@type": "BreadcrumbList",
+		"itemListElement": [
+			{ "@type": "ListItem", "position": 1, "name": "HOME", "item": `${siteUrl}/` },
+			{ "@type": "ListItem", "position": 2, "name": "キャンペーン・フェア", "item": `${siteUrl}/campaigns` },
+			{ "@type": "ListItem", "position": 3, "name": item.title, "item": campaignUrl }
+		]
+	},
+	{
+		"@context": "https://schema.org",
+		"@type": item.period_start ? "Event" : "WebPage",
+		"name": item.title,
+		"description": item.excerpt || `${item.title}の開催概要・特典情報・対象店舗をご案内します。`,
+		"url": campaignUrl,
+		"image": campaignImageUrl,
+		...(item.period_start ? { "startDate": item.period_start } : {}),
+		...(item.period_end ? { "endDate": item.period_end } : {}),
+		...(item.period_start ? {
+			"eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode",
+			"location": {
+				"@type": "Place",
+				"name": item.target_locations || "ニコル・グループ各ショールーム"
+			},
+			"organizer": {
+				"@type": "Organization",
+				"name": "ニコル・グループ (Nicole Group)",
+				"url": siteUrl
+			}
+		} : {})
+	}
+];
 ---
 
 <NicoleLayout 
 	title={`${item.title} | キャンペーン・フェア - ニコル・グループ公式`}
 	description={item.excerpt || `${item.title}の開催概要・特典情報・対象店舗をご案内します。`}
+	image={item.featured_image}
+	jsonLd={campaignJsonLd}
 >
 	<main class="cmp-lp-page">
 		<!-- ============================================================== -->
@@ -197,6 +240,7 @@ const parsedContent = typeof item.content === "string"
 						alt={item.title} 
 						class="cmp-hero__img" 
 						loading="eager" 
+						fetchpriority="high"
 					/>
 				</picture>
 				<div class="cmp-hero__scrim"></div>

@@ -91,7 +91,7 @@
   - 固定ヘッダー高: `--nav-height` = `64px`
 - **余白スケール（8点グリッド）**:
   - `--spacing-1` (4px), `--spacing-2` (8px), `--spacing-3` (12px), `--spacing-4` (16px), `--spacing-6` (24px), `--spacing-8` (32px), `--spacing-12` (48px), `--spacing-16` (64px), `--spacing-24` (96px)
-- **角丸スケール（原則14準拠）**:
+- **角丸スケール（`design-rules.md` セクション3準拠）**:
   - 静的メタ・バッジ・タグ: `--radius-meta` (`0`)
   - 極小パーツ: `--radius-xs` (`2px`)
   - フォーム・カード・メディア・パネル: `--radius-sm` / `--radius` / `--radius-card` / `--radius-lg` / `--radius-xl` (`4px` 統一)
@@ -143,7 +143,7 @@
   background: var(--color-utility-blue-bg);
   color: var(--color-utility-blue);
   border: 1px solid var(--color-utility-blue-border);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-action);
   font-size: var(--font-size-sm);
   font-weight: 600;
   text-decoration: none;
@@ -203,4 +203,3 @@
   - [ ] カスタマーポリシー（`/customer-policy`）
   - [ ] プライバシーポリシー（`/privacystatement`）
   - [ ] 5大事業会社個別ページ（`/corporate/nicole-cars` 等）
-  - [ ] ブランド紹介ページ（`/bmw`, `/mini`）

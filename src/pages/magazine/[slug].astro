@@ -1220,6 +1220,30 @@ const pageUrl = `${siteUrl}/magazine/${slug}`;
 const articleJsonLd: any = [
 	{
 		"@context": "https://schema.org",
+		"@type": "BreadcrumbList",
+		"itemListElement": [
+			{
+				"@type": "ListItem",
+				"position": 1,
+				"name": "HOME",
+				"item": `${siteUrl}/`
+			},
+			{
+				"@type": "ListItem",
+				"position": 2,
+				"name": "Nicole Connect",
+				"item": `${siteUrl}/magazine`
+			},
+			{
+				"@type": "ListItem",
+				"position": 3,
+				"name": post.data.title,
+				"item": pageUrl
+			}
+		]
+	},
+	{
+		"@context": "https://schema.org",
 		"@type": "Article",
 		"mainEntityOfPage": {
 			"@type": "WebPage",
@@ -1246,14 +1270,28 @@ const articleJsonLd: any = [
 	}
 ];
 
-// If content has FAQ block, construct FAQPage JSON-LD
+// If content has FAQ / Accordion blocks, construct FAQPage JSON-LD
 if (Array.isArray(post.data?.content)) {
-	const faqBlock = post.data.content.find((b: any) => b._type === "editorial-tools:faq" || b._type === "faq");
-	if (faqBlock && Array.isArray(faqBlock.items) && faqBlock.items.length > 0) {
+	const faqItems: Array<{ question: string; answer: string }> = [];
+	for (const b of post.data.content) {
+		const isFaqLike =
+			b?._type === "editorial-tools:faq" ||
+			b?._type === "faq" ||
+			b?._type === "editorial-tools:accordion" ||
+			b?._type === "accordion";
+		if (isFaqLike && Array.isArray(b.items)) {
+			for (const item of b.items) {
+				const q = (item?.question || item?.title || "").trim();
+				const a = (item?.answer || item?.content || item?.body || "").trim();
+				if (q && a) faqItems.push({ question: q, answer: a });
+			}
+		}
+	}
+	if (faqItems.length > 0) {
 		articleJsonLd.push({
 			"@context": "https://schema.org",
 			"@type": "FAQPage",
-			"mainEntity": faqBlock.items.map((item: any) => ({
+			"mainEntity": faqItems.map((item) => ({
 				"@type": "Question",
 				"name": item.question,
 				"acceptedAnswer": {
@@ -1270,6 +1308,8 @@ if (Array.isArray(post.data?.content)) {
 <NicoleLayout 
 	title={`${post.data.title} ｜ Nicole Connect`}
 	description={post.data.excerpt || "世界最高峰のモビリティと美学を編むNicole Connect公式記事。"}
+	image={heroImageUrl}
+	type="article"
 	isMagazine={true}
 	currentSlug={slug}
 	jsonLd={articleJsonLd}

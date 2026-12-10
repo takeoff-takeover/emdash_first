@@ -7,7 +7,7 @@ This is the Nicole Group official website & owned media built on **EmDash CMS (A
 ```bash
 npm run dev                 # Start the Astro dev server (http://localhost:4321)
 npm run db:backup           # Backup D1 database to seed/backup.sqlite
-npm run db:restore --force  # Restore D1 database from seed/backup.sqlite
+npm run db:restore          # Restore D1 database from seed/backup.sqlite (--force built-in)
 npm run typecheck           # Typecheck TypeScript
 npx emdash types            # Regenerate TypeScript types from a running site
 ```
@@ -34,7 +34,6 @@ npx emdash types            # Regenerate TypeScript types from a running site
 - **UI・デザイン・CSS・レスポンシブ** → `.agents/rules/design-rules.md`（色・フォント・角丸3区分・見出し階層/余白・脱AI装飾・車両写真/ギャラリー・1024px以下テーブルカード化）＋ `DESIGN_MANUAL.md`
 - **文章・記事ライティング・表記・CTA・スラッグ** → `.agents/rules/editorial-rules.md`（企業名「ニコル・グループ」・拠点正式英語表記・脱AI文体・タイトル長・CTA1行完結・`YYYYMM_`スラッグ・SEO/AIO編集原則）
 - **CMSブロック構造・エディタ描画・DB同期** → `.agents/rules/article-block-rules.md`（ブロックファースト原則・生HTML禁止・No Imageプレースホルダー・Editor-Render Parity・スマートアンカー・`portableText`型規約）
-- **エージェント自律進行** → `.agents/rules/autonomous.md`
 
 ### スキル（`.agents/skills/` — 実行手順書）
 - **dev-setup** — 「準備して」「作業開始」等でGit同期・DB復元・ローカル起動・URL案内を一括実行
@@ -64,5 +63,8 @@ EmDash docs MCP server: `https://docs.emdashcms.com/mcp`. Verify EmDash APIs, ho
 - **Clickable URL Rule**: チャット上でURLを提示する際はインラインコードや生テキストにせず、必ずワンクリック遷移できるMarkdownリンク形式（`[表示名](URL)`）にする。
 - **Question-First Response Rule**: ユーザーから「なぜ」「どうして」「教えて」「どうなっているか」等の質問を受けた際は、先回りして勝手にコード編集・修正を行わず、まず理由・現状・選択肢を回答して指示を待つ。
 - **Constructive Pushback & Advisory Partnership Rule**: 指示を盲目的に実装せず、技術的・運用上・デザイン上のリスクやデメリット（管理画面編集との衝突、レスポンシブ破綻、ブランド品格低下など）がある場合は、作業前にリスクと安全な代替案を率直に提示して相談する。
+- **Design Exception Proposal Rule**: デザイン規約（`.agents/rules/design-rules.md`）を基本としつつ、デザイン・UX面で規約外の表現がより適している場合は、独断で逸脱せず事前に「規約との差異」と「採用する理由」を提示してユーザーの許可を得たうえで適用する。
+- **Autonomous Execution & Non-Modal Rule**: 通常の実装・編集・コマンド実行時は、些細な確認のために `ask_question` 等のポップアップを出さずベストプラクティスに基づき自律進行する（判断内容や次のステップは通常チャットで報告）。ただし上記の質問応答（Question-First）・リスク相談・規約例外提案に該当する場合は、作業前に通常チャットで確認を取る。
 - **External Brand Naming Prohibition Rule**: AdobeやApple等の他社ブランド名を、クラス名・CSS変数名・ファイル名・コード内コメント等に記述しない（`-apple-system` や `apple-touch-icon` 等のWeb標準仕様を除く）。すべてNicole独自の名称で統一する。
-- **Dual-File Rulebook Parity Rule**: `AGENTS.md` と `CLAUDE.md` は常に100%同一の内容を維持する。どちらかを更新した場合は必ずもう一方も即時同期すること。
+
+※ `CLAUDE.md` は `AGENTS.md` へのシンボリックリンクで共通化しています。
