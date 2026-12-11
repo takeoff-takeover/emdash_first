@@ -1,0 +1,32 @@
+---
+const galleryUrl = "https://nrj50-dm-intake-test.kaz130.workers.dev/gallery-preview?layout=cards";
+---
+
+<iframe
+	class="n50-photo-block"
+	src={galleryUrl}
+	title="SNSフォトコンテストの応募写真"
+	loading="lazy"
+	width="1200"
+	height="240"
+></iframe>
+
+<style>
+	.n50-photo-block {
+		display: block;
+		width: 100%;
+		border: 0;
+	}
+</style>
+
+<script is:inline>
+	(() => {
+		const frame = document.currentScript.parentElement.querySelector(".n50-photo-block");
+		const galleryOrigin = new URL(frame.src).origin;
+		window.addEventListener("message", ({ origin, source, data }) => {
+			if (origin !== galleryOrigin || source !== frame.contentWindow || data?.type !== "nrj50-gallery-height") return;
+			if (!Number.isSafeInteger(data.height) || data.height < 0 || data.height > 2000) return;
+			frame.height = String(data.height);
+		});
+	})();
+</script>

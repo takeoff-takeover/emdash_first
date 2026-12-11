@@ -98,7 +98,7 @@ async function parsePayload(request: Request): Promise<ContactPayload> {
 // D1非保存・ステートレス中継専用API
 // 環境変数に formrun コード型フォームのエンドポイントを設定するだけで
 // 個人情報を自社DBに残さず formrun 管理画面へ転送する
-export const POST: APIRoute = async ({ request, locals }) => {
+export const POST: APIRoute = async ({ request }) => {
 	try {
 		const data = await parsePayload(request);
 
@@ -131,7 +131,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
 		}
 
 		const referenceId = generateReferenceId();
-		const runtimeEnv = ((locals as any)?.runtime?.env || env || {}) as Record<string, any>;
+		const runtimeEnv = (env || {}) as Record<string, any>;
 		const formrunEndpoint = resolveFormrunEndpoint(runtimeEnv, data.brand_slug);
 
 		// formrun コード型フォームへ直接転送（D1には一切保存しない）
@@ -147,6 +147,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
 			formrunBody.set("電話番号", data.tel);
 			formrunBody.set("ご希望の連絡方法", data.preferred_contact);
 			formrunBody.set("お問い合わせ内容", data.message);
+			formrunBody.set("個人情報利用同意", "同意する");
 			formrunBody.set("遷移元URL", data.source_url);
 
 			const forwardRes = await fetch(formrunEndpoint, {
@@ -159,7 +160,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
 			});
 
 			if (!forwardRes.ok) {
-				console.error("[contact] formrun forward error:", forwardRes.status);
+				console.error("[contact] formrun forward error:", forwardRes.status, forwardRes.url);
 				return new Response(
 					JSON.stringify({
 						ok: false,

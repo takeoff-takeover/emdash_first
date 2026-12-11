@@ -2,6 +2,7 @@
 // src/pages/50th/index.astro
 // ニコル・グループ 50周年特設トップページ（明るい紅白×シャンパンゴールド祝祭仕様）
 import NicoleLayout from "../../layouts/NicoleLayout.astro";
+import Nicole50ContestPhotos from "../../components/Nicole50ContestPhotos.astro";
 import Nicole50EditorialTimeline from "../../components/Nicole50EditorialTimeline.astro";
 import { getEmDashCollection, getTermsForEntries } from "emdash";
 import { env } from "cloudflare:workers";
@@ -25,6 +26,7 @@ try {
 } catch {
 	initialCheerCount = 0;
 }
+
 
 const latestQuiz = quizData.liveQuestions[quizData.liveQuestions.length - 1];
 const totalQuizCount = quizData.totalCount || 50;
@@ -593,21 +595,9 @@ const navItems = [
 						</div>
 					</div>
 
-					<div class="n50-mosaic">
-						{topData.snsContest.tiles.map((tile) => (
-							<figure class:list={["n50-tile", `n50-tile--${tile.size}`]}>
-								<img src={tile.image} alt={tile.caption} loading="lazy" decoding="async" />
-								<figcaption class="n50-tile-cap">
-									<p class="n50-tile-text">{tile.caption}</p>
-									<span class="n50-tile-handle">{tile.handle}</span>
-								</figcaption>
-							</figure>
-						))}
-					</div>
-					<p class="n50-note">
-						※タイル写真はプロトタイプ用の仮配置です。実運用時は許諾済みのInstagram投稿（#NRJ50）を掲載します。
-					</p>
+					<Nicole50ContestPhotos />
 				</div>
+
 
 				<!-- 応募要項モーダル -->
 				<dialog class="n50-dialog" id="n50-guidelines-dialog" aria-labelledby="n50-dialog-title">
@@ -3972,6 +3962,7 @@ const navItems = [
 		color: var(--n50-red);
 		letter-spacing: 0.04em;
 	}
+
 
 	.n50-mosaic {
 		display: grid;

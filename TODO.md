@@ -1,6 +1,6 @@
 # プロジェクト・やることリスト（TODO LIST）
 
-最終更新: 2026年12月7日
+最終更新: 2026年12月11日
 
 ---
 
@@ -37,9 +37,32 @@
 ### 2. 開発環境（会社のWindows）
 - [ ] `.claude/skills` と `.claude/rules` のシンボリックリンク動作確認
 
+### 3. 50周年フォトコンテスト（自宅作業の再開点）
+
+- [ ] **新規応募のテーマタイトル・Instagramユーザー名・投稿文の冒頭1〜2行を、受付台帳から写真カードへ自動反映する。**
+  - [公開中の50周年ページ](https://my-emdash-site.kaz130.workers.dev/50th#stories)で、既存の背景・見出しを維持したまま実応募3件（004・005・006）を表示済み。テーマタイトルは仮で、ユーザー名と本文は公開投稿を照合して設定してある。
+  - 作業先は共有フォルダの「03 SNSコンテスト／DM受付検証」。Metaの取得範囲を確認し、取得できない場合は応募者に掲載用の情報を入力してもらう方法を検討する。新しい応募1件で、掲載同意後の自動表示と二重登録防止を確認する。
+
 ---
 
-## 📝 formrun 連携メモ（管理者への依頼文・設定仕様）
+## 📝 formrun 連携メモ（発行済みアクション・設定仕様）
+
+### 0. 発行済み formrun アクション（2026-12-11 記録）
+
+- **CONTACT用アクション**（`src/pages/contact.astro` へ反映・デプロイ済み）
+  ```html
+  <form class="formrun" action="https://form.run/api/v1/r/dri4tktprshcncepufuwiqu8" method="post">
+  ```
+- **モーダル用アクション**
+  ```html
+  <form class="formrun" action="https://form.run/api/v1/r/fbfbon72wrxi9npesbd0lued" method="post">
+  ```
+- **共通 `<head>` 設置スクリプト**
+  ```html
+  <script src="https://sdk.form.run/js/v2/formrun.js"></script>
+  ```
+  ※ Astro ページ（`.astro`）の `<head>` へ貼る際はバンドル防止のため `is:inline` を付与する（`<script is:inline src="https://sdk.form.run/js/v2/formrun.js"></script>`）。
+- ※ 備考：Cloudflare Workers からのサーバー中継（`/api/contact`）は formrun 側で `403` ブロックされるため、ブラウザからの直接 POST（`<form class="formrun" ...>`＋`_formrun_gotcha`）方式を採用。
 
 ### 1. formrun 管理者への依頼文（そのままコピペ用）
 

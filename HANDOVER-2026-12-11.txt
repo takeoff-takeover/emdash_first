@@ -15,13 +15,25 @@
      - 写真上下の横線・年表リストとの間隔を拡張（見出し下 28px / 写真下 26px / リスト上 16px）
    - その他本日分の関連更新（歴史写真の最適化、エディトリアル年表・受賞歴コンポーネント、動的 llms.txt / llms-full.txt、AGENTS.md / CLAUDE.md シンボリックリンク整備、ルール・スキル更新）
    - npm run typecheck（astro check）でエラー0件を確認
+   - お問い合わせページ（/contact）の formrun コード型フォーム連携＆単体本番デプロイ完了
+     - フォームの見た目は一切変えず、ブラウザから formrun 公式エンドポイントへ直接 POST する方式へ切り替え（src/pages/contact.astro）
+       - CONTACT用アクション: https://form.run/api/v1/r/dri4tktprshcncepufuwiqu8
+       - <head> へ <script is:inline src="https://sdk.form.run/js/v2/formrun.js"></script> を設置
+       - 公式ボット対策ハニーポット（_formrun_gotcha）および姓名結合（お名前）同期を実装
+     - src/pages/api/contact.ts の Astro v6+ 非対応箇所（locals.runtime.env → cloudflare:workers の env）を修正
+     - Cloudflare Workers へ `FORMRUN_ENDPOINT` シークレット登録のうえ、お問い合わせページのみ本番反映済み（50周年ページの作業中差分は一時退避して未混入）
+   - TODO.md へ formrun 連携メモ（CONTACT用・モーダル用アクションURLおよび共通 head スクリプト）を記録
+     - CONTACT用: https://form.run/api/v1/r/dri4tktprshcncepufuwiqu8（/contact 反映済み）
+     - モーダル用: https://form.run/api/v1/r/fbfbon72wrxi9npesbd0lued（未実装・自宅作業用メモ）
+   - 50周年ページ関連の作業中ファイル（src/pages/50th/index.astro・src/components/Nicole50ContestPhotos.astro）を含めて同期対象に整理
    - ローカルD1データベースのバックアップを完了（seed/backup.sqlite）
 
 2. 現在のステータス & 積み残しタスク
-   - すべての変更をローカル検証済み・GitHub（main）へ同期済み（Cloudflare本番未デプロイ）
-   - 次回（会社PC）での確認・着手ポイント：
-     - /50th のサブメニュー・代表挨拶・50年の歩み年表（PC / iPad / スマホ）の最終確認
-     - 50周年ページの残コンテンツ（2018年以降の年表データ・写真、代表挨拶の最終原稿・肩書、特選車・キャンペーン等）の本番差し替え検討
+   - お問い合わせページ（/contact）は Cloudflare 本番（https://my-emdash-site.kaz130.workers.dev/contact）へ反映済み
+   - 次回（自宅PC）での確認・着手ポイント：
+     - モーダル用 formrun アクション（https://form.run/api/v1/r/fbfbon72wrxi9npesbd0lued）の組み込み（詳細は TODO.md 参照）
+     - /contact からの formrun 送信完了テスト ＆ 必要に応じて formrun 管理画面の「送信完了ページ」へ /contact-thanks を設定
+     - /50th のサブメニュー・代表挨拶・50年の歩み年表・フォトコンテスト関連（Nicole50ContestPhotos.astro）の確認・継続作業
      - 確認が完了したタイミングで Cloudflare 本番デプロイ（ユーザー指示後に実施）
 
 3. 次回環境（自宅／会社PC）での再開手順

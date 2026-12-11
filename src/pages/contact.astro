@@ -46,6 +46,7 @@ const jsonLd = {
 
 <NicoleLayout title={pageTitle} description={pageDescription}>
 	<Fragment slot="head">
+		<script is:inline src="https://sdk.form.run/js/v2/formrun.js"></script>
 		<script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
 		<style is:global>
 			body:has(.contact-dark-main),
@@ -111,19 +112,20 @@ const jsonLd = {
 
 				<form
 					id="nicole-contact-form"
-					class="contact-form-panel"
+					class="contact-form-panel formrun"
 					method="post"
-					action="/api/contact"
+					action="https://form.run/api/v1/r/dri4tktprshcncepufuwiqu8"
 					novalidate
 				>
-					<!-- 自社API ＆ 将来のformrun自動転送用メタフィールド -->
+					<!-- formrun 連携用メタフィールド -->
 					<input type="hidden" name="brand_slug" id="field-brand-slug" value="nicole" />
 					<input type="hidden" name="form_type" id="field-form-type" value="inquiry" />
-					<input type="hidden" name="source_url" id="field-source-url" value="" />
-					<!-- スパム対策ハニーポット（人間には非表示） -->
-					<div class="form-hp-field" aria-hidden="true">
-						<label for="field-company-website">Website</label>
-						<input type="text" id="field-company-website" name="company_website" tabindex="-1" autocomplete="off" />
+					<input type="hidden" name="お名前" id="field-full-name" value="" />
+					<input type="hidden" name="遷移元URL" id="field-source-url" value="" />
+					<!-- formrun 公式ボット対策ハニーポット（人間には非表示） -->
+					<div class="_formrun_gotcha form-hp-field" aria-hidden="true">
+						<label for="_formrun_gotcha">If you are a human, ignore this field</label>
+						<input type="text" id="_formrun_gotcha" name="_formrun_gotcha" tabindex="-1" autocomplete="off" />
 					</div>
 
 					<!-- ご用件（種別） -->
@@ -134,23 +136,23 @@ const jsonLd = {
 						</legend>
 						<div class="form-radio-grid">
 							<label class="form-radio-option">
-								<input type="radio" name="inquiry_type" value="お問い合わせ" checked required />
+								<input type="radio" name="お問い合わせ種別" value="お問い合わせ" checked required />
 								<span>一般的なお問い合わせ</span>
 							</label>
 							<label class="form-radio-option">
-								<input type="radio" name="inquiry_type" value="来場・試乗予約" />
+								<input type="radio" name="お問い合わせ種別" value="来場・試乗予約" />
 								<span>来場・試乗予約</span>
 							</label>
 							<label class="form-radio-option">
-								<input type="radio" name="inquiry_type" value="カタログ・資料請求" />
+								<input type="radio" name="お問い合わせ種別" value="カタログ・資料請求" />
 								<span>カタログ・資料請求</span>
 							</label>
 							<label class="form-radio-option">
-								<input type="radio" name="inquiry_type" value="認定中古車のご相談" />
+								<input type="radio" name="お問い合わせ種別" value="認定中古車のご相談" />
 								<span>認定中古車のご相談</span>
 							</label>
 							<label class="form-radio-option">
-								<input type="radio" name="inquiry_type" value="その他" />
+								<input type="radio" name="お問い合わせ種別" value="その他" />
 								<span>その他</span>
 							</label>
 						</div>
@@ -164,7 +166,7 @@ const jsonLd = {
 								<span class="form-badge form-badge--required">必須</span>
 							</label>
 							<div class="form-select-wrap">
-								<select id="field-brand" name="_field_19" class="form-control form-select" required>
+								<select id="field-brand" name="対象ブランド" class="form-control form-select" required>
 									<option value="Nicole Group">Nicole Group（総合窓口）</option>
 									<option value="BMW">BMW</option>
 									<option value="MINI">MINI</option>
@@ -183,7 +185,7 @@ const jsonLd = {
 							<input
 								type="text"
 								id="field-series"
-								name="series"
+								name="ご検討モデル"
 								class="form-control"
 								placeholder="例：BMW 3シリーズ、MINI Cooper、296 GTB など"
 							/>
@@ -200,7 +202,7 @@ const jsonLd = {
 							<input
 								type="text"
 								id="field-last-name"
-								name="last_name"
+								name="お名前（姓）"
 								class="form-control"
 								autocomplete="family-name"
 								placeholder="例：山田"
@@ -216,7 +218,7 @@ const jsonLd = {
 							<input
 								type="text"
 								id="field-first-name"
-								name="first_name"
+								name="お名前（名）"
 								class="form-control"
 								autocomplete="given-name"
 								placeholder="例：太郎"
@@ -235,7 +237,7 @@ const jsonLd = {
 							<input
 								type="text"
 								id="field-last-kana"
-								name="last_kana"
+								name="フリガナ（セイ）"
 								class="form-control"
 								placeholder="例：ヤマダ"
 								required
@@ -250,7 +252,7 @@ const jsonLd = {
 							<input
 								type="text"
 								id="field-first-kana"
-								name="first_kana"
+								name="フリガナ（メイ）"
 								class="form-control"
 								placeholder="例：タロウ"
 								required
@@ -268,7 +270,9 @@ const jsonLd = {
 							<input
 								type="email"
 								id="field-email"
-								name="email"
+								name="メールアドレス"
+								data-formrun-type="email"
+								data-formrun-required
 								class="form-control"
 								autocomplete="email"
 								placeholder="例：example@nicole.co.jp"
@@ -284,7 +288,7 @@ const jsonLd = {
 							<input
 								type="tel"
 								id="field-tel"
-								name="tel"
+								name="電話番号"
 								class="form-control"
 								autocomplete="tel"
 								placeholder="例：044-511-9859"
@@ -301,15 +305,15 @@ const jsonLd = {
 						</legend>
 						<div class="form-radio-inline">
 							<label class="form-radio-option">
-								<input type="radio" name="preferred_contact" value="どちらでも可" checked />
+								<input type="radio" name="ご希望の連絡方法" value="どちらでも可" checked />
 								<span>どちらでも可</span>
 							</label>
 							<label class="form-radio-option">
-								<input type="radio" name="preferred_contact" value="メール" />
+								<input type="radio" name="ご希望の連絡方法" value="メール" />
 								<span>メール</span>
 							</label>
 							<label class="form-radio-option">
-								<input type="radio" name="preferred_contact" value="お電話" />
+								<input type="radio" name="ご希望の連絡方法" value="お電話" />
 								<span>お電話</span>
 							</label>
 						</div>
@@ -323,7 +327,8 @@ const jsonLd = {
 						</label>
 						<textarea
 							id="field-message"
-							name="message"
+							name="お問い合わせ"
+							data-formrun-required
 							class="form-control form-textarea"
 							rows="6"
 							placeholder="ご希望の試乗日時、ご質問内容などをご記入ください。"
@@ -334,7 +339,7 @@ const jsonLd = {
 					<!-- プライバシー・ポリシー同意 -->
 					<div class="form-consent-box">
 						<label class="form-checkbox-label">
-							<input type="checkbox" id="field-privacy" name="privacy_agreed" value="同意する" required />
+							<input type="checkbox" id="field-privacy" name="個人情報利用同意" value="同意する" data-formrun-required required />
 							<span>
 								<a href="/privacystatement" target="_blank" rel="noopener noreferrer" class="contact-inline-link">プライバシー・ポリシー</a>を確認し、個人情報の取り扱いに同意する
 							</span>
@@ -1025,7 +1030,7 @@ const jsonLd = {
 		if (formTypeInput) formTypeInput.value = formType;
 
 		if (formType === 'visit_testdrive') {
-			const visitRadio = document.querySelector('input[name="inquiry_type"][value="来場・試乗予約"]');
+			const visitRadio = document.querySelector('input[name="お問い合わせ種別"][value="来場・試乗予約"]');
 			if (visitRadio) visitRadio.checked = true;
 		}
 
@@ -1081,17 +1086,23 @@ const jsonLd = {
 			sourceUrlInput.value = document.referrer || window.location.href;
 		}
 
-		// 5. バリデーション ＆ 自社API（/api/contact）送信ハンドリング
+		// 5. バリデーション ＆ formrun への直接POSTハンドリング
 		const form = document.getElementById('nicole-contact-form');
 		const errorBanner = document.getElementById('form-error-banner');
 		const submitBtn = document.getElementById('form-submit-btn');
 		const submitBtnLabel = submitBtn ? submitBtn.querySelector('span') : null;
+		const fullNameInput = document.getElementById('field-full-name');
+		const lastNameInput = document.getElementById('field-last-name');
+		const firstNameInput = document.getElementById('field-first-name');
 
 		if (!form) return;
 
-		form.addEventListener('submit', async function (event) {
-			event.preventDefault();
+		window.addEventListener('pageshow', function () {
+			if (submitBtn) submitBtn.disabled = false;
+			if (submitBtnLabel) submitBtnLabel.textContent = '入力内容を送信する';
+		});
 
+		form.addEventListener('submit', function (event) {
 			// 既存エラーリセット
 			form.querySelectorAll('.is-invalid').forEach(function (el) {
 				el.classList.remove('is-invalid');
@@ -1125,6 +1136,7 @@ const jsonLd = {
 			});
 
 			if (firstInvalid) {
+				event.preventDefault();
 				if (errorBanner) {
 					errorBanner.textContent = errors.length
 						? errors[0]
@@ -1135,36 +1147,15 @@ const jsonLd = {
 				return;
 			}
 
-			if (submitBtn) submitBtn.disabled = true;
-			if (submitBtnLabel) submitBtnLabel.textContent = '送信しています...';
-
-			try {
-				const formData = new FormData(form);
-				const response = await fetch('/api/contact', {
-					method: 'POST',
-					body: formData,
-					headers: { Accept: 'application/json' }
-				});
-				const result = await response.json().catch(function () { return {}; });
-
-				if (!response.ok || !result.ok) {
-					throw new Error(result.error || '送信中にエラーが発生しました。');
-				}
-
-				const refQuery = result.referenceId
-					? '?ref=' + encodeURIComponent(result.referenceId)
-					: '';
-				window.location.href = '/contact-thanks' + refQuery;
-			} catch (err) {
-				if (errorBanner) {
-					errorBanner.textContent =
-						(err && err.message) ||
-						'送信中にエラーが発生しました。時間をおいて再度お試しいただくか、お電話にてお問い合わせください。';
-					errorBanner.hidden = false;
-				}
-				if (submitBtn) submitBtn.disabled = false;
-				if (submitBtnLabel) submitBtnLabel.textContent = '入力内容を送信する';
+			// 姓名を結合して formrun 標準の「お名前」項目にもセット
+			if (fullNameInput) {
+				const last = lastNameInput ? lastNameInput.value.trim() : '';
+				const first = firstNameInput ? firstNameInput.value.trim() : '';
+				fullNameInput.value = (last + ' ' + first).trim();
 			}
+
+			if (submitBtnLabel) submitBtnLabel.textContent = '送信しています...';
+			// event.preventDefault() を呼ばず、ブラウザから formrun へ直接 POST 送信する
 		});
 	}
 
