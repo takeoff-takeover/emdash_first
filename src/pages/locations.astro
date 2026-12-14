@@ -32,6 +32,9 @@ try {
 	const res = await getEmDashCollection("locations" as any, {
 		limit: 100,
 	});
+	if ((res as any)?.error) {
+		console.error("[locations] getEmDashCollection returned error:", (res as any).error);
+	}
 	if (res?.entries) {
 		emdashEntries = res.entries;
 	}

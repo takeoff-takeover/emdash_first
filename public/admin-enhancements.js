@@ -113,6 +113,49 @@
 					}
 				];
 
+				// 安全なフィールドラッパー探索（絶対に body / html / form / main まで突き抜けない）
+				function findFieldContainer(el) {
+					if (!el) return null;
+					let cur = el.parentElement;
+					let steps = 0;
+					while (cur && cur.parentElement && steps < 8) {
+						const p = cur.parentElement;
+						if (p === document.body || p === document.documentElement) break;
+						if (p.classList.contains('space-y-6') || p.tagName === 'FIELDSET') {
+							return cur;
+						}
+						cur = p;
+						steps++;
+					}
+					cur = el.parentElement;
+					steps = 0;
+					while (cur && cur !== document.body && cur !== document.documentElement && steps < 6) {
+						if (cur.tagName === 'FORM' || cur.tagName === 'MAIN') return null;
+						const ownLabels = cur.querySelectorAll('label[for^="field-"]');
+						const parentLabels = cur.parentElement ? cur.parentElement.querySelectorAll('label[for^="field-"]') : [];
+						if (ownLabels.length === 1 && parentLabels.length > 1) {
+							return cur;
+						}
+						cur = cur.parentElement;
+						steps++;
+					}
+					return null;
+				}
+
+				// React 制御下の input / textarea へ確実に値を反映するヘルパー
+				function setReactInputValue(el, value) {
+					if (!el) return;
+					const proto = el.tagName === 'TEXTAREA' ? window.HTMLTextAreaElement.prototype : window.HTMLInputElement.prototype;
+					const setter = Object.getOwnPropertyDescriptor(proto, 'value')?.set;
+					if (setter) {
+						setter.call(el, value);
+					} else {
+						el.value = value;
+					}
+					el.dispatchEvent(new Event('input', { bubbles: true }));
+					el.dispatchEvent(new Event('change', { bubbles: true }));
+				}
+
 				// 取扱サービス機能のトグルピルUIを生成
 				function applyBadgesSelectorUI() {
 					// 既にセレクターが配置済みで正常動作中なら再生成しない
@@ -126,14 +169,8 @@
 					);
 					if (!badgesLabelEl) return;
 
-					let container = badgesLabelEl.parentElement;
-					while (container && container.parentElement) {
-						if (container.parentElement.classList.contains('space-y-6') || container.parentElement.tagName === 'FIELDSET') {
-							break;
-						}
-						container = container.parentElement;
-					}
-					if (!container) return;
+					const container = findFieldContainer(badgesLabelEl);
+					if (!container || container === document.body || container === document.documentElement) return;
 
 					let input = container.querySelector('input, textarea');
 					if (!input) {
@@ -339,14 +376,8 @@
 						if (!text) return;
 						for (const sec of SECTION_CONFIG) {
 							if (text.includes(sec.prefix)) {
-								let container = el.parentElement;
-								while (container && container.parentElement) {
-									if (container.parentElement.classList.contains('space-y-6') || container.parentElement.tagName === 'FIELDSET') {
-										break;
-									}
-									container = container.parentElement;
-								}
-								if (container && !sectionElements[sec.id].includes(container)) {
+								const container = findFieldContainer(el);
+								if (container && container !== document.body && container !== document.documentElement && !sectionElements[sec.id].includes(container)) {
 									const alreadyAdded = Object.values(sectionElements).some(arr => arr.includes(container));
 									if (!alreadyAdded) {
 										sectionElements[sec.id].push(container);
@@ -362,7 +393,7 @@
 
 					// ターゲットとなる親要素を取得
 					const firstField = sectionElements['sec-basic'][0] || Object.values(sectionElements).find(arr => arr.length > 0)?.[0];
-					if (!firstField || !firstField.parentElement) return;
+					if (!firstField || !firstField.parentElement || firstField.parentElement === document.body || firstField.parentElement === document.documentElement) return;
 					const parentContainer = firstField.parentElement;
 
 					// アコーディオン一括開閉ツールバーの生成または更新
@@ -2900,11 +2931,471 @@
 					}
 				}
 
+				// =========================================================================
+				// 画像アップロード自動WebP変換フック（長辺最大 2400px / WebP 品質 85%）
+				// =========================================================================
+				(function initAutoWebpUpload() {
+					if (window.__nicoleAutoWebpInstalled) return;
+					window.__nicoleAutoWebpInstalled = true;
+
+					const MAX_EDGE = 2400;
+					const WEBP_QUALITY = 0.85;
+					const SKIP_WEBP_MAX_BYTES = 400 * 1024; // 400KB以下のWebPは再圧縮しない
+					const STORAGE_KEY = 'nicole_admin_auto_webp';
+
+					const isEnabled = () => {
+						try {
+							const v = localStorage.getItem(STORAGE_KEY);
+							return v === null ? true : v === '1';
+						} catch {
+							return true;
+						}
+					};
+
+					const formatKB = (bytes) => {
+						if (bytes >= 1024 * 1024) return (bytes / (1024 * 1024)).toFixed(2) + 'MB';
+						return Math.round(bytes / 1024) + 'KB';
+					};
+
+					const showToast = (text) => {
+						try {
+							const toast = document.createElement('div');
+							toast.textContent = text;
+							Object.assign(toast.style, {
+								position: 'fixed',
+								bottom: '54px',
+								right: '16px',
+								zIndex: '99999',
+								background: 'rgba(18, 18, 22, 0.94)',
+								color: '#f4f4f6',
+								border: '1px solid rgba(255, 255, 255, 0.16)',
+								borderRadius: '4px',
+								padding: '8px 14px',
+								fontSize: '12px',
+								fontFamily: '"Helvetica Neue", Helvetica, sans-serif',
+								boxShadow: '0 8px 24px rgba(0, 0, 0, 0.35)',
+								pointerEvents: 'none',
+								transition: 'opacity 0.3s ease',
+							});
+							document.body.appendChild(toast);
+							setTimeout(() => { toast.style.opacity = '0'; }, 3200);
+							setTimeout(() => { toast.remove(); }, 3600);
+						} catch {}
+					};
+
+					const ensureToggleUI = () => {
+						if (!document.body || document.getElementById('nicole-auto-webp-toggle')) return;
+						const btn = document.createElement('button');
+						btn.id = 'nicole-auto-webp-toggle';
+						btn.type = 'button';
+						btn.title = '管理画面から画像をアップロードする際、長辺最大2400pxのWebPへ自動圧縮します';
+						const renderBtn = () => {
+							const on = isEnabled();
+							btn.textContent = on ? 'WebP自動圧縮(2400px): ON' : 'WebP自動圧縮: OFF（原寸）';
+							Object.assign(btn.style, {
+								position: 'fixed',
+								bottom: '14px',
+								right: '16px',
+								zIndex: '99998',
+								background: on ? 'rgba(20, 20, 24, 0.9)' : 'rgba(60, 60, 68, 0.9)',
+								color: on ? '#e4e4e7' : '#a1a1aa',
+								border: '1px solid ' + (on ? 'rgba(255, 255, 255, 0.22)' : 'rgba(255, 255, 255, 0.12)'),
+								borderRadius: '9999px',
+								padding: '5px 12px',
+								fontSize: '11px',
+								fontWeight: '600',
+								letterSpacing: '0.02em',
+								cursor: 'pointer',
+								backdropFilter: 'blur(6px)',
+								boxShadow: '0 4px 14px rgba(0, 0, 0, 0.25)',
+							});
+						};
+						btn.addEventListener('click', () => {
+							const next = !isEnabled();
+							try { localStorage.setItem(STORAGE_KEY, next ? '1' : '0'); } catch {}
+							renderBtn();
+							showToast(next ? 'WebP自動圧縮(最大2400px)を ON にしました' : 'WebP自動圧縮を OFF（原寸アップロード）にしました');
+						});
+						renderBtn();
+						document.body.appendChild(btn);
+					};
+
+					const convertFileToWebp = async (file) => {
+						if (!(file instanceof File)) return null;
+						const type = (file.type || '').toLowerCase();
+						// SVG・GIF・非画像は変換対象外
+						if (!type.startsWith('image/') || type === 'image/svg+xml' || type === 'image/gif') {
+							return null;
+						}
+
+						const objectUrl = URL.createObjectURL(file);
+						try {
+							const img = await new Promise((resolve, reject) => {
+								const el = new Image();
+								el.onload = () => resolve(el);
+								el.onerror = reject;
+								el.src = objectUrl;
+							});
+
+							const origW = img.naturalWidth || img.width;
+							const origH = img.naturalHeight || img.height;
+							if (!origW || !origH) return null;
+
+							const maxDim = Math.max(origW, origH);
+							// すでにWebPかつ長辺2400px以下＆小容量なら再圧縮をスキップ
+							if (type === 'image/webp' && maxDim <= MAX_EDGE && file.size <= SKIP_WEBP_MAX_BYTES) {
+								return null;
+							}
+
+							const scale = maxDim > MAX_EDGE ? MAX_EDGE / maxDim : 1;
+							const targetW = Math.max(1, Math.round(origW * scale));
+							const targetH = Math.max(1, Math.round(origH * scale));
+
+							const canvas = document.createElement('canvas');
+							canvas.width = targetW;
+							canvas.height = targetH;
+							const ctx = canvas.getContext('2d');
+							if (!ctx) return null;
+							ctx.imageSmoothingEnabled = true;
+							ctx.imageSmoothingQuality = 'high';
+							ctx.drawImage(img, 0, 0, targetW, targetH);
+
+							const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/webp', WEBP_QUALITY));
+							if (!blob) return null;
+
+							// リサイズ不要かつ変換後の方が大きくなった場合は元ファイルを維持
+							if (scale === 1 && blob.size >= file.size) {
+								return null;
+							}
+
+							const baseName = file.name.replace(/\.[^.]+$/, '');
+							const webpFile = new File([blob], `${baseName}.webp`, {
+								type: 'image/webp',
+								lastModified: file.lastModified || Date.now(),
+							});
+
+							return { file: webpFile, width: targetW, height: targetH, origSize: file.size };
+						} catch (err) {
+							console.warn('[nicole-auto-webp] Conversion skipped due to error:', err);
+							return null;
+						} finally {
+							URL.revokeObjectURL(objectUrl);
+						}
+					};
+
+					const originalFetch = window.fetch.bind(window);
+					window.fetch = async function(input, init) {
+						try {
+							const url = typeof input === 'string' ? input : (input && input.url) || '';
+							const method = ((init && init.method) || (input && input.method) || 'GET').toUpperCase();
+							const isMediaUpload =
+								method === 'POST' &&
+								/\/_emdash\/api\/media\/?(\?.*)?$/.test(url) &&
+								init &&
+								init.body instanceof FormData;
+
+							if (isMediaUpload && isEnabled()) {
+								const origFile = init.body.get('file');
+								if (origFile instanceof File) {
+									const result = await convertFileToWebp(origFile);
+									if (result) {
+										const newFormData = new FormData();
+										for (const [k, v] of init.body.entries()) {
+											if (k === 'file' || k === 'width' || k === 'height') continue;
+											newFormData.append(k, v);
+										}
+										newFormData.append('file', result.file, result.file.name);
+										newFormData.append('width', String(result.width));
+										newFormData.append('height', String(result.height));
+										init = Object.assign({}, init, { body: newFormData });
+										console.info(
+											`[nicole-auto-webp] ${origFile.name} (${formatKB(result.origSize)}) -> ${result.file.name} (${formatKB(result.file.size)}, ${result.width}x${result.height})`
+										);
+										showToast(
+											`WebP自動圧縮: ${formatKB(result.origSize)} → ${formatKB(result.file.size)} (${result.width}×${result.height})`
+										);
+									}
+								}
+							}
+						} catch (e) {
+							console.warn('[nicole-auto-webp] Fetch hook fallback:', e);
+						}
+						return originalFetch(input, init);
+					};
+
+					if (document.readyState === 'loading') {
+						document.addEventListener('DOMContentLoaded', ensureToggleUI);
+					} else {
+						ensureToggleUI();
+					}
+					setInterval(ensureToggleUI, 1500);
+				})();
+
+				// =========================================================================
+				// 拠点詳細：追加写真ギャラリー（7枚目以降・無制限）ビジュアルエディタ
+				// =========================================================================
+				function applyExtraGalleryEditor() {
+					if (!window.location.pathname.includes('/content/locations/')) return;
+					const textarea = document.getElementById('field-gallery');
+					if (!textarea || textarea.tagName !== 'TEXTAREA') return;
+
+					const parent = textarea.parentElement;
+					if (!parent || parent === document.body || parent === document.documentElement) return;
+					if (parent.querySelector('#emdash-extra-gallery-editor')) return;
+
+					// 元のJSONテキストエリアは裏側で同期用に保持
+					textarea.style.display = 'none';
+
+					const normalizeItems = (rawVal) => {
+						let arr = rawVal;
+						if (typeof arr === 'string') {
+							const trimmed = arr.trim();
+							if (!trimmed) return [];
+							try { arr = JSON.parse(trimmed); } catch { return []; }
+						}
+						if (!Array.isArray(arr)) return [];
+						return arr.filter(x => x && typeof x.src === 'string' && x.src.trim()).map(x => ({
+							src: x.src.trim(),
+							caption: typeof x.caption === 'string' ? x.caption : '',
+							alt: typeof x.alt === 'string' ? x.alt : (typeof x.caption === 'string' ? x.caption : ''),
+						}));
+					};
+
+					let items = normalizeItems(textarea.value);
+
+					// EmDash APIが gallery をJSON配列オブジェクトとして返すと textarea が空になるため、
+					// 既存エントリー時は API から初期値を安全にロードして同期する
+					const pathMatch = window.location.pathname.match(/\/content\/locations\/([^/?#]+)/);
+					const entryId = pathMatch && pathMatch[1] && pathMatch[1] !== 'new' ? decodeURIComponent(pathMatch[1]) : null;
+
+					const root = document.createElement('div');
+					root.id = 'emdash-extra-gallery-editor';
+					root.style.cssText = `
+						margin-top: 8px;
+						padding: 14px;
+						background: var(--color-kumo-base, #141418);
+						border: 1px solid var(--color-kumo-line, #2a2a32);
+						border-radius: 8px;
+						display: flex;
+						flex-direction: column;
+						gap: 10px;
+					`;
+
+					const listEl = document.createElement('div');
+					listEl.style.cssText = 'display: flex; flex-direction: column; gap: 8px;';
+
+					const statusEl = document.createElement('div');
+					statusEl.style.cssText = 'font-size: 12px; color: var(--text-color-kumo-subtle, #a0a0aa);';
+
+					const syncToTextarea = () => {
+						const serialized = items.length > 0 ? JSON.stringify(items) : '';
+						setReactInputValue(textarea, serialized);
+					};
+
+					const render = () => {
+						listEl.innerHTML = '';
+						if (items.length === 0) {
+							const empty = document.createElement('div');
+							empty.textContent = '7枚目以降の追加写真はありません。「＋ 写真を追加」から無制限に追加できます。';
+							empty.style.cssText = 'font-size: 12px; color: var(--text-color-kumo-subtle, #a0a0aa); padding: 8px 4px;';
+							listEl.appendChild(empty);
+							return;
+						}
+
+						items.forEach((item, idx) => {
+							const row = document.createElement('div');
+							row.style.cssText = `
+								display: flex;
+								align-items: center;
+								gap: 10px;
+								padding: 8px 10px;
+								background: var(--color-kumo-elevated, #1c1c22);
+								border: 1px solid var(--color-kumo-line, #2a2a32);
+								border-radius: 6px;
+							`;
+
+							const thumb = document.createElement('img');
+							thumb.src = item.src;
+							thumb.alt = item.alt || item.caption || `写真 ${7 + idx}`;
+							thumb.style.cssText = 'width: 84px; height: 56px; object-fit: cover; border-radius: 4px; flex-shrink: 0; background: #000;';
+
+							const metaCol = document.createElement('div');
+							metaCol.style.cssText = 'flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px;';
+
+							const numLabel = document.createElement('div');
+							numLabel.textContent = `写真 ${7 + idx}`;
+							numLabel.style.cssText = 'font-size: 11px; font-weight: 700; color: var(--text-color-kumo-subtle, #a0a0aa);';
+
+							const capInput = document.createElement('input');
+							capInput.type = 'text';
+							capInput.value = item.caption || '';
+							capInput.placeholder = '写真の説明文（任意）';
+							capInput.style.cssText = `
+								width: 100%;
+								padding: 6px 8px;
+								font-size: 12px;
+								border-radius: 4px;
+								border: 1px solid var(--color-kumo-line, #2a2a32);
+								background: var(--color-kumo-base, #141418);
+								color: var(--text-color-kumo-default, #f4f4f6);
+							`;
+							capInput.addEventListener('input', () => {
+								items[idx].caption = capInput.value;
+								items[idx].alt = capInput.value || items[idx].alt;
+								syncToTextarea();
+							});
+
+							metaCol.appendChild(numLabel);
+							metaCol.appendChild(capInput);
+
+							const actions = document.createElement('div');
+							actions.style.cssText = 'display: flex; align-items: center; gap: 4px; flex-shrink: 0;';
+
+							const mkBtn = (label, title, onClick, isDanger = false) => {
+								const b = document.createElement('button');
+								b.type = 'button';
+								b.textContent = label;
+								b.title = title;
+								b.style.cssText = `
+									padding: 4px 8px;
+									font-size: 11px;
+									font-weight: 600;
+									border-radius: 4px;
+									cursor: pointer;
+									border: 1px solid ${isDanger ? 'rgba(225,29,72,0.5)' : 'var(--color-kumo-line, #2a2a32)'};
+									background: ${isDanger ? 'rgba(225,29,72,0.12)' : 'transparent'};
+									color: ${isDanger ? '#fb7185' : 'var(--text-color-kumo-default, #f4f4f6)'};
+								`;
+								b.addEventListener('click', (e) => {
+									e.preventDefault();
+									onClick();
+								});
+								return b;
+							};
+
+							if (idx > 0) {
+								actions.appendChild(mkBtn('↑', '上へ移動', () => {
+									const tmp = items[idx - 1];
+									items[idx - 1] = items[idx];
+									items[idx] = tmp;
+									syncToTextarea();
+									render();
+								}));
+							}
+							if (idx < items.length - 1) {
+								actions.appendChild(mkBtn('↓', '下へ移動', () => {
+									const tmp = items[idx + 1];
+									items[idx + 1] = items[idx];
+									items[idx] = tmp;
+									syncToTextarea();
+									render();
+								}));
+							}
+							actions.appendChild(mkBtn('削除', 'この写真を削除', () => {
+								items.splice(idx, 1);
+								syncToTextarea();
+								render();
+							}, true));
+
+							row.appendChild(thumb);
+							row.appendChild(metaCol);
+							row.appendChild(actions);
+							listEl.appendChild(row);
+						});
+					};
+
+					const toolbar = document.createElement('div');
+					toolbar.style.cssText = 'display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;';
+
+					const fileInput = document.createElement('input');
+					fileInput.type = 'file';
+					fileInput.accept = 'image/*';
+					fileInput.multiple = true;
+					fileInput.style.display = 'none';
+
+					const addBtn = document.createElement('button');
+					addBtn.type = 'button';
+					addBtn.id = 'emdash-extra-gallery-add-btn';
+					addBtn.textContent = '＋ 写真を追加（複数選択可・自動WebP変換）';
+					addBtn.style.cssText = `
+						padding: 7px 14px;
+						font-size: 12px;
+						font-weight: 700;
+						border-radius: 6px;
+						cursor: pointer;
+						border: 1px solid var(--color-kumo-line, #3a3a44);
+						background: var(--color-kumo-tint, #24242c);
+						color: var(--text-color-kumo-default, #f4f4f6);
+					`;
+					addBtn.addEventListener('click', (e) => {
+						e.preventDefault();
+						fileInput.click();
+					});
+
+					fileInput.addEventListener('change', async () => {
+						const files = Array.from(fileInput.files || []);
+						if (files.length === 0) return;
+						addBtn.disabled = true;
+						statusEl.textContent = `アップロード中... (0 / ${files.length})`;
+						let uploaded = 0;
+						for (const file of files) {
+							try {
+								const fd = new FormData();
+								fd.append('file', file);
+								const res = await window.fetch('/_emdash/api/media', { method: 'POST', body: fd });
+								if (!res.ok) throw new Error('HTTP ' + res.status);
+								const json = await res.json();
+								const mediaItem = json?.data?.item || json?.item || json;
+								const url = mediaItem?.url || (mediaItem?.storageKey ? `/_emdash/api/media/file/${mediaItem.storageKey}` : '');
+								if (url) {
+									items.push({ src: url, caption: '', alt: '' });
+									uploaded++;
+									statusEl.textContent = `アップロード中... (${uploaded} / ${files.length})`;
+									syncToTextarea();
+									render();
+								}
+							} catch (err) {
+								console.error('[extra-gallery] upload failed:', err);
+								statusEl.textContent = `一部アップロードに失敗しました: ${file.name}`;
+							}
+						}
+						fileInput.value = '';
+						addBtn.disabled = false;
+						if (uploaded > 0) {
+							statusEl.textContent = `${uploaded}枚を追加しました（右上の保存ボタンで確定します）`;
+						}
+					});
+
+					toolbar.appendChild(addBtn);
+					toolbar.appendChild(statusEl);
+					root.appendChild(listEl);
+					root.appendChild(toolbar);
+					root.appendChild(fileInput);
+
+					render();
+					parent.appendChild(root);
+
+					if (items.length === 0 && entryId) {
+						window.fetch(`/_emdash/api/content/locations/${encodeURIComponent(entryId)}`)
+							.then(r => r.ok ? r.json() : null)
+							.then(json => {
+								const rawGallery = json?.data?.item?.data?.gallery ?? json?.item?.data?.gallery ?? json?.data?.gallery;
+								const loaded = normalizeItems(rawGallery);
+								if (loaded.length > 0 && items.length === 0) {
+									items = loaded;
+									render();
+								}
+							})
+							.catch(() => {});
+					}
+				}
+
 				// 定期実行とイベント監視でSPA遷移に完全追従
 				setInterval(() => {
 					try { if (checkLocalAutoLogin()) return; } catch(e){}
 					try { handleAdminCollectionSwitching(); } catch(e){}
 					try { applyAccordion(); } catch(e){}
+					try { applyExtraGalleryEditor(); } catch(e){}
 					try { applyHomepageSections(); } catch(e){}
 					try { applyCompaniesSections(); } catch(e){}
 					try { applyCampaignBrandFilterTabs(); } catch(e){}

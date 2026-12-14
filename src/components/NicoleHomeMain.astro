@@ -714,42 +714,45 @@ const newsList = liveNewsList.length > 0 ? liveNewsList : fallbackNewsList;
 	<section class="cinematic-hero" id="hero-section">
 		<div class="cinematic-hero__viewport" id="hero-viewport">
 			<div class="cinematic-hero__video-wrapper">
-				{homeHeroConfig.posterImage && (
-					<div 
-						class="cinematic-hero__poster" 
-						style={`background-image: url('${homeHeroConfig.posterImage}');`}
-						aria-hidden="true"
-					></div>
-				)}
-				{homeHeroConfig.enabled && homeHeroConfig.mp4Url ? (
-					<video 
-						id="hero-native-video"
-						src={homeHeroConfig.mp4Url} 
-						class="cinematic-hero__video cinematic-hero__video--native" 
-						style={heroVideoFilterStyle}
-						autoplay
-						muted
-						loop
-						playsinline
-						preload="metadata"
-						tabindex="-1"
-						aria-hidden="true"
-					></video>
-				) : homeHeroConfig.enabled && homeHeroConfig.embedUrl ? (
-					<iframe 
-						id="hero-youtube-iframe"
-						src={homeHeroConfig.embedUrl} 
-						title="Nicole Group Official Video"
-						class="cinematic-hero__video" 
-						style={heroVideoFilterStyle}
-						data-start={homeHeroConfig.startSec || 0}
-						data-end={homeHeroConfig.endSec || 0}
-						allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-						referrerpolicy="strict-origin-when-cross-origin"
-						tabindex="-1"
-						aria-hidden="true"
-					></iframe>
-				) : null}
+				<div class="cinematic-hero__media-stage">
+					{homeHeroConfig.posterImage && (
+						<div 
+							class="cinematic-hero__poster" 
+							style={`background-image: url('${homeHeroConfig.posterImage}');`}
+							aria-hidden="true"
+						></div>
+					)}
+					{homeHeroConfig.enabled && homeHeroConfig.mp4Url ? (
+						<video 
+							id="hero-native-video"
+							src={homeHeroConfig.mp4Url} 
+							class="cinematic-hero__video cinematic-hero__video--native" 
+							style={heroVideoFilterStyle}
+							autoplay
+							muted
+							loop
+							playsinline
+							preload="metadata"
+							tabindex="-1"
+							aria-hidden="true"
+						></video>
+					) : homeHeroConfig.enabled && homeHeroConfig.embedUrl ? (
+						<iframe 
+							id="hero-youtube-iframe"
+							src={homeHeroConfig.embedUrl} 
+							title="Nicole Group Official Video"
+							class="cinematic-hero__video" 
+							style={heroVideoFilterStyle}
+							data-start={homeHeroConfig.startSec || 0}
+							data-end={homeHeroConfig.endSec || 0}
+							allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+							referrerpolicy="strict-origin-when-cross-origin"
+							tabindex="-1"
+							aria-hidden="true"
+						></iframe>
+					) : null}
+				</div>
+				<div class="cinematic-hero__mist-veil" aria-hidden="true"></div>
 				<div class="cinematic-hero__overlay"></div>
 			</div>
 
@@ -1545,6 +1548,62 @@ const newsList = liveNewsList.length > 0 ? liveNewsList : fallbackNewsList;
 		contain: layout paint;
 	}
 
+	/* 50周年ロゴ展開の余韻を待ってから、薄いグレーの白ブラーを解きつつ動画へ突入 */
+	.cinematic-hero__media-stage {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		opacity: 1;
+		filter: blur(26px) brightness(1.22) saturate(0.2);
+		transform: scale(1.08);
+		transform-origin: center center;
+		will-change: filter, transform;
+		animation: heroVideoReveal 2.6s cubic-bezier(0.22, 1, 0.36, 1) 2.2s forwards;
+	}
+
+	/* 待機中の薄いグレー・白ブラーの霧ベール（右側50ロゴが映え、左側白文字も読める階調） */
+	.cinematic-hero__mist-veil {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		z-index: 3;
+		pointer-events: none;
+		background:
+			radial-gradient(ellipse at 68% 48%, rgba(238, 241, 245, 0.86) 0%, rgba(212, 217, 224, 0.82) 52%, rgba(176, 182, 190, 0.78) 100%);
+		opacity: 1;
+		will-change: opacity;
+		animation: heroMistClear 2.6s cubic-bezier(0.22, 1, 0.36, 1) 2.2s forwards;
+	}
+
+	@keyframes heroVideoReveal {
+		0% {
+			filter: blur(26px) brightness(1.22) saturate(0.2);
+			transform: scale(1.08);
+		}
+		40% {
+			filter: blur(13px) brightness(1.1) saturate(0.55);
+			transform: scale(1.035);
+		}
+		100% {
+			filter: blur(0px) brightness(1) saturate(1);
+			transform: scale(1);
+		}
+	}
+
+	@keyframes heroMistClear {
+		0% {
+			opacity: 1;
+		}
+		40% {
+			opacity: 0.52;
+		}
+		100% {
+			opacity: 0;
+		}
+	}
+
 	.cinematic-hero__poster {
 		position: absolute;
 		top: 50%;
@@ -1761,11 +1820,18 @@ const newsList = liveNewsList.length > 0 ? liveNewsList : fallbackNewsList;
 	}
 
 	@media (prefers-reduced-motion: reduce) {
+		.cinematic-hero__media-stage,
 		.hero-50-watermark__motion,
 		.cinematic-hero__cta-wrap {
 			animation: none;
 			opacity: 1;
 			transform: none;
+			filter: none;
+		}
+		.cinematic-hero__mist-veil {
+			animation: none;
+			opacity: 0;
+			display: none;
 		}
 		.hero-50-watermark__svg .n50-part,
 		.hero-50-watermark__svg .part-year-top,

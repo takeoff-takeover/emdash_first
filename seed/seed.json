@@ -560,6 +560,12 @@
           "searchable": true
         },
         {
+          "slug": "gallery",
+          "label": "【写真ギャラリー】追加写真（7枚目以降・無制限）",
+          "type": "text",
+          "searchable": false
+        },
+        {
           "slug": "sales_subtitle",
           "label": "【新車窓口】名称（例: MINI 新百合ヶ丘）",
           "type": "string",

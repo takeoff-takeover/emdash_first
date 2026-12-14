@@ -35,10 +35,15 @@ let loc: any = null;
 // 1. EmDash API から取得
 try {
 	const res = await getEmDashEntry("locations" as any, slug);
+	if ((res as any)?.error) {
+		console.error("[location] getEmDashEntry returned error:", slug, (res as any).error);
+	}
 	if (res?.entry) {
 		loc = res.entry;
 	}
-} catch (e) {}
+} catch (e) {
+	console.error("[location] getEmDashEntry threw:", slug, e);
+}
 
 // 2. フォールバック: backup.sqlite 参照（Miniflare稼働中の .wrangler はロック競合回避のため参照しない）
 if (!loc) {
@@ -78,8 +83,9 @@ const featuredImageObj = parseJson(d.featured_image, null);
 const featuredImageSrc = featuredImageObj?.src || (typeof d.featured_image === 'string' ? d.featured_image : '/uploads/2026/01/Nicole-BMW-本社.jpg');
 const featuredImageAlt = featuredImageObj?.alt || d.title;
 
-// 1. ギャラリー写真6点（個別フィールド gallery_image_1 〜 6 を優先、なければ従来の gallery JSON）
+// 1. ギャラリー写真（個別フィールド gallery_image_1 〜 6 を優先し、7枚目以降は既存 gallery JSON カラムから自動連結）
 const customGallery: Array<{ src: string; caption?: string; alt?: string }> = [];
+const seenSrcs = new Set<string>();
 for (let i = 1; i <= 6; i++) {
 	const imgVal = d[`gallery_image_${i}`];
 	const capVal = d[`gallery_caption_${i}`];
@@ -88,7 +94,22 @@ for (let i = 1; i <= 6; i++) {
 		const src = parsed?.src || (typeof imgVal === 'string' ? imgVal : '');
 		const alt = parsed?.alt || capVal || `${d.title} 外観写真 ${i}`;
 		if (src) {
+			seenSrcs.add(src);
 			customGallery.push({ src, caption: capVal || '', alt });
+		}
+	}
+}
+
+const extraGallery = parseJson(d.gallery, []);
+if (Array.isArray(extraGallery) && customGallery.length > 0) {
+	for (const item of extraGallery) {
+		if (item?.src && !seenSrcs.has(item.src)) {
+			seenSrcs.add(item.src);
+			customGallery.push({
+				src: item.src,
+				caption: item.caption || '',
+				alt: item.alt || item.caption || d.title,
+			});
 		}
 	}
 }

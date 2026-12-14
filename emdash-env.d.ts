@@ -92,6 +92,7 @@ export interface Location {
   gallery_caption_5?: string;
   gallery_image_6?: { id: string; src?: string; alt?: string; caption?: string; width?: number; height?: number; filename?: string; mimeType?: string; blurhash?: string; dominantColor?: string; focalX?: number; focalY?: number; provider?: string; previewUrl?: string; meta?: Record<string, unknown>; darkVariant?: { id: string; src?: string; alt?: string; caption?: string; width?: number; height?: number; filename?: string; mimeType?: string; blurhash?: string; dominantColor?: string; focalX?: number; focalY?: number; provider?: string; previewUrl?: string; meta?: Record<string, unknown> } };
   gallery_caption_6?: string;
+  gallery?: string;
   sales_subtitle?: string;
   sales_tel?: string;
   sales_fax?: string;
