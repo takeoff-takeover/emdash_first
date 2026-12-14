@@ -952,7 +952,46 @@ function sanitizeContent(content: any) {
 	});
 }
 
-const articleContent = sanitizeContent(post.data.content);
+const rawArticleContent = sanitizeContent(post.data.content);
+
+// H2見出しから目次データを自動抽出（HTMLのアンカーIDと100%同期させる）
+const tocItems: { id: string; text: string }[] = [];
+const usedTocIds = new Set<string>();
+const articleContent = Array.isArray(rawArticleContent)
+	? rawArticleContent.map((node: any) => {
+		if (node?._type === "block" && node?.style === "h2" && Array.isArray(node?.children)) {
+			const rawText = node.children
+				.map((c: any) => (typeof c?.text === "string" ? c.text : ""))
+				.join("")
+				.trim();
+			if (!rawText) return node;
+
+			const anchorMatch = rawText.match(/(?:\[[#＃]([a-zA-Z0-9_-]+)\]|\{[#＃]([a-zA-Z0-9_-]+)\}|［[#＃]([a-zA-Z0-9_-]+)］)/);
+			const explicitId = anchorMatch ? (anchorMatch[1] || anchorMatch[2] || anchorMatch[3]) : "";
+			const cleanText = rawText
+				.replace(/(?:\[[#＃]([a-zA-Z0-9_-]+)\]|\{[#＃]([a-zA-Z0-9_-]+)\}|［[#＃]([a-zA-Z0-9_-]+)］)/g, "")
+				.trim();
+			if (!cleanText) return node;
+
+			let tocId = explicitId || `toc-${tocItems.length + 1}`;
+			if (usedTocIds.has(tocId)) {
+				tocId = `${tocId}-${tocItems.length + 1}`;
+			}
+			usedTocIds.add(tocId);
+			tocItems.push({ id: tocId, text: cleanText });
+
+			if (!explicitId) {
+				return { ...node, _tocId: tocId };
+			}
+		}
+		return node;
+	})
+	: rawArticleContent;
+
+const rawShowToc = (post.data as any).show_toc;
+const isTocEnabled = !(rawShowToc === false || rawShowToc === 0 || rawShowToc === "0" || rawShowToc === "false");
+const hasToc = isTocEnabled && tocItems.length >= 3;
+const isOneColumn = String((post.data as any).layout || "2col").trim() === "1col";
 
 // 関連記事データ（作成日・公開日の新しい順に動的取得）
 
@@ -1314,7 +1353,7 @@ if (Array.isArray(post.data?.content)) {
 	currentSlug={slug}
 	jsonLd={articleJsonLd}
 >
-	<article class="modern-article-page" id="article-top">
+	<article class={`modern-article-page ${isOneColumn ? "is-one-column" : ""}`} id="article-top">
 		{/* ============================================================== */}
 		{/* 1. 最上部：左右いっぱいに広がるアイキャッチ写真（フルブリード・シネマティック） */}
 		{/* ============================================================== */}
@@ -1387,9 +1426,54 @@ if (Array.isArray(post.data?.content)) {
 		{/* 2. 本文エリア（現代的エディトリアルレイアウト） */}
 		{/* ============================================================== */}
 		<div class="article-content-wrapper">
-			<div class="article-two-col-layout">
+			<div class={`article-two-col-layout ${isOneColumn ? "is-one-column" : ""}`}>
 				{/* 左メインカラム：記事本文 */}
 				<div class="article-main-col">
+					{/* スマホ・タブレット時（1080px以下）および1カラム記事時の目次配置スロット */}
+					{hasToc && (
+						<div id="toc-slot-sp" class="article-toc-slot-sp" aria-hidden={isOneColumn ? "false" : "true"}>
+							{isOneColumn && (
+								<nav id="article-toc" class="article-toc" aria-label="この記事の目次" data-toc-count={tocItems.length}>
+									<button
+										type="button"
+										class="toc-sp-toggle"
+										id="toc-sp-toggle"
+										aria-expanded="false"
+										aria-controls="article-toc-list-wrap"
+									>
+										<span class="toc-sp-toggle-label">
+											<span class="toc-sp-title">この記事の目次</span>
+											<span class="toc-sp-count">（{tocItems.length}項目）</span>
+										</span>
+										<span class="toc-sp-toggle-action">
+											<span class="toc-sp-toggle-text">開く</span>
+											<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="toc-sp-chevron" aria-hidden="true">
+												<path d="M6 9l6 6 6-6"></path>
+											</svg>
+										</span>
+									</button>
+									<div class="article-toc-list-wrap" id="article-toc-list-wrap">
+										<ol class="article-toc-list">
+											{tocItems.map((item, idx) => (
+												<li class="article-toc-item">
+													<a
+														href={`#${item.id}`}
+														class={`article-toc-link ${idx === 0 ? "is-active" : ""}`}
+														data-toc-target={item.id}
+														title={item.text}
+													>
+														<span class="article-toc-num">{String(idx + 1).padStart(2, "0")}</span>
+														<span class="article-toc-text">{item.text}</span>
+													</a>
+												</li>
+											))}
+										</ol>
+									</div>
+								</nav>
+							)}
+						</div>
+					)}
+
 					{/* 本文（Portable Text） */}
 					<div class="article-rich-text prose prose-invert">
 						<RichPortableText value={articleContent} />
@@ -1529,68 +1613,155 @@ if (Array.isArray(post.data?.content)) {
 				</div>
 			</div>
 
-			{/* 右サイドバーカラム：最新記事・ランキング・関連記事（PCでは最新→ランキング→関連記事で関連記事が追従、スマホでは関連記事が最上位） */}
+			{/* 右サイドバーカラム（2カラムモード時のみ表示）：目次・最新/人気タブ・関連記事 */}
+			{!isOneColumn && (
 			<aside class="article-sidebar-col">
-				{/* 1. 最新記事ブロック */}
-				{latestStories && latestStories.length > 0 && (
-					<section class="sidebar-block sidebar-block-latest" aria-label="最新記事">
-						<div class="sidebar-header-row">
-							<h2 class="sidebar-heading">最新記事</h2>
-							<a href="/magazine/?view=latest#magazine-archive" class="sidebar-heading-more" aria-label="すべての最新記事をもっと見る">もっと見る →</a>
-						</div>
-						<div class="sidebar-story-list">
-							{latestStories.map((story) => (
-								<article class="sidebar-story-card">
-									<a href={story.url} class="sidebar-story-link">
-										<div class="sidebar-story-media">
-											{story.image && typeof story.image === 'object' && story.image.src ? (
-												<Image image={story.image} alt={story.image?.alt || story.title} loading="lazy" />
-											) : (
-												<img
-													src={getImageUrl(story.image) || '/images/placeholder-replace.jpg'}
-													alt={story.title}
-													loading="lazy"
-													onerror="this.onerror=null;this.src='/images/placeholder-replace.jpg';"
-												/>
-											)}
-										</div>
-										<div class="sidebar-story-body">
-											<time class="sidebar-story-date">{story.date}</time>
-											<h3 class="sidebar-story-title">{story.title}</h3>
-										</div>
-									</a>
-								</article>
-							))}
-						</div>
-					</section>
+				{/* 1. この記事の目次（H2が3件以上ある記事のみ自動表示・HTML出力は1つのみ） */}
+				{hasToc && (
+					<div id="toc-slot-pc" class="article-toc-slot-pc">
+						<nav id="article-toc" class="article-toc" aria-label="この記事の目次" data-toc-count={tocItems.length}>
+							{/* PC見出し（枠なしミニマル・赤丸なし） */}
+							<div class="toc-pc-header">
+								<h2 class="toc-pc-heading">CONTENTS / 目次</h2>
+								<span class="toc-pc-count">{tocItems.length}項目</span>
+							</div>
+
+							{/* スマホ・タブレット用折りたたみトリガー（赤丸なし・デフォルト閉じ） */}
+							<button
+								type="button"
+								class="toc-sp-toggle"
+								id="toc-sp-toggle"
+								aria-expanded="false"
+								aria-controls="article-toc-list-wrap"
+							>
+								<span class="toc-sp-toggle-label">
+									<span class="toc-sp-title">この記事の目次</span>
+									<span class="toc-sp-count">（{tocItems.length}項目）</span>
+								</span>
+								<span class="toc-sp-toggle-action">
+									<span class="toc-sp-toggle-text">開く</span>
+									<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="toc-sp-chevron" aria-hidden="true">
+										<path d="M6 9l6 6 6-6"></path>
+									</svg>
+								</span>
+							</button>
+
+							<div class="article-toc-list-wrap" id="article-toc-list-wrap">
+								<ol class="article-toc-list">
+									{tocItems.map((item, idx) => (
+										<li class="article-toc-item">
+											<a
+												href={`#${item.id}`}
+												class={`article-toc-link ${idx === 0 ? "is-active" : ""}`}
+												data-toc-target={item.id}
+												title={item.text}
+											>
+												<span class="article-toc-num">{String(idx + 1).padStart(2, "0")}</span>
+												<span class="article-toc-text">{item.text}</span>
+											</a>
+										</li>
+									))}
+								</ol>
+							</div>
+						</nav>
+					</div>
 				)}
 
-				{/* 2. 人気の記事（ランキング）ブロック */}
-				{popularStories && popularStories.length > 0 && (
-					<section class="sidebar-block sidebar-block-popular" aria-label="人気の記事">
-						<div class="sidebar-header-row">
-							<h2 class="sidebar-heading">人気の記事</h2>
+				{/* 2. 最新記事 / 人気の記事（タブ統合ブロック） */}
+				{((latestStories && latestStories.length > 0) || (popularStories && popularStories.length > 0)) && (
+					<section class="sidebar-block sidebar-block-stories" aria-label="最新記事・人気の記事">
+						<div class="sidebar-tabs-header" role="tablist" aria-label="記事ランキング切替">
+							{latestStories && latestStories.length > 0 && (
+								<button
+									type="button"
+									role="tab"
+									id="sidebar-tab-latest"
+									class="sidebar-tab-btn is-active"
+									data-sidebar-tab="latest"
+									aria-selected="true"
+									aria-controls="sidebar-panel-latest"
+								>
+									最新記事
+								</button>
+							)}
+							{popularStories && popularStories.length > 0 && (
+								<button
+									type="button"
+									role="tab"
+									id="sidebar-tab-popular"
+									class={`sidebar-tab-btn ${!(latestStories && latestStories.length > 0) ? "is-active" : ""}`}
+									data-sidebar-tab="popular"
+									aria-selected={!(latestStories && latestStories.length > 0) ? "true" : "false"}
+									aria-controls="sidebar-panel-popular"
+								>
+									人気の記事
+								</button>
+							)}
+							<a href="/magazine/?view=latest#magazine-archive" class="sidebar-heading-more sidebar-tabs-more" aria-label="すべての記事一覧を見る">一覧 →</a>
 						</div>
-						<div class="sidebar-story-list">
-							{popularStories.map((story, idx) => (
-								<article class="sidebar-story-card">
-									<a href={story.url} class="sidebar-story-link">
-										<div class="sidebar-story-media">
-											{story.image && typeof story.image === 'object' ? (
-												<Image image={story.image} alt={story.image?.alt || story.title} loading="lazy" />
-											) : (
-												<img src={typeof story.image === 'string' && story.image ? story.image : '/uploads/ix4/ext-01.jpg'} alt={story.title} loading="lazy" />
-											)}
-											<span class={`sidebar-rank-badge ${idx < 3 ? 'is-top' : ''}`}>{idx + 1}</span>
-										</div>
-										<div class="sidebar-story-body">
-											<span class="sidebar-story-views">{story.views.toLocaleString()} views</span>
-											<h3 class="sidebar-story-title">{story.title}</h3>
-										</div>
-									</a>
-								</article>
-							))}
-						</div>
+
+						{latestStories && latestStories.length > 0 && (
+							<div
+								id="sidebar-panel-latest"
+								role="tabpanel"
+								aria-labelledby="sidebar-tab-latest"
+								class="sidebar-story-list sidebar-tab-panel is-active"
+								data-sidebar-panel="latest"
+							>
+								{latestStories.slice(0, 4).map((story) => (
+									<article class="sidebar-story-card">
+										<a href={story.url} class="sidebar-story-link">
+											<div class="sidebar-story-media">
+												{story.image && typeof story.image === 'object' && story.image.src ? (
+													<Image image={story.image} alt={story.image?.alt || story.title} loading="lazy" />
+												) : (
+													<img
+														src={getImageUrl(story.image) || '/images/placeholder-replace.jpg'}
+														alt={story.title}
+														loading="lazy"
+														onerror="this.onerror=null;this.src='/images/placeholder-replace.jpg';"
+													/>
+												)}
+											</div>
+											<div class="sidebar-story-body">
+												<time class="sidebar-story-date">{story.date}</time>
+												<h3 class="sidebar-story-title">{story.title}</h3>
+											</div>
+										</a>
+									</article>
+								))}
+							</div>
+						)}
+
+						{popularStories && popularStories.length > 0 && (
+							<div
+								id="sidebar-panel-popular"
+								role="tabpanel"
+								aria-labelledby="sidebar-tab-popular"
+								class={`sidebar-story-list sidebar-tab-panel ${!(latestStories && latestStories.length > 0) ? "is-active" : ""}`}
+								data-sidebar-panel="popular"
+								hidden={latestStories && latestStories.length > 0 ? true : undefined}
+							>
+								{popularStories.slice(0, 4).map((story, idx) => (
+									<article class="sidebar-story-card">
+										<a href={story.url} class="sidebar-story-link">
+											<div class="sidebar-story-media">
+												{story.image && typeof story.image === 'object' ? (
+													<Image image={story.image} alt={story.image?.alt || story.title} loading="lazy" />
+												) : (
+													<img src={typeof story.image === 'string' && story.image ? story.image : '/uploads/ix4/ext-01.jpg'} alt={story.title} loading="lazy" />
+												)}
+												<span class={`sidebar-rank-badge ${idx < 3 ? 'is-top' : ''}`}>{idx + 1}</span>
+											</div>
+											<div class="sidebar-story-body">
+												<span class="sidebar-story-views">{story.views.toLocaleString()} views</span>
+												<h3 class="sidebar-story-title">{story.title}</h3>
+											</div>
+										</a>
+									</article>
+								))}
+							</div>
+						)}
 					</section>
 				)}
 
@@ -1611,7 +1782,7 @@ if (Array.isArray(post.data?.content)) {
 						</div>
 
 						<div class="sidebar-story-list">
-							{relatedStories.map((story) => (
+							{relatedStories.slice(0, 4).map((story) => (
 								<article class="sidebar-story-card">
 									<a href={story.url} class="sidebar-story-link">
 										<div class="sidebar-story-media">
@@ -1637,11 +1808,11 @@ if (Array.isArray(post.data?.content)) {
 					</section>
 				)}
 			</aside>
+			)}
 
-			{/* バックリンク（PCでは左カラム直下に配置、スマホではサイドバーの他記事群の下に配置） */}
+			{/* バックリンク（中央揃え・テキストのみ） */}
 			<div class="article-back-nav">
 				<a href="/magazine/" class="btn-back-to-magazine">
-					<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
 					<span>Nicole Connect 一覧へ戻る</span>
 				</a>
 			</div>
@@ -1746,6 +1917,121 @@ if (Array.isArray(post.data?.content)) {
 			});
 
 			observer.observe(triggerEl);
+		}
+
+		// 4. サイドバー：最新記事 / 人気の記事 タブ切り替え
+		const tabButtons = document.querySelectorAll('[data-sidebar-tab]');
+		const tabPanels = document.querySelectorAll('[data-sidebar-panel]');
+		tabButtons.forEach((btn) => {
+			btn.addEventListener('click', () => {
+				const target = btn.getAttribute('data-sidebar-tab');
+				tabButtons.forEach((b) => {
+					const isActive = b.getAttribute('data-sidebar-tab') === target;
+					b.classList.toggle('is-active', isActive);
+					b.setAttribute('aria-selected', isActive ? 'true' : 'false');
+				});
+				tabPanels.forEach((panel) => {
+					const isActive = panel.getAttribute('data-sidebar-panel') === target;
+					panel.classList.toggle('is-active', isActive);
+					if (isActive) {
+						panel.removeAttribute('hidden');
+					} else {
+						panel.setAttribute('hidden', '');
+					}
+				});
+			});
+		});
+
+		// 5. 目次（TOC）：単一DOMをPCサイドバー／スマホ本文冒頭へ自動配置＋開閉＋現在地ハイライト
+		const tocEl = document.getElementById('article-toc');
+		const tocSlotPc = document.getElementById('toc-slot-pc');
+		const tocSlotSp = document.getElementById('toc-slot-sp');
+		if (tocEl && tocSlotSp) {
+			const mqMobile = window.matchMedia('(max-width: 1080px)');
+			const spToggleBtn = document.getElementById('toc-sp-toggle');
+			const spToggleText = spToggleBtn ? spToggleBtn.querySelector('.toc-sp-toggle-text') : null;
+
+			if (tocSlotPc) {
+				function syncTocPlacement() {
+					if (mqMobile.matches) {
+						if (tocEl.parentElement !== tocSlotSp) {
+							tocSlotSp.appendChild(tocEl);
+						}
+						tocSlotSp.setAttribute('aria-hidden', 'false');
+						tocSlotPc.setAttribute('aria-hidden', 'true');
+					} else {
+						if (tocEl.parentElement !== tocSlotPc) {
+							tocSlotPc.appendChild(tocEl);
+						}
+						tocSlotPc.setAttribute('aria-hidden', 'false');
+						tocSlotSp.setAttribute('aria-hidden', 'true');
+					}
+				}
+
+				syncTocPlacement();
+				if (typeof mqMobile.addEventListener === 'function') {
+					mqMobile.addEventListener('change', syncTocPlacement);
+				} else if (typeof mqMobile.addListener === 'function') {
+					mqMobile.addListener(syncTocPlacement);
+				}
+			}
+
+			// 折りたたみアコーディオン開閉（スマホ時および1カラム時）
+			if (spToggleBtn) {
+				spToggleBtn.addEventListener('click', () => {
+					const isOpen = tocEl.classList.toggle('is-sp-open');
+					spToggleBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+					if (spToggleText) {
+						spToggleText.textContent = isOpen ? '閉じる' : '開く';
+					}
+				});
+			}
+
+			// 目次項目クリック時：折りたたみ表示中なら自動で閉じる
+			const tocLinks = Array.from(tocEl.querySelectorAll('.article-toc-link'));
+			tocLinks.forEach((link) => {
+				link.addEventListener('click', () => {
+					if ((!tocSlotPc || mqMobile.matches) && tocEl.classList.contains('is-sp-open')) {
+						tocEl.classList.remove('is-sp-open');
+						if (spToggleBtn) spToggleBtn.setAttribute('aria-expanded', 'false');
+						if (spToggleText) spToggleText.textContent = '開く';
+					}
+				});
+			});
+
+			// スクロール連動：現在読んでいるH2見出しをハイライト
+			const headingEls = tocLinks
+				.map((link) => {
+					const id = link.getAttribute('data-toc-target');
+					return id ? document.getElementById(id) : null;
+				})
+				.filter(Boolean);
+
+			if (headingEls.length > 0 && 'IntersectionObserver' in window) {
+				const setActiveToc = (activeId) => {
+					tocLinks.forEach((link) => {
+						const match = link.getAttribute('data-toc-target') === activeId;
+						link.classList.toggle('is-active', match);
+					});
+				};
+
+				const tocObserver = new IntersectionObserver(
+					(entries) => {
+						const visible = entries
+							.filter((e) => e.isIntersecting)
+							.sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+						if (visible.length > 0 && visible[0].target.id) {
+							setActiveToc(visible[0].target.id);
+						}
+					},
+					{
+						rootMargin: '-96px 0px -65% 0px',
+						threshold: 0,
+					}
+				);
+
+				headingEls.forEach((el) => tocObserver.observe(el));
+			}
 		}
 	});
 </script>
@@ -2058,12 +2344,9 @@ if (Array.isArray(post.data?.content)) {
 		box-sizing: border-box;
 	}
 
-	/* 1カラムモード（特設特集・キャンペーン用：タイトルと左端を完全一致させ、写真やメディアは画面左右いっぱいにダイナミック展開） */
+	/* 1カラムモード（特設特集・キャンペーン用：左右パディングは親 .article-two-col-layout のレスポンシブ設定をそのまま継承しヘッダーと完全一致させる） */
 	.article-two-col-layout.is-one-column {
 		grid-template-columns: 1fr;
-		max-width: 1440px;
-		margin: 0 auto;
-		padding: 0 40px;
 	}
 	.article-two-col-layout.is-one-column .article-main-col {
 		max-width: 100%;
@@ -2124,8 +2407,172 @@ if (Array.isArray(post.data?.content)) {
 		height: 100%;
 		display: flex;
 		flex-direction: column;
-		gap: 36px;
+		gap: 32px;
 		position: relative;
+	}
+
+	/* ============================================================== */
+	/* 目次（TOC）：PCはサイドバー最上部に枠なしミニマル、スマホは本文冒頭に折りたたみ */
+	/* ============================================================== */
+	.article-toc-slot-sp {
+		display: none;
+	}
+
+	/* 1カラム記事で目次ONのときは、本文冒頭に折りたたみバーとして表示 */
+	.modern-article-page.is-one-column .article-toc-slot-sp {
+		display: block;
+		margin-bottom: 32px;
+	}
+	.modern-article-page.is-one-column .article-toc-slot-sp .article-toc {
+		padding: 0;
+		border-radius: var(--radius-card, 4px);
+		border: 1px solid #222228;
+		background: #0c0c10;
+		overflow: hidden;
+	}
+	.modern-article-page.is-one-column .article-toc-slot-sp .toc-sp-toggle {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		width: 100%;
+		padding: 13px 16px;
+		background: transparent;
+		border: none;
+		color: #ffffff;
+		cursor: pointer;
+		text-align: left;
+	}
+	.modern-article-page.is-one-column .article-toc-slot-sp .toc-sp-toggle-label {
+		display: inline-flex;
+		align-items: baseline;
+		gap: 4px;
+	}
+	.modern-article-page.is-one-column .article-toc-slot-sp .toc-sp-title {
+		font-size: 13px;
+		font-weight: 700;
+		color: #ffffff;
+		letter-spacing: 0.02em;
+	}
+	.modern-article-page.is-one-column .article-toc-slot-sp .toc-sp-count {
+		font-size: 11.5px;
+		color: #71717a;
+	}
+	.modern-article-page.is-one-column .article-toc-slot-sp .toc-sp-toggle-action {
+		display: inline-flex;
+		align-items: center;
+		gap: 4px;
+		font-size: 11.5px;
+		color: #a0a0aa;
+	}
+	.modern-article-page.is-one-column .article-toc-slot-sp .toc-sp-chevron {
+		width: 16px;
+		height: 16px;
+		transition: transform 0.2s ease;
+	}
+	.modern-article-page.is-one-column .article-toc-slot-sp .article-toc.is-sp-open .toc-sp-chevron {
+		transform: rotate(180deg);
+	}
+	.modern-article-page.is-one-column .article-toc-slot-sp .article-toc-list-wrap {
+		display: none;
+		padding: 16px 16px 18px 16px;
+		border-top: 1px solid #1c1c22;
+	}
+	.modern-article-page.is-one-column .article-toc-slot-sp .article-toc.is-sp-open .article-toc-list-wrap {
+		display: block;
+	}
+	.modern-article-page.is-one-column .article-toc-slot-sp .article-toc-list {
+		padding-top: 0;
+		gap: 12px;
+	}
+
+	.article-toc-slot-pc {
+		order: 1;
+	}
+
+	.article-toc {
+		padding: 0 4px;
+	}
+
+	.toc-pc-header {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 10px;
+		padding-bottom: 10px;
+		margin-bottom: 18px;
+		border-bottom: 1px solid #222228;
+	}
+
+	.toc-pc-heading {
+		font-family: "Helvetica Neue", Helvetica, "Hiragino Kaku Gothic ProN", sans-serif;
+		font-size: 11px;
+		font-weight: 700;
+		letter-spacing: 0.14em;
+		text-transform: uppercase;
+		color: #a0a0aa;
+		margin: 0;
+		line-height: 1.3;
+	}
+
+	.toc-pc-count {
+		font-family: "Helvetica Neue", Helvetica, sans-serif;
+		font-size: 11px;
+		color: #71717a;
+	}
+
+	.toc-sp-toggle {
+		display: none;
+	}
+
+	.article-toc-list {
+		list-style: none;
+		margin: 0;
+		padding: 2px 0 0 0;
+		display: flex;
+		flex-direction: column;
+		gap: 13px;
+	}
+
+	.article-toc-link {
+		display: grid;
+		grid-template-columns: 22px 1fr;
+		gap: 8px;
+		align-items: baseline;
+		text-decoration: none;
+		color: #8e8e98;
+		font-size: 12.5px;
+		line-height: 1.5;
+		transition: color 0.2s ease;
+	}
+
+	.article-toc-link:hover {
+		color: #f4f4f6;
+	}
+
+	.article-toc-link.is-active {
+		color: #ffffff;
+		font-weight: 600;
+	}
+
+	.article-toc-num {
+		font-family: "Helvetica Neue", Helvetica, sans-serif;
+		font-size: 11px;
+		font-weight: 700;
+		letter-spacing: 0.04em;
+		color: #52525b;
+		transition: color 0.2s ease;
+	}
+
+	.article-toc-link.is-active .article-toc-num {
+		color: var(--color-nicole-red, #c41230);
+	}
+
+	.article-toc-text {
+		display: -webkit-box;
+		-webkit-line-clamp: 2;
+		-webkit-box-orient: vertical;
+		overflow: hidden;
+		word-break: auto-phrase;
 	}
 
 	/* サイドバー各ブロック：端正な箱（カード枠）で独立 */
@@ -2138,12 +2585,8 @@ if (Array.isArray(post.data?.content)) {
 		position: relative;
 	}
 
-	/* デスクトップ：最新記事 → 人気記事 → 関連記事（最下部でスティッキー追従） */
-	.sidebar-block-latest {
-		order: 1;
-	}
-
-	.sidebar-block-popular {
+	/* デスクトップ：目次 → 最新/人気タブ → 関連記事（最下部でスティッキー追従） */
+	.sidebar-block-stories {
 		order: 2;
 	}
 
@@ -2152,6 +2595,49 @@ if (Array.isArray(post.data?.content)) {
 		position: -webkit-sticky;
 		position: sticky;
 		top: 100px;
+	}
+
+	/* タブ統合ヘッダー（最新記事 / 人気の記事） */
+	.sidebar-tabs-header {
+		display: flex;
+		align-items: center;
+		gap: 18px;
+		margin: 0 0 16px 0;
+		border-bottom: 1px solid #222228;
+	}
+
+	.sidebar-tab-btn {
+		background: none;
+		border: none;
+		border-bottom: 2px solid transparent;
+		margin-bottom: -1px;
+		padding: 0 0 10px 0;
+		font-family: "Helvetica Neue", Helvetica, "Hiragino Kaku Gothic ProN", sans-serif;
+		font-size: 14px;
+		font-weight: 600;
+		letter-spacing: 0.03em;
+		color: #71717a;
+		cursor: pointer;
+		transition: color 0.2s ease, border-color 0.2s ease;
+	}
+
+	.sidebar-tab-btn:hover {
+		color: #d4d4d8;
+	}
+
+	.sidebar-tab-btn.is-active {
+		color: #ffffff;
+		font-weight: 700;
+		border-bottom-color: var(--color-nicole-red, #c41230);
+	}
+
+	.sidebar-tabs-more {
+		margin-left: auto;
+		padding-bottom: 10px;
+	}
+
+	.sidebar-tab-panel[hidden] {
+		display: none;
 	}
 
 	/* 見出し行（ヘッダー行）：見出しと右揃えの「もっと見る」 */
@@ -2426,18 +2912,100 @@ if (Array.isArray(post.data?.content)) {
 			margin-top: 20px;
 		}
 
-		/* スマホ・タブレットでは逆順：読了直後の誘導として関連記事を最上位に配置 */
+		/* スマホ・タブレット表示：目次は本文冒頭の折りたたみバーとして表示し、サイドバー側は非表示 */
+		.article-toc-slot-pc {
+			display: none;
+		}
+
+		.article-toc-slot-sp {
+			display: block;
+			margin-bottom: 28px;
+		}
+
+		.article-toc-slot-sp .article-toc {
+			padding: 0;
+			border-radius: var(--radius-card, 4px);
+			border: 1px solid #222228;
+			background: #0c0c10;
+			overflow: hidden;
+		}
+
+		.article-toc-slot-sp .toc-pc-header {
+			display: none;
+		}
+
+		.article-toc-slot-sp .toc-sp-toggle {
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			width: 100%;
+			padding: 13px 16px;
+			background: transparent;
+			border: none;
+			color: #ffffff;
+			cursor: pointer;
+			text-align: left;
+		}
+
+		.article-toc-slot-sp .toc-sp-toggle-label {
+			display: inline-flex;
+			align-items: baseline;
+			gap: 4px;
+		}
+
+		.article-toc-slot-sp .toc-sp-title {
+			font-size: 13px;
+			font-weight: 700;
+			color: #ffffff;
+			letter-spacing: 0.02em;
+		}
+
+		.article-toc-slot-sp .toc-sp-count {
+			font-size: 11.5px;
+			color: #71717a;
+		}
+
+		.article-toc-slot-sp .toc-sp-toggle-action {
+			display: inline-flex;
+			align-items: center;
+			gap: 4px;
+			font-size: 11.5px;
+			color: #a0a0aa;
+		}
+
+		.article-toc-slot-sp .toc-sp-chevron {
+			width: 16px;
+			height: 16px;
+			transition: transform 0.2s ease;
+		}
+
+		.article-toc-slot-sp .article-toc.is-sp-open .toc-sp-chevron {
+			transform: rotate(180deg);
+		}
+
+		.article-toc-slot-sp .article-toc-list-wrap {
+			display: none;
+			padding: 16px 16px 18px 16px;
+			border-top: 1px solid #1c1c22;
+		}
+
+		.article-toc-slot-sp .article-toc.is-sp-open .article-toc-list-wrap {
+			display: block;
+		}
+
+		.article-toc-slot-sp .article-toc-list {
+			padding-top: 0;
+			gap: 12px;
+		}
+
+		/* スマホ・タブレットでは逆順：読了直後の誘導として関連記事 → 最新/人気タブ */
 		.sidebar-block-related {
 			order: 1;
 			position: static;
 		}
 
-		.sidebar-block-latest {
+		.sidebar-block-stories {
 			order: 2;
-		}
-
-		.sidebar-block-popular {
-			order: 3;
 		}
 	}
 
@@ -3217,10 +3785,10 @@ if (Array.isArray(post.data?.content)) {
 	}
 
 	.article-back-nav {
-		grid-column: 1;
+		grid-column: 1 / -1;
 		display: flex;
 		align-items: center;
-		justify-content: space-between;
+		justify-content: center;
 		gap: 16px;
 		flex-wrap: wrap;
 		margin-top: 50px;
@@ -3229,8 +3797,8 @@ if (Array.isArray(post.data?.content)) {
 	.btn-back-to-magazine {
 		display: inline-flex;
 		align-items: center;
-		gap: 8px;
-		padding: 12px 28px;
+		justify-content: center;
+		padding: 12px 32px;
 		background: rgba(255, 255, 255, 0.05);
 		border: 1px solid rgba(255, 255, 255, 0.18);
 		color: var(--magazine-text-color);
@@ -3242,20 +3810,10 @@ if (Array.isArray(post.data?.content)) {
 		transition: all 0.25s ease;
 	}
 
-	.btn-back-to-magazine svg {
-		width: 16px;
-		height: 16px;
-		transition: transform 0.3s ease;
-	}
-
 	.btn-back-to-magazine:hover {
 		background: #ffffff;
 		color: #000000;
 		border-color: #ffffff;
-	}
-
-	.btn-back-to-magazine:hover svg {
-		transform: translateX(-4px);
 	}
 
 	.btn-edit-article-admin {

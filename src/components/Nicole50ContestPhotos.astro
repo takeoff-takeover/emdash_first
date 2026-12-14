@@ -1,32 +1,1599 @@
 ---
-const galleryUrl = "https://nrj50-dm-intake-test.kaz130.workers.dev/gallery-preview?layout=cards";
+import topData from "../data/nicole50-top.json";
+
+interface ContestPhoto {
+	id: string;
+	image: string;
+	alt: string;
+	caption: string;
+	handle: string;
+	instagramUrl?: string;
+	likes: number;
+	isSample?: boolean;
+}
+
+const WORKER_ORIGIN = "https://nrj50-dm-intake-test.kaz130.workers.dev";
+const WORKER_GALLERY_URL = `${WORKER_ORIGIN}/gallery-preview?layout=cards`;
+
+function decodeHtmlEntities(input: string): string {
+	return input
+		.replace(/&amp;/g, "&")
+		.replace(/&lt;/g, "<")
+		.replace(/&gt;/g, ">")
+		.replace(/&quot;/g, '"')
+		.replace(/&#39;/g, "'")
+		.replace(/&#x27;/g, "'");
+}
+
+function parseWorkerPhotos(html: string): ContestPhoto[] {
+	const results: ContestPhoto[] = [];
+	const figureRegex = /<figure\b[^>]*data-photo="([^"]+)"[^>]*>([\s\S]*?)<\/figure>/gi;
+	let match: RegExpExecArray | null;
+
+	while ((match = figureRegex.exec(html)) !== null) {
+		const id = decodeHtmlEntities(match[1]);
+		const body = match[2];
+
+		const hrefMatch = body.match(/<a\b[^>]*class="[^"]*\bphoto\b[^"]*"[^>]*href="([^"]+)"/i);
+		const imgSrcMatch = body.match(/<img\b[^>]*src="([^"]+)"/i);
+		const imgAltMatch = body.match(/<img\b[^>]*alt="([^"]*)"/i);
+		const handleMatch = body.match(/<figcaption\b[^>]*class="[^"]*\bcard-handle\b[^"]*"[^>]*>([\s\S]*?)<\/figcaption>/i);
+		const countMatch = body.match(/data-count[^>]*>(\d+)</i);
+
+		if (!imgSrcMatch) continue;
+		const rawSrc = decodeHtmlEntities(imgSrcMatch[1]);
+		const image = rawSrc.startsWith("http") ? rawSrc : `${WORKER_ORIGIN}${rawSrc}`;
+		const alt = imgAltMatch ? decodeHtmlEntities(imgAltMatch[1]).trim() : "応募作品";
+		const handle = handleMatch ? decodeHtmlEntities(handleMatch[1].replace(/<[^>]+>/g, "")).trim() : "@nicole_owner";
+		const instagramUrl = hrefMatch ? decodeHtmlEntities(hrefMatch[1]) : undefined;
+		const likes = countMatch ? Number.parseInt(countMatch[1], 10) || 0 : 0;
+
+		results.push({
+			id,
+			image,
+			alt,
+			caption: alt,
+			handle,
+			instagramUrl,
+			likes,
+			isSample: false,
+		});
+	}
+
+	return results;
+}
+
+// Worker から実応募写真を取得（タイムアウト付き・失敗時はフォールバック）
+let livePhotos: ContestPhoto[] = [];
+try {
+	const controller = new AbortController();
+	const timer = setTimeout(() => controller.abort(), 3500);
+	const res = await fetch(WORKER_GALLERY_URL, {
+		signal: controller.signal,
+		headers: { Accept: "text/html" },
+	});
+	clearTimeout(timer);
+	if (res.ok) {
+		const html = await res.text();
+		livePhotos = parseWorkerPhotos(html);
+	}
+} catch {
+	// タイムアウトやネットワーク不可時はサンプルデータへフォールバック
+}
+
+const samplePhotos: ContestPhoto[] = (topData.snsContest?.tiles || []).map((tile, i) => ({
+	id: `SAMPLE-${String(i + 1).padStart(2, "0")}`,
+	image: tile.image,
+	alt: tile.caption || `応募写真 ${i + 1}`,
+	caption: tile.caption || "",
+	handle: tile.handle || "@nicole_owner",
+	likes: 0,
+	isSample: true,
+}));
+
+// 実応募が10枚以上あれば実応募のみ、少ない間はサンプルで補完して3段マーキーの賑わいを維持
+const photos: ContestPhoto[] =
+	livePhotos.length >= 10
+		? livePhotos
+		: [...livePhotos, ...samplePhotos];
+
+// 3段に配分（1段目: 左 / 2段目: 右 / 3段目: 左）
+const rawRows: { photo: ContestPhoto; index: number }[][] = [[], [], []];
+photos.forEach((photo, index) => {
+	rawRows[index % 3].push({ photo, index });
+});
+
+function ensureMinItems<T>(items: T[], fallback: T[], min: number): T[] {
+	const src = items.length > 0 ? items : fallback;
+	if (src.length === 0) return [];
+	const out: T[] = [];
+	while (out.length < min) {
+		out.push(...src);
+	}
+	return out;
+}
+
+const fallbackAll = photos.map((photo, index) => ({ photo, index }));
+const rows = [
+	{ items: ensureMinItems(rawRows[0], fallbackAll, 8), speed: -28, label: "応募写真 1段目" },
+	{ items: ensureMinItems(rawRows[1], fallbackAll, 8), speed: 24, label: "応募写真 2段目" },
+	{ items: ensureMinItems(rawRows[2], fallbackAll, 8), speed: -34, label: "応募写真 3段目" },
+];
+
+const totalCount = photos.length;
+const serializedPhotos = JSON.stringify(photos);
 ---
 
-<iframe
-	class="n50-photo-block"
-	src={galleryUrl}
-	title="SNSフォトコンテストの応募写真"
-	loading="lazy"
-	width="1200"
-	height="240"
-></iframe>
+<div class="n50-contest-gallery" data-contest-gallery>
+	<!-- 3段フリック＆慣性対応マーキー -->
+	<div class="n50-marquee-stage" data-marquee-stage>
+		{rows.map((row, rowIdx) => (
+			<div
+				class="n50-marquee-row"
+				data-marquee-row={String(rowIdx)}
+				data-marquee-speed={String(row.speed)}
+				aria-label={row.label}
+			>
+				<div class="n50-marquee-track" data-marquee-track>
+					{[0, 1].map((dup) => (
+						<div class="n50-marquee-group" data-marquee-group={dup === 0 ? "primary" : "clone"} aria-hidden={dup === 1 ? "true" : undefined}>
+							{row.items.map(({ photo, index }) => (
+								<article class="n50-photo-card" data-photo-id={photo.id} data-photo-index={String(index)}>
+									<button
+										type="button"
+										class="n50-photo-trigger"
+										data-open-lightbox={String(index)}
+										tabindex={dup === 1 ? -1 : undefined}
+										aria-label={`${photo.alt}（${photo.handle}）を拡大表示`}
+									>
+										<img
+											src={photo.image}
+											alt={photo.alt}
+											referrerpolicy="no-referrer"
+											loading="lazy"
+											decoding="async"
+											draggable="false"
+										/>
+										<span class="n50-photo-meta">
+											<span class="n50-photo-handle">{photo.handle}</span>
+										</span>
+									</button>
+									<button
+										type="button"
+										class="n50-like-btn"
+										data-like-id={photo.id}
+										data-base-likes={String(photo.likes)}
+										aria-pressed="false"
+										aria-label={`${photo.alt}にいいね`}
+										tabindex={dup === 1 ? -1 : undefined}
+									>
+										<span class="n50-like-heart" aria-hidden="true">♥</span>
+										<span class="n50-like-count" data-like-count>{photo.likes}</span>
+									</button>
+								</article>
+							))}
+						</div>
+					))}
+				</div>
+			</div>
+		))}
+	</div>
+
+	<!-- 操作バー（再生/一時停止 ＋ 全件一覧ボタン） -->
+	<div class="n50-contest-controls">
+		<div class="n50-contest-status">
+			<button type="button" class="n50-pill-btn n50-pill-btn--ghost" data-toggle-motion aria-pressed="false">
+				<span data-motion-icon aria-hidden="true">❚❚</span>
+				<span data-motion-label>一時停止</span>
+			</button>
+			<span class="n50-contest-count">{totalCount} 作品・フリックで送れます</span>
+		</div>
+
+		<button type="button" class="n50-pill-btn n50-pill-btn--solid" data-open-all>
+			すべての応募写真を見る
+		</button>
+	</div>
+
+	<!-- スマホ版Instagram風 全画面ライトボックス（ズームイン開／左右リアルタイムスワイプ／下ドラッグで元に戻る） -->
+	<dialog class="n50-lightbox" data-lightbox aria-label="応募写真の拡大表示">
+		<div class="n50-lb-backdrop" data-lb-backdrop></div>
+		<div class="n50-lb-shell" data-lb-shell>
+			<header class="n50-lb-top" data-lb-chrome>
+				<div class="n50-lb-top-left">
+					<span class="n50-lb-handle-top" data-lb-handle-top></span>
+					<span class="n50-lb-counter" data-lb-counter>1 / {totalCount}</span>
+				</div>
+				<button type="button" class="n50-lb-close" data-lb-close aria-label="閉じる">✕</button>
+			</header>
+
+			<div class="n50-lb-viewport" data-lb-viewport>
+				<button type="button" class="n50-lb-nav n50-lb-nav--prev" data-lb-prev data-lb-chrome aria-label="前の写真">‹</button>
+				<div class="n50-lb-mover" data-lb-mover>
+					<div class="n50-lb-carousel" data-lb-carousel>
+						<figure class="n50-lb-slide" data-lb-slide="prev">
+							<img data-lb-img-prev src="" alt="" referrerpolicy="no-referrer" draggable="false" />
+						</figure>
+						<figure class="n50-lb-slide" data-lb-slide="curr">
+							<img data-lb-img-curr src="" alt="" referrerpolicy="no-referrer" draggable="false" />
+						</figure>
+						<figure class="n50-lb-slide" data-lb-slide="next">
+							<img data-lb-img-next src="" alt="" referrerpolicy="no-referrer" draggable="false" />
+						</figure>
+					</div>
+				</div>
+				<button type="button" class="n50-lb-nav n50-lb-nav--next" data-lb-next data-lb-chrome aria-label="次の写真">›</button>
+			</div>
+
+			<footer class="n50-lb-footer" data-lb-chrome>
+				<div class="n50-lb-info">
+					<div class="n50-lb-handle" data-lb-handle></div>
+					<p class="n50-lb-caption" data-lb-caption></p>
+				</div>
+				<div class="n50-lb-actions">
+					<button type="button" class="n50-lb-like" data-lb-like aria-pressed="false">
+						<span class="n50-like-heart" aria-hidden="true">♥</span>
+						<span data-lb-like-count>0</span>
+					</button>
+					<a
+						class="n50-lb-ext"
+						data-lb-ext
+						href="#"
+						target="_blank"
+						rel="noopener noreferrer"
+						hidden
+					>
+						Instagramで見る ↗
+					</a>
+				</div>
+			</footer>
+		</div>
+	</dialog>
+
+	<!-- 全件一覧モーダル（スマホ2列・タブレット3列・PC4列） -->
+	<dialog class="n50-all-modal" data-all-modal aria-label="応募写真一覧">
+		<div class="n50-all-shell">
+			<header class="n50-all-header">
+				<div class="n50-all-title-wrap">
+					<h3 class="n50-all-title">応募写真一覧</h3>
+					<span class="n50-all-count">{totalCount} 作品</span>
+				</div>
+				<button type="button" class="n50-all-close" data-all-close aria-label="一覧を閉じる">✕</button>
+			</header>
+
+			<div class="n50-all-grid">
+				{photos.map((photo, index) => (
+					<article class="n50-all-card" data-photo-id={photo.id} data-photo-index={String(index)}>
+						<button
+							type="button"
+							class="n50-photo-trigger"
+							data-open-lightbox={String(index)}
+							aria-label={`${photo.alt}（${photo.handle}）を拡大表示`}
+						>
+							<img
+								src={photo.image}
+								alt={photo.alt}
+								referrerpolicy="no-referrer"
+								loading="lazy"
+								decoding="async"
+								draggable="false"
+							/>
+							<span class="n50-photo-meta">
+								<span class="n50-photo-handle">{photo.handle}</span>
+							</span>
+						</button>
+						<button
+							type="button"
+							class="n50-like-btn"
+							data-like-id={photo.id}
+							data-base-likes={String(photo.likes)}
+							aria-pressed="false"
+							aria-label={`${photo.alt}にいいね`}
+						>
+							<span class="n50-like-heart" aria-hidden="true">♥</span>
+							<span class="n50-like-count" data-like-count>{photo.likes}</span>
+						</button>
+					</article>
+				))}
+			</div>
+		</div>
+	</dialog>
+
+	<script type="application/json" data-contest-photos-json set:html={serializedPhotos}></script>
+</div>
 
 <style>
-	.n50-photo-block {
+	.n50-contest-gallery {
+		--card-w: 172px;
+		--card-gap: 12px;
+		position: relative;
+		width: 100%;
+	}
+
+	/* 3段マーキーステージ */
+	.n50-marquee-stage {
+		display: flex;
+		flex-direction: column;
+		gap: var(--card-gap);
+		overflow: hidden;
+		padding: 4px 0;
+		-webkit-mask-image: linear-gradient(
+			to right,
+			transparent 0%,
+			#000 4%,
+			#000 96%,
+			transparent 100%
+		);
+		mask-image: linear-gradient(
+			to right,
+			transparent 0%,
+			#000 4%,
+			#000 96%,
+			transparent 100%
+		);
+	}
+
+	.n50-marquee-row {
+		overflow: hidden;
+		width: 100%;
+		touch-action: pan-y;
+		cursor: grab;
+		user-select: none;
+		-webkit-user-select: none;
+	}
+
+	.n50-marquee-row.is-dragging {
+		cursor: grabbing;
+	}
+
+	.n50-marquee-track {
+		display: flex;
+		width: max-content;
+		will-change: transform;
+	}
+
+	.n50-marquee-group {
+		display: flex;
+		gap: var(--card-gap);
+		padding-right: var(--card-gap);
+		flex-shrink: 0;
+	}
+
+	/* 写真カード（4:3 横長比率・角丸4px） */
+	.n50-photo-card,
+	.n50-all-card {
+		position: relative;
+		border-radius: 4px;
+		overflow: hidden;
+		background: rgba(16, 12, 34, 0.55);
+		border: 1px solid rgba(255, 255, 255, 0.24);
+		box-shadow: 0 8px 20px rgba(24, 6, 38, 0.26);
+		transition: transform 0.2s ease, border-color 0.2s ease;
+	}
+
+	.n50-photo-card {
+		width: var(--card-w);
+		flex-shrink: 0;
+	}
+
+	@media (hover: hover) and (pointer: fine) {
+		.n50-photo-card:hover,
+		.n50-all-card:hover {
+			transform: translateY(-2px);
+			border-color: rgba(255, 255, 255, 0.56);
+		}
+	}
+
+	.n50-photo-trigger {
 		display: block;
 		width: 100%;
+		padding: 0;
+		margin: 0;
 		border: 0;
+		background: transparent;
+		cursor: pointer;
+		text-align: left;
+		color: inherit;
+		-webkit-tap-highlight-color: transparent;
+	}
+
+	.n50-photo-trigger:focus-visible {
+		outline: 2px solid #feda75;
+		outline-offset: -2px;
+	}
+
+	.n50-photo-trigger img {
+		display: block;
+		width: 100%;
+		aspect-ratio: 4 / 5;
+		object-fit: cover;
+		background: #1a1630;
+		pointer-events: none;
+	}
+
+	.n50-photo-meta {
+		position: absolute;
+		inset: auto 0 0 0;
+		padding: 20px 9px 7px;
+		background: linear-gradient(to bottom, transparent, rgba(10, 10, 18, 0.84));
+		pointer-events: none;
+	}
+
+	.n50-photo-handle {
+		display: block;
+		font-size: 11.5px;
+		font-weight: 600;
+		color: #ffffff;
+		white-space: nowrap;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		letter-spacing: 0.01em;
+	}
+
+	/* いいねボタン */
+	.n50-like-btn {
+		position: absolute;
+		top: 7px;
+		right: 7px;
+		z-index: 2;
+		display: inline-flex;
+		align-items: center;
+		gap: 4px;
+		min-height: 26px;
+		padding: 0 8px;
+		border: 1px solid rgba(255, 255, 255, 0.22);
+		border-radius: 9999px;
+		background: rgba(14, 14, 20, 0.72);
+		backdrop-filter: blur(6px);
+		color: #ffffff;
+		font-size: 11.5px;
+		font-weight: 600;
+		font-variant-numeric: tabular-nums;
+		cursor: pointer;
+		transition: background 0.18s ease, transform 0.18s ease;
+	}
+
+	.n50-like-btn:hover {
+		background: rgba(14, 14, 20, 0.9);
+	}
+
+	.n50-like-btn:active {
+		transform: scale(0.92);
+	}
+
+	.n50-like-btn[aria-pressed="true"] .n50-like-heart,
+	.n50-lb-like[aria-pressed="true"] .n50-like-heart {
+		color: #ff6b8b;
+	}
+
+	/* 操作バー */
+	.n50-contest-controls {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 12px;
+		flex-wrap: wrap;
+		margin-top: 16px;
+	}
+
+	.n50-contest-status {
+		display: inline-flex;
+		align-items: center;
+		gap: 10px;
+		flex-wrap: wrap;
+	}
+
+	.n50-contest-count {
+		font-size: 12.5px;
+		font-weight: 600;
+		color: rgba(255, 255, 255, 0.84);
+		letter-spacing: 0.02em;
+		font-variant-numeric: tabular-nums;
+	}
+
+	.n50-pill-btn {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		gap: 7px;
+		min-height: 40px;
+		padding: 0 18px;
+		border-radius: 9999px;
+		font-size: 13.5px;
+		font-weight: 700;
+		letter-spacing: 0.02em;
+		cursor: pointer;
+		transition: background 0.2s ease, color 0.2s ease, transform 0.18s ease;
+	}
+
+	.n50-pill-btn--ghost {
+		border: 1px solid rgba(255, 255, 255, 0.36);
+		background: rgba(255, 255, 255, 0.12);
+		color: #ffffff;
+	}
+
+	.n50-pill-btn--ghost:hover {
+		background: rgba(255, 255, 255, 0.22);
+	}
+
+	.n50-pill-btn--solid {
+		border: 1px solid #ffffff;
+		background: #ffffff;
+		color: #361c66;
+	}
+
+	.n50-pill-btn--solid:hover {
+		background: #f5f0ff;
+		transform: translateY(-1px);
+	}
+
+	/* ==========================================================
+	   スマホ版Instagram風 全画面ライトボックス
+	   ========================================================== */
+	.n50-lightbox {
+		width: 100vw;
+		max-width: 100vw;
+		height: 100dvh;
+		max-height: 100dvh;
+		margin: 0;
+		padding: 0;
+		border: 0;
+		background: transparent;
+		color: #f4f4f6;
+		overflow: hidden;
+	}
+
+	.n50-lightbox::backdrop {
+		background: transparent;
+	}
+
+	.n50-lb-backdrop {
+		position: fixed;
+		inset: 0;
+		background: #000000;
+		opacity: 0;
+		pointer-events: none;
+		will-change: opacity;
+	}
+
+	.n50-lb-shell {
+		position: relative;
+		z-index: 1;
+		display: grid;
+		grid-template-rows: auto 1fr auto;
+		height: 100%;
+		width: 100%;
+	}
+
+	.n50-lb-top {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		padding: calc(12px + env(safe-area-inset-top, 0px)) 16px 12px;
+		background: linear-gradient(to bottom, rgba(0, 0, 0, 0.72), transparent);
+		transition: opacity 0.18s ease;
+	}
+
+	.n50-lb-top-left {
+		display: flex;
+		align-items: baseline;
+		gap: 10px;
+		min-width: 0;
+	}
+
+	.n50-lb-handle-top {
+		font-size: 14px;
+		font-weight: 700;
+		color: #ffffff;
+		white-space: nowrap;
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
+
+	.n50-lb-counter {
+		font-size: 12.5px;
+		font-weight: 600;
+		color: rgba(255, 255, 255, 0.72);
+		font-variant-numeric: tabular-nums;
+		flex-shrink: 0;
+	}
+
+	.n50-lb-close,
+	.n50-all-close {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		width: 38px;
+		height: 38px;
+		border-radius: 9999px;
+		border: 1px solid rgba(255, 255, 255, 0.24);
+		background: rgba(20, 20, 26, 0.65);
+		color: #ffffff;
+		font-size: 16px;
+		cursor: pointer;
+		flex-shrink: 0;
+	}
+
+	.n50-lb-close:hover,
+	.n50-all-close:hover {
+		background: rgba(255, 255, 255, 0.2);
+	}
+
+	.n50-lb-viewport {
+		position: relative;
+		overflow: hidden;
+		min-height: 0;
+		width: 100%;
+		height: 100%;
+		touch-action: none;
+		user-select: none;
+		-webkit-user-select: none;
+	}
+
+	.n50-lb-mover {
+		width: 100%;
+		height: 100%;
+		will-change: transform, opacity;
+	}
+
+	/* 3スロット横並びカルーセル（prev / curr / next） */
+	.n50-lb-carousel {
+		display: flex;
+		width: 300%;
+		height: 100%;
+		transform: translate3d(-33.3333%, 0, 0);
+		will-change: transform;
+	}
+
+	.n50-lb-slide {
+		margin: 0;
+		flex: 0 0 33.3333%;
+		width: 33.3333%;
+		height: 100%;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		padding: 8px 56px;
+		box-sizing: border-box;
+	}
+
+	.n50-lb-slide img {
+		max-width: 100%;
+		max-height: 100%;
+		width: auto;
+		height: auto;
+		object-fit: contain;
+		border-radius: 4px;
+		pointer-events: none;
+		box-shadow: 0 18px 48px rgba(0, 0, 0, 0.48);
+	}
+
+	.n50-lb-nav {
+		position: absolute;
+		top: 50%;
+		transform: translateY(-50%);
+		z-index: 3;
+		width: 44px;
+		height: 44px;
+		border-radius: 9999px;
+		border: 1px solid rgba(255, 255, 255, 0.24);
+		background: rgba(16, 16, 22, 0.72);
+		color: #ffffff;
+		font-size: 26px;
+		line-height: 1;
+		cursor: pointer;
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		transition: opacity 0.18s ease, background 0.18s ease;
+	}
+
+	.n50-lb-nav:hover {
+		background: rgba(255, 255, 255, 0.22);
+	}
+
+	.n50-lb-nav--prev {
+		left: 14px;
+	}
+
+	.n50-lb-nav--next {
+		right: 14px;
+	}
+
+	.n50-lb-footer {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 16px;
+		padding: 14px 20px calc(16px + env(safe-area-inset-bottom, 0px));
+		background: linear-gradient(to top, rgba(0, 0, 0, 0.86) 60%, transparent);
+		transition: opacity 0.18s ease;
+	}
+
+	.n50-lb-info {
+		min-width: 0;
+		text-align: left;
+	}
+
+	.n50-lb-handle {
+		font-size: 13px;
+		font-weight: 700;
+		color: #ffffff;
+	}
+
+	.n50-lb-caption {
+		margin: 4px 0 0;
+		font-size: 13.5px;
+		line-height: 1.5;
+		color: #e4e4ec;
+		text-align: left;
+	}
+
+	.n50-lb-actions {
+		display: flex;
+		align-items: center;
+		gap: 10px;
+		flex-shrink: 0;
+	}
+
+	.n50-lb-like {
+		display: inline-flex;
+		align-items: center;
+		gap: 6px;
+		min-height: 38px;
+		padding: 0 14px;
+		border-radius: 9999px;
+		border: 1px solid rgba(255, 255, 255, 0.26);
+		background: rgba(255, 255, 255, 0.1);
+		color: #ffffff;
+		font-size: 13.5px;
+		font-weight: 600;
+		cursor: pointer;
+	}
+
+	.n50-lb-ext {
+		display: inline-flex;
+		align-items: center;
+		min-height: 38px;
+		padding: 0 14px;
+		border-radius: 9999px;
+		border: 1px solid rgba(255, 255, 255, 0.34);
+		color: #ffffff;
+		text-decoration: none;
+		font-size: 13px;
+		font-weight: 600;
+		white-space: nowrap;
+	}
+
+	.n50-lb-ext[hidden] {
+		display: none;
+	}
+
+	/* ==========================================================
+	   全件一覧モーダル
+	   ========================================================== */
+	.n50-all-modal {
+		width: min(96vw, 1120px);
+		max-width: 1120px;
+		height: min(90dvh, 860px);
+		max-height: 90dvh;
+		margin: auto;
+		padding: 0;
+		border: 1px solid rgba(255, 255, 255, 0.16);
+		border-radius: 4px;
+		background: #0d0d12;
+		color: #f4f4f6;
+		overflow: hidden;
+	}
+
+	.n50-all-modal::backdrop {
+		background: rgba(0, 0, 0, 0.84);
+		backdrop-filter: blur(4px);
+	}
+
+	.n50-all-shell {
+		display: grid;
+		grid-template-rows: auto 1fr;
+		height: 100%;
+	}
+
+	.n50-all-header {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		padding: 14px 18px;
+		border-bottom: 1px solid #222228;
+		background: #121218;
+	}
+
+	.n50-all-title-wrap {
+		display: flex;
+		align-items: baseline;
+		gap: 12px;
+	}
+
+	.n50-all-title {
+		margin: 0 !important;
+		font-size: 17px;
+		font-weight: 700;
+		color: #ffffff;
+	}
+
+	.n50-all-count {
+		font-size: 13px;
+		color: #a0a0aa;
+		font-variant-numeric: tabular-nums;
+	}
+
+	.n50-all-grid {
+		overflow-y: auto;
+		padding: 18px 20px 28px;
+		display: grid;
+		grid-template-columns: repeat(5, minmax(0, 1fr));
+		gap: 12px;
+		align-content: start;
+	}
+
+	/* タブレット */
+	@media (max-width: 1024px) {
+		.n50-contest-gallery {
+			--card-w: 148px;
+			--card-gap: 10px;
+		}
+		.n50-all-grid {
+			grid-template-columns: repeat(4, minmax(0, 1fr));
+		}
+	}
+
+	/* スマホ最適化（4:5 縦長3段＋インスタ風3列一覧） */
+	@media (max-width: 768px) {
+		.n50-contest-gallery {
+			--card-w: 112px;
+			--card-gap: 8px;
+		}
+
+		.n50-marquee-stage {
+			margin-inline: -16px;
+			-webkit-mask-image: linear-gradient(
+				to right,
+				transparent 0%,
+				#000 3%,
+				#000 97%,
+				transparent 100%
+			);
+			mask-image: linear-gradient(
+				to right,
+				transparent 0%,
+				#000 3%,
+				#000 97%,
+				transparent 100%
+			);
+		}
+
+		.n50-photo-meta {
+			padding: 16px 7px 5px;
+		}
+
+		.n50-photo-handle {
+			font-size: 10.5px;
+		}
+
+		.n50-like-btn {
+			top: 5px;
+			right: 5px;
+			min-height: 22px;
+			padding: 0 6px;
+			font-size: 10.5px;
+		}
+
+		.n50-contest-controls {
+			margin-top: 14px;
+			gap: 10px;
+		}
+
+		.n50-pill-btn {
+			min-height: 38px;
+			padding: 0 14px;
+			font-size: 13px;
+		}
+
+		.n50-pill-btn--solid {
+			flex: 1 1 auto;
+		}
+
+		/* スマホのライトボックスはインスタ風に端までフル表示・左右矢印は非表示 */
+		.n50-lb-slide {
+			padding: 0;
+		}
+
+		.n50-lb-slide img {
+			border-radius: 0;
+		}
+
+		.n50-lb-nav {
+			display: none;
+		}
+
+		.n50-lb-footer {
+			flex-direction: column;
+			align-items: stretch;
+			gap: 12px;
+			padding: 12px 16px calc(16px + env(safe-area-inset-bottom, 0px));
+		}
+
+		.n50-lb-handle {
+			display: none;
+		}
+
+		.n50-lb-actions {
+			justify-content: space-between;
+		}
+
+		.n50-all-modal {
+			width: 100vw;
+			max-width: 100vw;
+			height: 100dvh;
+			max-height: 100dvh;
+			border: 0;
+			border-radius: 0;
+		}
+
+		.n50-all-grid {
+			grid-template-columns: repeat(3, minmax(0, 1fr));
+			gap: 6px;
+			padding: 12px 10px calc(24px + env(safe-area-inset-bottom, 0px));
+		}
 	}
 </style>
 
 <script is:inline>
 	(() => {
-		const frame = document.currentScript.parentElement.querySelector(".n50-photo-block");
-		const galleryOrigin = new URL(frame.src).origin;
-		window.addEventListener("message", ({ origin, source, data }) => {
-			if (origin !== galleryOrigin || source !== frame.contentWindow || data?.type !== "nrj50-gallery-height") return;
-			if (!Number.isSafeInteger(data.height) || data.height < 0 || data.height > 2000) return;
-			frame.height = String(data.height);
-		});
+		const initGallery = (root) => {
+			if (!root || root.dataset.contestGalleryInit === "1") return;
+			root.dataset.contestGalleryInit = "1";
+
+			const jsonEl = root.querySelector("[data-contest-photos-json]");
+			if (!jsonEl) return;
+
+			/** @type {Array<{id:string,image:string,alt:string,caption:string,handle:string,instagramUrl?:string,likes:number}>} */
+			let photos = [];
+			try {
+				photos = JSON.parse(jsonEl.textContent || "[]");
+			} catch {
+				return;
+			}
+			if (!photos.length) return;
+
+			const toggleMotionBtn = root.querySelector("[data-toggle-motion]");
+			const motionIcon = root.querySelector("[data-motion-icon]");
+			const motionLabel = root.querySelector("[data-motion-label]");
+			const openAllBtn = root.querySelector("[data-open-all]");
+
+			const lightbox = root.querySelector("[data-lightbox]");
+			const lbBackdrop = root.querySelector("[data-lb-backdrop]");
+			const lbViewport = root.querySelector("[data-lb-viewport]");
+			const lbMover = root.querySelector("[data-lb-mover]");
+			const lbCarousel = root.querySelector("[data-lb-carousel]");
+			const lbImgPrev = root.querySelector("[data-lb-img-prev]");
+			const lbImgCurr = root.querySelector("[data-lb-img-curr]");
+			const lbImgNext = root.querySelector("[data-lb-img-next]");
+			const lbChromeEls = [...root.querySelectorAll("[data-lb-chrome]")];
+			const lbCounter = root.querySelector("[data-lb-counter]");
+			const lbHandleTop = root.querySelector("[data-lb-handle-top]");
+			const lbHandle = root.querySelector("[data-lb-handle]");
+			const lbCaption = root.querySelector("[data-lb-caption]");
+			const lbLikeBtn = root.querySelector("[data-lb-like]");
+			const lbLikeCount = root.querySelector("[data-lb-like-count]");
+			const lbExt = root.querySelector("[data-lb-ext]");
+			const lbPrev = root.querySelector("[data-lb-prev]");
+			const lbNext = root.querySelector("[data-lb-next]");
+			const lbClose = root.querySelector("[data-lb-close]");
+
+			const allModal = root.querySelector("[data-all-modal]");
+			const allClose = root.querySelector("[data-all-close]");
+
+			// ======================================================
+			// 1. 3段フリック＆慣性対応マーキーエンジン
+			// ======================================================
+			const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+			let isPaused = reducedMotion;
+			let suppressClickUntil = 0;
+
+			if (isPaused && toggleMotionBtn) {
+				toggleMotionBtn.setAttribute("aria-pressed", "true");
+				if (motionIcon) motionIcon.textContent = "▶";
+				if (motionLabel) motionLabel.textContent = "再生";
+			}
+
+			const rowStates = [...root.querySelectorAll("[data-marquee-row]")].map((rowEl, idx) => {
+				const track = rowEl.querySelector("[data-marquee-track]");
+				const primaryGroup = rowEl.querySelector('[data-marquee-group="primary"]');
+				const baseSpeed = Number(rowEl.getAttribute("data-marquee-speed") || "-28"); // px/sec
+				const state = {
+					el: rowEl,
+					track,
+					primaryGroup,
+					baseSpeed,
+					offset: idx === 1 ? -120 : idx === 2 ? -60 : 0,
+					loopWidth: 0,
+					dragging: false,
+					hovered: false,
+					velocity: 0, // px/sec（慣性）
+					pointerId: null,
+					startX: 0,
+					startY: 0,
+					lastX: 0,
+					lockedAxis: null, // 'x' | 'y' | null
+					movedDistance: 0,
+					/** @type {Array<{x:number,t:number}>} */
+					samples: [],
+				};
+
+				const measure = () => {
+					if (!primaryGroup) return;
+					const w = primaryGroup.getBoundingClientRect().width;
+					if (w > 0) state.loopWidth = w;
+				};
+				measure();
+				if (typeof ResizeObserver !== "undefined" && primaryGroup) {
+					new ResizeObserver(measure).observe(primaryGroup);
+				}
+
+				// PCホバー一時停止（タッチ端末は除外）
+				const isFinePointer = () => window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+				rowEl.addEventListener("pointerenter", () => {
+					if (isFinePointer()) state.hovered = true;
+				});
+				rowEl.addEventListener("pointerleave", () => {
+					state.hovered = false;
+				});
+
+				// トラックパッド横スワイプ（wheel）でも慣性スクロール
+				rowEl.addEventListener(
+					"wheel",
+					(e) => {
+						if (Math.abs(e.deltaX) > Math.abs(e.deltaY) && Math.abs(e.deltaX) > 1) {
+							e.preventDefault();
+							state.offset -= e.deltaX;
+							state.velocity = Math.max(-5500, Math.min(5500, -e.deltaX * 14));
+						}
+					},
+					{ passive: false },
+				);
+
+				// 横フリック／ドラッグで高速・慣性スクロール
+				rowEl.addEventListener("pointerdown", (e) => {
+					if (e.pointerType === "mouse" && e.button !== 0) return;
+					if (e.target instanceof Element && e.target.closest("[data-like-id]")) return;
+					const now = performance.now();
+					// 慣性走行中に指で触れたら即キャッチして止める
+					const wasCoasting = Math.abs(state.velocity) > 120;
+					state.pointerId = e.pointerId;
+					state.startX = e.clientX;
+					state.startY = e.clientY;
+					state.lastX = e.clientX;
+					state.lockedAxis = null;
+					state.movedDistance = 0;
+					state.velocity = 0;
+					state.samples = [{ x: e.clientX, t: now }];
+					if (wasCoasting) {
+						suppressClickUntil = now + 220;
+					}
+				});
+
+				rowEl.addEventListener("pointermove", (e) => {
+					if (state.pointerId !== e.pointerId) return;
+					const dxTotal = e.clientX - state.startX;
+					const dyTotal = e.clientY - state.startY;
+
+					if (!state.lockedAxis) {
+						if (Math.abs(dxTotal) > 5 || Math.abs(dyTotal) > 5) {
+							if (Math.abs(dxTotal) > Math.abs(dyTotal)) {
+								state.lockedAxis = "x";
+								state.dragging = true;
+								rowEl.classList.add("is-dragging");
+								try {
+									rowEl.setPointerCapture(e.pointerId);
+								} catch {}
+							} else {
+								state.lockedAxis = "y";
+								state.pointerId = null;
+								return;
+							}
+						} else {
+							return;
+						}
+					}
+
+					if (state.lockedAxis !== "x") return;
+					const now = performance.now();
+					const stepX = e.clientX - state.lastX;
+					state.offset += stepX;
+					state.movedDistance += Math.abs(stepX);
+					state.lastX = e.clientX;
+
+					// 直近110msの移動履歴を保持して正確なフリック初速を算出
+					state.samples.push({ x: e.clientX, t: now });
+					while (state.samples.length > 2 && now - state.samples[0].t > 110) {
+						state.samples.shift();
+					}
+				});
+
+				const endDrag = (e) => {
+					if (state.pointerId !== e.pointerId) return;
+					const now = performance.now();
+					const wasHorizontalDrag = state.lockedAxis === "x" && state.movedDistance > 6;
+					if (wasHorizontalDrag) {
+						suppressClickUntil = now + 260;
+						// 直近110msの履歴から初速を算出し、フリックブーストをかける
+						const recent = state.samples.filter((pt) => now - pt.t <= 120);
+						if (recent.length >= 2) {
+							const first = recent[0];
+							const last = recent[recent.length - 1];
+							const dtSec = Math.max((last.t - first.t) / 1000, 0.008);
+							const rawVel = (last.x - first.x) / dtSec;
+							// 勢いよく弾くほど伸びる慣性ブースト（最大 ±5500px/s）
+							const boosted = rawVel * 1.75;
+							state.velocity = Math.max(-5500, Math.min(5500, boosted));
+						}
+					} else {
+						state.velocity = 0;
+					}
+					state.dragging = false;
+					state.pointerId = null;
+					state.lockedAxis = null;
+					state.samples = [];
+					rowEl.classList.remove("is-dragging");
+				};
+
+				rowEl.addEventListener("pointerup", endDrag);
+				rowEl.addEventListener("pointercancel", endDrag);
+
+				return state;
+			});
+
+			let lastFrameTime = performance.now();
+			const tickMarquee = (now) => {
+				const dt = Math.min((now - lastFrameTime) / 1000, 0.05);
+				lastFrameTime = now;
+
+				const modalOpen = Boolean(lightbox?.open || allModal?.open);
+
+				for (const s of rowStates) {
+					if (!s.track || s.loopWidth <= 0) continue;
+
+					if (!s.dragging && !modalOpen) {
+						if (Math.abs(s.velocity) > 18) {
+							s.offset += s.velocity * dt;
+							// 滑らかに長く伸びる慣性減衰カーブ
+							const decay = Math.pow(0.22, dt);
+							s.velocity *= decay;
+						} else {
+							s.velocity = 0;
+							if (!isPaused && !s.hovered) {
+								s.offset += s.baseSpeed * dt;
+							}
+						}
+					}
+
+					// 無限ループ正規化: [-loopWidth, 0)
+					while (s.offset <= -s.loopWidth) s.offset += s.loopWidth;
+					while (s.offset > 0) s.offset -= s.loopWidth;
+
+					s.track.style.transform = `translate3d(${s.offset.toFixed(2)}px, 0, 0)`;
+				}
+
+				requestAnimationFrame(tickMarquee);
+			};
+			requestAnimationFrame(tickMarquee);
+
+			toggleMotionBtn?.addEventListener("click", () => {
+				isPaused = !isPaused;
+				toggleMotionBtn.setAttribute("aria-pressed", String(isPaused));
+				if (motionIcon) motionIcon.textContent = isPaused ? "▶" : "❚❚";
+				if (motionLabel) motionLabel.textContent = isPaused ? "再生" : "一時停止";
+			});
+
+			// ======================================================
+			// 2. いいね状態管理
+			// ======================================================
+			const STORAGE_KEY = "nrj50-gallery-preview-liked";
+			let liked = new Set();
+			try {
+				liked = new Set(JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"));
+			} catch {}
+
+			let currentIndex = 0;
+
+			function getLikeCount(photo) {
+				return (photo.likes || 0) + (liked.has(photo.id) ? 1 : 0);
+			}
+
+			function syncAllLikes() {
+				root.querySelectorAll("[data-like-id]").forEach((btn) => {
+					const id = btn.getAttribute("data-like-id");
+					const base = Number(btn.getAttribute("data-base-likes") || "0");
+					const isLiked = id ? liked.has(id) : false;
+					btn.setAttribute("aria-pressed", String(isLiked));
+					const countEl = btn.querySelector("[data-like-count]");
+					if (countEl) countEl.textContent = String(base + (isLiked ? 1 : 0));
+				});
+				if (lightbox?.open) {
+					const photo = photos[currentIndex];
+					if (photo && lbLikeBtn && lbLikeCount) {
+						lbLikeBtn.setAttribute("aria-pressed", String(liked.has(photo.id)));
+						lbLikeCount.textContent = String(getLikeCount(photo));
+					}
+				}
+			}
+
+			function toggleLike(id) {
+				if (!id) return;
+				if (liked.has(id)) liked.delete(id);
+				else liked.add(id);
+				try {
+					localStorage.setItem(STORAGE_KEY, JSON.stringify([...liked]));
+				} catch {}
+				syncAllLikes();
+			}
+
+			syncAllLikes();
+
+			// ======================================================
+			// 3. スマホ版Instagram風ライトボックス
+			//    - サムネイルからズームインして開く
+			//    - 左右リアルタイムスワイプ切り替え
+			//    - 上下ドラッグで背景が透けながら元のサムネイルへ戻る
+			// ======================================================
+			let originTriggerEl = null;
+			let isAnimatingClose = false;
+			let isSliding = false;
+
+			const wrapIndex = (i) => ((i % photos.length) + photos.length) % photos.length;
+
+			function setChromeOpacity(val) {
+				for (const el of lbChromeEls) {
+					el.style.opacity = String(val);
+				}
+			}
+
+			function renderSlides(index) {
+				currentIndex = wrapIndex(index);
+				const prevPhoto = photos[wrapIndex(currentIndex - 1)];
+				const currPhoto = photos[currentIndex];
+				const nextPhoto = photos[wrapIndex(currentIndex + 1)];
+
+				if (lbImgPrev && prevPhoto) {
+					lbImgPrev.src = prevPhoto.image;
+					lbImgPrev.alt = prevPhoto.alt;
+				}
+				if (lbImgCurr && currPhoto) {
+					lbImgCurr.src = currPhoto.image;
+					lbImgCurr.alt = currPhoto.alt;
+				}
+				if (lbImgNext && nextPhoto) {
+					lbImgNext.src = nextPhoto.image;
+					lbImgNext.alt = nextPhoto.alt;
+				}
+
+				if (lbCarousel) {
+					lbCarousel.style.transition = "none";
+					lbCarousel.style.transform = "translate3d(-33.3333%, 0, 0)";
+				}
+
+				if (currPhoto) {
+					if (lbCounter) lbCounter.textContent = `${currentIndex + 1} / ${photos.length}`;
+					if (lbHandleTop) lbHandleTop.textContent = currPhoto.handle;
+					if (lbHandle) lbHandle.textContent = currPhoto.handle;
+					if (lbCaption) lbCaption.textContent = currPhoto.caption || currPhoto.alt;
+					if (lbLikeBtn && lbLikeCount) {
+						lbLikeBtn.setAttribute("aria-pressed", String(liked.has(currPhoto.id)));
+						lbLikeCount.textContent = String(getLikeCount(currPhoto));
+					}
+					if (lbExt) {
+						if (currPhoto.instagramUrl) {
+							lbExt.href = currPhoto.instagramUrl;
+							lbExt.hidden = false;
+						} else {
+							lbExt.hidden = true;
+						}
+					}
+				}
+			}
+
+			// 今見ている写真のサムネイル要素（画面内に見えているもの）を探す
+			function findVisibleThumbnailRect(index) {
+				// 1. 最初に開いたトリガーが同じ写真かつ画面内ならそれを優先
+				const candidates = [];
+				if (originTriggerEl && Number(originTriggerEl.getAttribute("data-open-lightbox")) === index) {
+					candidates.push(originTriggerEl);
+				}
+				// 全件一覧が開いている場合は一覧内のカードを探す
+				const scope = allModal?.open ? allModal : root.querySelector("[data-marquee-stage]");
+				if (scope) {
+					scope.querySelectorAll(`[data-open-lightbox="${index}"]`).forEach((el) => candidates.push(el));
+				}
+
+				const vw = window.innerWidth;
+				const vh = window.innerHeight;
+				for (const el of candidates) {
+					const r = el.getBoundingClientRect();
+					if (r.width > 10 && r.height > 10 && r.right > 0 && r.left < vw && r.bottom > 0 && r.top < vh) {
+						return r;
+					}
+				}
+				return null;
+			}
+
+			function openLightbox(index, triggerEl) {
+				if (!lightbox || !lbMover || !lbBackdrop) return;
+				originTriggerEl = triggerEl || null;
+				isAnimatingClose = false;
+				renderSlides(index);
+
+				const fromRect = triggerEl ? triggerEl.getBoundingClientRect() : null;
+
+				// 初期状態セット
+				lbBackdrop.style.transition = "none";
+				lbBackdrop.style.opacity = "0";
+				setChromeOpacity(0);
+				lbMover.style.transition = "none";
+				lbMover.style.opacity = "1";
+				lbMover.style.transform = "translate3d(0, 0, 0) scale(1)";
+
+				if (!lightbox.open) lightbox.showModal();
+
+				if (fromRect && fromRect.width > 0) {
+					const targetRect = lbViewport.getBoundingClientRect();
+					const fromCx = fromRect.left + fromRect.width / 2;
+					const fromCy = fromRect.top + fromRect.height / 2;
+					const toCx = targetRect.left + targetRect.width / 2;
+					const toCy = targetRect.top + targetRect.height / 2;
+					const scale = Math.max(0.18, Math.min(0.85, fromRect.width / Math.max(targetRect.width, 1)));
+					const dx = fromCx - toCx;
+					const dy = fromCy - toCy;
+
+					lbMover.style.transform = `translate3d(${dx}px, ${dy}px, 0) scale(${scale})`;
+					lbMover.getBoundingClientRect(); // reflow
+				} else {
+					lbMover.style.transform = "translate3d(0, 24px, 0) scale(0.92)";
+					lbMover.style.opacity = "0";
+					lbMover.getBoundingClientRect();
+				}
+
+				requestAnimationFrame(() => {
+					lbBackdrop.style.transition = "opacity 240ms ease";
+					lbBackdrop.style.opacity = "0.96";
+					setChromeOpacity(1);
+					lbMover.style.transition = "transform 280ms cubic-bezier(0.22, 1, 0.36, 1), opacity 220ms ease";
+					lbMover.style.transform = "translate3d(0, 0, 0) scale(1)";
+					lbMover.style.opacity = "1";
+				});
+			}
+
+			function closeLightboxAnimated(dismissDirY = 0) {
+				if (!lightbox?.open || isAnimatingClose || !lbMover || !lbBackdrop) return;
+				isAnimatingClose = true;
+
+				const toRect = findVisibleThumbnailRect(currentIndex);
+				lbBackdrop.style.transition = "opacity 220ms ease";
+				lbBackdrop.style.opacity = "0";
+				setChromeOpacity(0);
+
+				if (toRect && lbViewport) {
+					const stageRect = lbViewport.getBoundingClientRect();
+					const toCx = toRect.left + toRect.width / 2;
+					const toCy = toRect.top + toRect.height / 2;
+					const fromCx = stageRect.left + stageRect.width / 2;
+					const fromCy = stageRect.top + stageRect.height / 2;
+					const scale = Math.max(0.16, Math.min(0.75, toRect.width / Math.max(stageRect.width, 1)));
+					const dx = toCx - fromCx;
+					const dy = toCy - fromCy;
+
+					lbMover.style.transition = "transform 250ms cubic-bezier(0.32, 0.72, 0, 1), opacity 220ms ease";
+					lbMover.style.transform = `translate3d(${dx}px, ${dy}px, 0) scale(${scale})`;
+					lbMover.style.opacity = "0";
+				} else {
+					const outY = dismissDirY < 0 ? -140 : 160;
+					lbMover.style.transition = "transform 220ms cubic-bezier(0.32, 0.72, 0, 1), opacity 200ms ease";
+					lbMover.style.transform = `translate3d(0, ${outY}px, 0) scale(0.84)`;
+					lbMover.style.opacity = "0";
+				}
+
+				window.setTimeout(() => {
+					if (lightbox.open) lightbox.close();
+					isAnimatingClose = false;
+				}, 240);
+			}
+
+			function slideBy(delta) {
+				if (isSliding || !lbCarousel) return;
+				isSliding = true;
+				const targetPct = delta > 0 ? -66.6666 : 0;
+				lbCarousel.style.transition = "transform 250ms cubic-bezier(0.22, 1, 0.36, 1)";
+				lbCarousel.style.transform = `translate3d(${targetPct}%, 0, 0)`;
+
+				const finish = () => {
+					lbCarousel.removeEventListener("transitionend", finish);
+					renderSlides(currentIndex + delta);
+					isSliding = false;
+				};
+				lbCarousel.addEventListener("transitionend", finish, { once: true });
+				window.setTimeout(() => {
+					if (isSliding) finish();
+				}, 300);
+			}
+
+			// ライトボックス内のジェスチャー（左右スワイプ切替 / 上下ドラッグで元に戻る）
+			let lbPointerId = null;
+			let lbStartX = 0;
+			let lbStartY = 0;
+			let lbLastX = 0;
+			let lbLastY = 0;
+			let lbLastTime = 0;
+			let lbVx = 0;
+			let lbVy = 0;
+			let lbAxis = null; // 'x' | 'y' | null
+
+			lbViewport?.addEventListener("pointerdown", (e) => {
+				if (isAnimatingClose || isSliding) return;
+				if (e.pointerType === "mouse" && e.button !== 0) return;
+				if (e.target instanceof Element && e.target.closest("button")) return;
+
+				lbPointerId = e.pointerId;
+				lbStartX = e.clientX;
+				lbStartY = e.clientY;
+				lbLastX = e.clientX;
+				lbLastY = e.clientY;
+				lbLastTime = performance.now();
+				lbVx = 0;
+				lbVy = 0;
+				lbAxis = null;
+				try {
+					lbViewport.setPointerCapture(e.pointerId);
+				} catch {}
+			});
+
+			lbViewport?.addEventListener("pointermove", (e) => {
+				if (lbPointerId !== e.pointerId) return;
+				const dx = e.clientX - lbStartX;
+				const dy = e.clientY - lbStartY;
+				const now = performance.now();
+				const dt = Math.max(now - lbLastTime, 4);
+				lbVx = (e.clientX - lbLastX) / dt;
+				lbVy = (e.clientY - lbLastY) / dt;
+				lbLastX = e.clientX;
+				lbLastY = e.clientY;
+				lbLastTime = now;
+
+				if (!lbAxis) {
+					if (Math.abs(dx) > 8 || Math.abs(dy) > 8) {
+						lbAxis = Math.abs(dx) > Math.abs(dy) ? "x" : "y";
+					} else {
+						return;
+					}
+				}
+
+				if (lbAxis === "x" && lbCarousel) {
+					const vw = Math.max(lbViewport.clientWidth, 1);
+					const offsetPct = (dx / vw) * 33.3333;
+					lbCarousel.style.transition = "none";
+					lbCarousel.style.transform = `translate3d(${(-33.3333 + offsetPct).toFixed(3)}%, 0, 0)`;
+				} else if (lbAxis === "y" && lbMover && lbBackdrop) {
+					// インスタ風 Pull-to-Dismiss：縦に引っ張るほど縮小＋背景が透ける
+					const progress = Math.min(Math.abs(dy) / 260, 1);
+					const scale = 1 - progress * 0.28;
+					const bgAlpha = Math.max(0, 0.96 * (1 - progress * 0.92));
+					const chromeAlpha = Math.max(0, 1 - progress * 2.8);
+
+					lbMover.style.transition = "none";
+					lbMover.style.transform = `translate3d(${(dx * 0.4).toFixed(1)}px, ${dy.toFixed(1)}px, 0) scale(${scale.toFixed(3)})`;
+					lbBackdrop.style.transition = "none";
+					lbBackdrop.style.opacity = bgAlpha.toFixed(3);
+					setChromeOpacity(chromeAlpha);
+				}
+			});
+
+			const endLbPointer = (e) => {
+				if (lbPointerId !== e.pointerId) return;
+				const dx = e.clientX - lbStartX;
+				const dy = e.clientY - lbStartY;
+				const axis = lbAxis;
+				lbPointerId = null;
+				lbAxis = null;
+
+				if (axis === "x" && lbCarousel) {
+					const vw = Math.max(lbViewport.clientWidth, 1);
+					if (dx < -vw * 0.18 || lbVx < -0.45) {
+						slideBy(1);
+					} else if (dx > vw * 0.18 || lbVx > 0.45) {
+						slideBy(-1);
+					} else {
+						lbCarousel.style.transition = "transform 220ms cubic-bezier(0.22, 1, 0.36, 1)";
+						lbCarousel.style.transform = "translate3d(-33.3333%, 0, 0)";
+					}
+				} else if (axis === "y" && lbMover && lbBackdrop) {
+					if (Math.abs(dy) > 90 || Math.abs(lbVy) > 0.55) {
+						closeLightboxAnimated(dy);
+					} else {
+						// ポヨンと全画面に戻る
+						lbMover.style.transition = "transform 260ms cubic-bezier(0.22, 1, 0.36, 1)";
+						lbMover.style.transform = "translate3d(0, 0, 0) scale(1)";
+						lbBackdrop.style.transition = "opacity 220ms ease";
+						lbBackdrop.style.opacity = "0.96";
+						setChromeOpacity(1);
+					}
+				}
+			};
+
+			lbViewport?.addEventListener("pointerup", endLbPointer);
+			lbViewport?.addEventListener("pointercancel", endLbPointer);
+
+			// カードクリック・いいねクリックの委譲
+			root.addEventListener("click", (event) => {
+				const target = event.target;
+				if (!(target instanceof Element)) return;
+
+				const likeBtn = target.closest("[data-like-id]");
+				if (likeBtn) {
+					event.stopPropagation();
+					toggleLike(likeBtn.getAttribute("data-like-id"));
+					return;
+				}
+
+				const trigger = target.closest("[data-open-lightbox]");
+				if (trigger) {
+					// マーキーをフリックした直後の誤爆クリックを防止
+					if (performance.now() < suppressClickUntil && trigger.closest("[data-marquee-stage]")) {
+						return;
+					}
+					const idx = Number(trigger.getAttribute("data-open-lightbox"));
+					if (Number.isFinite(idx)) {
+						openLightbox(idx, trigger);
+					}
+				}
+			});
+
+			// ライトボックス内ボタン・キーボード
+			lbPrev?.addEventListener("click", () => slideBy(-1));
+			lbNext?.addEventListener("click", () => slideBy(1));
+			lbClose?.addEventListener("click", () => closeLightboxAnimated(1));
+			lbLikeBtn?.addEventListener("click", () => {
+				const photo = photos[currentIndex];
+				if (photo) toggleLike(photo.id);
+			});
+
+			lightbox?.addEventListener("cancel", (event) => {
+				event.preventDefault();
+				closeLightboxAnimated(1);
+			});
+
+			lightbox?.addEventListener("keydown", (event) => {
+				if (event.key === "ArrowLeft") {
+					event.preventDefault();
+					slideBy(-1);
+				} else if (event.key === "ArrowRight") {
+					event.preventDefault();
+					slideBy(1);
+				}
+			});
+
+			// 全件一覧モーダル
+			openAllBtn?.addEventListener("click", () => {
+				if (allModal && !allModal.open) allModal.showModal();
+			});
+			allClose?.addEventListener("click", () => allModal?.close());
+			allModal?.addEventListener("click", (event) => {
+				if (event.target === allModal) allModal.close();
+			});
+		};
+
+		const boot = () => {
+			document.querySelectorAll("[data-contest-gallery]").forEach(initGallery);
+		};
+		if (document.readyState === "loading") {
+			document.addEventListener("DOMContentLoaded", boot, { once: true });
+		} else {
+			boot();
+		}
 	})();
 </script>

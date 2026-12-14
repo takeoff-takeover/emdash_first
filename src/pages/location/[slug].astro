@@ -1105,6 +1105,7 @@ const locationJsonLd = [locationSchema, breadcrumbSchema];
 
 					<div class="sidebar-back-wrap">
 						<a href="/locations" class="btn-view-all-loc">
+							<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="btn-icon"><path d="M19 12H5"/><polyline points="12 19 5 12 12 5"/></svg>
 							拠点一覧に戻る
 						</a>
 					</div>
@@ -2715,18 +2716,20 @@ const locationJsonLd = [locationSchema, breadcrumbSchema];
 	}
 
 	.btn-view-all-loc {
-		display: inline-flex;
+		display: flex;
 		align-items: center;
 		justify-content: center;
-		padding: 6px 14px;
-		font-size: 0.75rem;
-		font-weight: 500;
+		gap: 8px;
+		width: 100%;
+		padding: 13px 18px;
+		font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+		font-size: 0.875rem;
+		font-weight: 700;
 		color: #94a3b8;
 		background: transparent;
 		border: 1px solid rgba(255, 255, 255, 0.12);
-		border-radius: 4px;
+		border-radius: var(--radius-sm);
 		text-decoration: none;
-		letter-spacing: 0.02em;
 		transition: all 0.2s ease;
 	}
 
@@ -2734,6 +2737,7 @@ const locationJsonLd = [locationSchema, breadcrumbSchema];
 		color: #ffffff;
 		border-color: rgba(255, 255, 255, 0.3);
 		background: rgba(255, 255, 255, 0.04);
+		transform: translateY(-1px);
 	}
 
 	/* レスポンシブ */
@@ -2998,7 +3002,8 @@ const locationJsonLd = [locationSchema, breadcrumbSchema];
 			font-size: 1.1875rem;
 		}
 
-		.btn-sidebar-route {
+		.btn-sidebar-route,
+		.btn-view-all-loc {
 			padding: 11px 14px;
 			font-size: 0.8125rem;
 		}

@@ -12,7 +12,8 @@ interface Props {
 
 const { node, index, isInline, ...attrs } = Astro.props;
 
-let anchorId: string | undefined = undefined;
+const autoTocId = typeof node?._tocId === "string" && node._tocId.trim() ? node._tocId.trim() : undefined;
+let explicitAnchorId: string | undefined = undefined;
 
 if (Array.isArray(node?.children)) {
 	for (const child of node.children) {
@@ -20,13 +21,14 @@ if (Array.isArray(node?.children)) {
 			// [#xxx] または {#xxx} または ［#xxx］ を検出（全角半角両対応）
 			const m = child.text.match(/(?:\[[#＃]([a-zA-Z0-9_-]+)\]|\{[#＃]([a-zA-Z0-9_-]+)\}|［[#＃]([a-zA-Z0-9_-]+)］)/);
 			if (m) {
-				anchorId = m[1] || m[2] || m[3];
+				explicitAnchorId = m[1] || m[2] || m[3];
 				child.text = child.text.replace(/(?:\[[#＃]([a-zA-Z0-9_-]+)\]|\{[#＃]([a-zA-Z0-9_-]+)\}|［[#＃]([a-zA-Z0-9_-]+)］)/, "").trim();
 			}
 		}
 	}
 }
 
+const anchorId = explicitAnchorId || autoTocId;
 const Tag = (node?.style && ["h1", "h2", "h3", "h4", "h5", "h6"].includes(node.style)) ? node.style : "h2";
 
 // 管理画面で指定された配置（右寄せ、中央揃え等）を反映
@@ -34,17 +36,18 @@ const textAlign = node?.textAlign;
 const textAlignStyle = textAlign ? `text-align: ${textAlign};` : undefined;
 const customStyle = [attrs.style, textAlignStyle].filter(Boolean).join(" ") || undefined;
 
-const lowerAnchor = anchorId ? anchorId.toLowerCase() : undefined;
-const upperAnchor = anchorId ? anchorId.toUpperCase() : undefined;
+// 大文字・小文字エイリアス用spanは明示的な [#anchor] 指定時のみ出力（自動TOC IDで :first-child を壊さないため）
+const lowerAnchor = explicitAnchorId ? explicitAnchorId.toLowerCase() : undefined;
+const upperAnchor = explicitAnchorId ? explicitAnchorId.toUpperCase() : undefined;
 ---
 
-{anchorId && lowerAnchor && lowerAnchor !== anchorId && (
+{explicitAnchorId && lowerAnchor && lowerAnchor !== explicitAnchorId && (
 	<span id={lowerAnchor} class="anchor-alias-marker" aria-hidden="true"></span>
 )}
-{anchorId && upperAnchor && upperAnchor !== anchorId && (
+{explicitAnchorId && upperAnchor && upperAnchor !== explicitAnchorId && (
 	<span id={upperAnchor} class="anchor-alias-marker" aria-hidden="true"></span>
 )}
-<Tag id={anchorId} style={customStyle} data-anchor={lowerAnchor} {...attrs}>
+<Tag id={anchorId} style={customStyle} data-anchor={anchorId ? anchorId.toLowerCase() : undefined} {...attrs}>
 	<slot />
 </Tag>
 

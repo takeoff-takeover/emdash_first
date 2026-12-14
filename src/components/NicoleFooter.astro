@@ -1,7 +1,5 @@
 ---
 // src/components/NicoleFooter.astro
-const pathname = Astro.url.pathname.replace(/\/$/, "");
-const isHome = pathname === "" || pathname === "/";
 
 // 1. 取り扱いブランド（サブメニュー）
 const brands = [
@@ -23,17 +21,6 @@ const corporateLinks = [
 ---
 
 <footer class="nicole-footer" id="nicole-footer" role="contentinfo">
-	<!-- パンくずリスト（TOP以外） -->
-	{!isHome && (
-		<div class="nicole-footer__breadcrumbs-bar">
-			<div class="nicole-footer__inner">
-				<nav class="nicole-footer__breadcrumbs" id="breadcrumbs" aria-label="パンくずリスト">
-					<span><span class="breadcrumb_last" aria-current="page">ホーム</span></span>
-				</nav>
-			</div>
-		</div>
-	)}
-
 	<!-- メインフッターエリア -->
 	<div class="nicole-footer__main">
 		<div class="nicole-footer__inner">
@@ -291,25 +278,6 @@ const corporateLinks = [
 	margin: 0 auto;
 	padding: 0 40px;
 	box-sizing: border-box;
-}
-
-/* --- パンくずバー --- */
-.nicole-footer__breadcrumbs-bar {
-	width: 100%;
-	border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-	padding: 16px 0;
-}
-
-.nicole-footer__breadcrumbs,
-.nicole-footer__breadcrumbs * {
-	color: rgba(255, 255, 255, 0.6);
-	font-size: 13px;
-	line-height: 1.5;
-	text-decoration: none;
-}
-
-.nicole-footer__breadcrumbs a:hover {
-	color: #ffffff;
 }
 
 /* --- メインエリア --- */

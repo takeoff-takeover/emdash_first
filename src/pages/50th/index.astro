@@ -196,10 +196,7 @@ const navItems = [
 		<div id="n50-finale-banner" class="n50-finale-banner" role="status" aria-live="polite" aria-hidden="true">
 			<div class="n50-finale-card">
 				<div class="n50-finale-kicker" id="n50-finale-kicker">NICOLE GROUP 1977 — 2027</div>
-				<div class="n50-finale-title-row">
-					<img src="/images/50th/N50_logo_No_Name_mono_white.svg" alt="" class="n50-finale-logo" width="46" height="28" />
-					<strong class="n50-finale-title" id="n50-finale-title">祝 創業50周年！</strong>
-				</div>
+				<strong class="n50-finale-title" id="n50-finale-title">祝 創業50周年！</strong>
 				<p class="n50-finale-sub" id="n50-finale-sub">たくさんの温かいお祝いをありがとうございます！</p>
 			</div>
 		</div>
@@ -262,14 +259,36 @@ const navItems = [
 
 			<div class="n50-container n50-hero-inner">
 				<div class="n50-hero-logo-wrap">
-					<img
-						src={topData.hero.logoPos}
-						alt="Nicole 50th Anniversary 1977-2027"
-						class="n50-hero-logo"
-						id="n50-hero-logo"
-						width="310"
-						height="184"
-					/>
+					<div class="n50-hero-logo-motion">
+						<svg
+							xmlns="http://www.w3.org/2000/svg"
+							viewBox="0 0 410.04 242.77"
+							class="n50-hero-logo"
+							id="n50-hero-logo"
+							role="img"
+							aria-label="Nicole 50th Anniversary 1977-2027"
+						>
+							<g class="n50-red-group">
+								<path class="n50-part part-zero-ring" fill="#e2231a" d="M288.89.42c-66.9,0-121.14,54.24-121.14,121.15s54.24,121.15,121.14,121.15,121.15-54.24,121.15-121.15S355.8.42,288.89.42ZM288.89,215.45c-51.84,0-93.87-42.03-93.87-93.88s42.03-93.88,93.87-93.88,93.88,42.04,93.88,93.88S340.74,215.45,288.89,215.45Z"/>
+								<path class="n50-part part-five-arc" fill="#e2231a" d="M173.65,81.72c-36.65-42.85-91.55-35.05-91.55-35.05l-9.84,27.62,30.24.23c38.9,2.14,68,35.75,66,74.01-1.99,38.1-34.06,67.95-72.43,66.9-37.93-1.04-68.76-32.11-68.84-70.98L0,144.56c-.24,45.6,31.64,85.14,75.12,95.49,44.61,10.61,90.8-10.46,111.53-52.81C212.16,123.78,173.65,81.72,173.65,81.72Z"/>
+							</g>
+							<path class="n50-part part-zero-core" fill="#111111" d="M363.96,121.62c0,41.52-33.66,75.18-75.18,75.18s-75.19-33.66-75.19-75.18,33.66-75.19,75.19-75.19S363.96,80.09,363.96,121.62Z"/>
+							<g class="part-year-top" fill="#ffffff">
+								<path d="M260.57,105.88h-5.3v-20.59l-3.74,2.46v-5.11l4.27-2.87h4.77V105.88Z"/>
+								<path d="M278.4,95.14c-.83.38-1.62.48-2.54.48-4.01,0-7.19-3.29-7.19-7.79,0-5.79,3.94-8.4,8.78-8.4s8.82,2.57,8.82,8.36c0,2.04-.95,4.46-2.42,7.45l-5.26,10.64h-5.68L278.4,95.14ZM277.45,83.89c-2.26,0-3.48,1.52-3.48,3.71s1.22,3.68,3.48,3.68,3.52-1.52,3.52-3.68S279.76,83.89,277.45,83.89Z"/>
+								<path d="M290.44,88.32v-8.55h15.97v3.71l-7.53,22.4h-5.49l7.57-21.61h-6.02v4.05H290.44Z"/>
+								<path d="M310.61,88.32v-8.55h15.97v3.71l-7.53,22.4h-5.48l7.56-21.61h-6.02v4.05H310.61Z"/>
+							</g>
+							<rect class="part-year-bar" fill="#ffffff" x="285.4" y="113.9" width="4.54" height="15.22"/>
+							<g class="part-year-bottom" fill="#ffffff">
+								<path d="M264.85,163.7h-16.12v-3.4l8.74-10.3c1.63-1.89,2.42-3.48,2.42-5.19,0-2.11-1.55-3.17-3.25-3.17-1.78,0-3.11,1.1-3.26,3.17h-4.69c0-4.5,3.71-7.56,8.21-7.56s8.25,3.25,8.25,7.56c0,3.46-2.27,6.14-3.93,8.11l-5.38,6.32h9.01V163.7Z"/>
+								<path d="M286.23,155.71c0,5.88-4.08,8.34-8.78,8.34s-8.78-2.46-8.78-8.34v-10.14c0-6.12,4.09-8.32,8.78-8.32s8.78,2.2,8.78,8.29V155.71ZM277.45,141.71c-2.38,0-3.52,1.52-3.52,4.31v9.24c0,2.8,1.14,4.32,3.52,4.32s3.49-1.52,3.49-4.32v-9.24C280.94,143.23,279.8,141.71,277.45,141.71Z"/>
+								<path d="M305.73,163.7h-16.12v-3.4l8.74-10.3c1.63-1.89,2.42-3.48,2.42-5.19,0-2.11-1.55-3.17-3.25-3.17-1.78,0-3.11,1.1-3.26,3.17h-4.69c0-4.5,3.71-7.56,8.21-7.56s8.25,3.25,8.25,7.56c0,3.46-2.27,6.14-3.93,8.11l-5.38,6.32h9.01V163.7Z"/>
+								<path d="M310.61,146.14v-8.55h15.97v3.71l-7.53,22.4h-5.48l7.56-21.61h-6.02v4.05H310.61Z"/>
+							</g>
+							<path class="n50-part part-five-top" fill="#111111" d="M220.94,0H51.56L8.48,120.29l92.94.08c14.63,2.65,23.73,16.27,20.23,30.43-2.54,10.23-11.71,17.92-22.24,18.38-14.1.63-25.73-10.33-25.76-24.75h-27.42c-.39,28.48,22.87,51.53,50.57,52.19,28.68.68,52.34-21.91,53.25-50.3.9-28.03-20.67-51.87-49.27-53.76l-53.03.01,23.31-64.64h114.73C195.88,16.82,207.76,7.38,220.94,0Z"/>
+						</svg>
+					</div>
 				</div>
 
 				<h1 class="n50-hero-title">{topData.hero.title}</h1>
@@ -458,7 +477,6 @@ const navItems = [
 								{latestQuiz.image && (
 									<figure class="n50-quiz-thumb">
 										<img src={latestQuiz.image} alt={`第${latestQuiz.no}回のヒント写真`} loading="lazy" decoding="async" />
-										<figcaption class="n50-quiz-thumb-cap">HINT #{String(latestQuiz.no).padStart(2, "0")}</figcaption>
 									</figure>
 								)}
 								<h3 class="n50-quiz-q">{latestQuiz.question}</h3>
@@ -1230,11 +1248,23 @@ const navItems = [
 
 	centuryOverlay?.addEventListener("click", closeCenturyOverlay);
 
-	const showFinaleBanner = (kicker: string, title: string, sub: string, isLegend = false) => {
+	const renderPhraseSpans = (el: HTMLElement | null, phrases: string[]) => {
+		if (!el) return;
+		el.textContent = "";
+		phrases.forEach((phrase, idx) => {
+			if (idx > 0) el.appendChild(document.createTextNode(" "));
+			const span = document.createElement("span");
+			span.className = "n50-finale-phrase";
+			span.textContent = phrase;
+			el.appendChild(span);
+		});
+	};
+
+	const showFinaleBanner = (kicker: string, titlePhrases: string[], subPhrases: string[], isLegend = false) => {
 		if (!finaleBanner) return;
 		if (finaleKicker) finaleKicker.textContent = kicker;
-		if (finaleTitle) finaleTitle.textContent = title;
-		if (finaleSub) finaleSub.textContent = sub;
+		renderPhraseSpans(finaleTitle, titlePhrases);
+		renderPhraseSpans(finaleSub, subPhrases);
 		finaleBanner.classList.toggle("is-legend", isLegend);
 		finaleBanner.classList.add("is-visible");
 		finaleBanner.setAttribute("aria-hidden", "false");
@@ -1317,8 +1347,8 @@ const navItems = [
 			if (cheerMsgEl) cheerMsgEl.textContent = "20回の大お祝い！左右から特大クラッカー発射！";
 			showFinaleBanner(
 				"NICOLE GROUP 1977 — 2027",
-				"20回のお祝い ありがとうございます！",
-				"皆さまの温かいお祝いが50周年の力になります！"
+				["20回のお祝い", "ありがとうございます！"],
+				["皆さまの温かいお祝いが", "50周年の力になります！"]
 			);
 			// 横（左右両端）から多めのクラッカーを時間差でたっぷり発射
 			fireStarmine([
@@ -1368,18 +1398,20 @@ const navItems = [
 			tag.className = isGoldFloat ? "n50-cheer-float is-gold" : "n50-cheer-float";
 			tag.setAttribute("aria-hidden", "true");
 			tag.textContent = floatText;
-			const jitterX = (Math.random() - 0.5) * 26;
+			const jitterX = (Math.random() - 0.5) * 34;
 			tag.style.left = `${cx - wrapRect.left + jitterX}px`;
-			tag.style.top = `${cy - wrapRect.top - 10}px`;
+			tag.style.top = `${rect.top - wrapRect.top - 4}px`;
 			cheerWrap.appendChild(tag);
 			tag.animate(
 				[
-					{ transform: "translate(-50%, 0) scale(0.85)", opacity: 1 },
-					{ transform: "translate(-50%, -40px) scale(1.15)", opacity: 0 },
+					{ transform: "translate(-50%, 2px) scale(0.84)", opacity: 0 },
+					{ transform: "translate(-50%, -8px) scale(1.04)", opacity: 1, offset: 0.16 },
+					{ transform: "translate(-50%, -26px) scale(1.02)", opacity: 1, offset: 0.65 },
+					{ transform: "translate(-50%, -40px) scale(1.06)", opacity: 0 },
 				],
-				{ duration: 820, easing: "ease-out", fill: "forwards" }
+				{ duration: 980, easing: "cubic-bezier(0.22, 1, 0.36, 1)", fill: "forwards" }
 			);
-			window.setTimeout(() => tag.remove(), 850);
+			window.setTimeout(() => tag.remove(), 1020);
 		}
 	});
 
@@ -2055,12 +2087,109 @@ const navItems = [
 		justify-content: center;
 	}
 
+	.n50-hero-logo-motion {
+		will-change: transform;
+		animation: n50HeroFloat 7.5s ease-in-out 2.5s infinite;
+	}
+
 	.n50-hero-logo {
 		display: block;
 		width: clamp(228px, 38.4vw, 576px);
 		height: auto;
+		overflow: visible;
 		/* 視覚的中心（5と0の合体部）が画面中央に揃うよう光学補正 */
 		transform: translateX(3%);
+	}
+
+	.n50-hero-logo .n50-part {
+		opacity: 0;
+		transform-box: fill-box;
+		transform-origin: center;
+		will-change: transform, opacity, filter;
+	}
+
+	.n50-hero-logo .part-year-top,
+	.n50-hero-logo .part-year-bar,
+	.n50-hero-logo .part-year-bottom {
+		opacity: 0;
+		transform-box: fill-box;
+		will-change: transform, opacity;
+	}
+
+	.n50-hero-logo .part-year-bar {
+		transform-origin: top center;
+	}
+
+	.n50-hero-logo .part-five-top {
+		animation: n50FlyTopLeft 1.45s cubic-bezier(0.16, 1, 0.3, 1) 0.22s forwards;
+	}
+
+	.n50-hero-logo .part-five-arc {
+		animation: n50FlyBottomLeft 1.5s cubic-bezier(0.16, 1, 0.3, 1) 0.34s forwards;
+	}
+
+	.n50-hero-logo .part-zero-ring {
+		animation: n50FlyRight 1.5s cubic-bezier(0.16, 1, 0.3, 1) 0.28s forwards;
+	}
+
+	.n50-hero-logo .part-zero-core {
+		animation: n50FlyBottomRight 1.4s cubic-bezier(0.16, 1, 0.3, 1) 0.46s forwards;
+	}
+
+	.n50-hero-logo .part-year-top {
+		animation: n50YearTopIn 0.65s cubic-bezier(0.16, 1, 0.3, 1) 1.15s forwards;
+	}
+
+	.n50-hero-logo .part-year-bar {
+		animation: n50YearBarDraw 0.42s cubic-bezier(0.22, 1, 0.36, 1) 1.42s forwards;
+	}
+
+	.n50-hero-logo .part-year-bottom {
+		animation: n50YearBottomDrop 0.78s cubic-bezier(0.16, 1, 0.3, 1) 1.58s forwards;
+	}
+
+	@keyframes n50FlyTopLeft {
+		0% { opacity: 0; transform: translate(-150px, -110px) rotate(-18deg) scale(0.86); filter: blur(6px); }
+		70% { opacity: 1; }
+		100% { opacity: 1; transform: translate(0, 0) rotate(0deg) scale(1); filter: blur(0); }
+	}
+
+	@keyframes n50FlyBottomLeft {
+		0% { opacity: 0; transform: translate(-130px, 130px) rotate(22deg) scale(0.86); filter: blur(6px); }
+		70% { opacity: 1; }
+		100% { opacity: 1; transform: translate(0, 0) rotate(0deg) scale(1); filter: blur(0); }
+	}
+
+	@keyframes n50FlyRight {
+		0% { opacity: 0; transform: translate(170px, -35px) rotate(28deg) scale(0.88); filter: blur(6px); }
+		70% { opacity: 1; }
+		100% { opacity: 1; transform: translate(0, 0) rotate(0deg) scale(1); filter: blur(0); }
+	}
+
+	@keyframes n50FlyBottomRight {
+		0% { opacity: 0; transform: translate(110px, 120px) rotate(-14deg) scale(0.75); filter: blur(6px); }
+		70% { opacity: 1; }
+		100% { opacity: 1; transform: translate(0, 0) rotate(0deg) scale(1); filter: blur(0); }
+	}
+
+	@keyframes n50YearTopIn {
+		0% { opacity: 0; transform: translateY(-10px); }
+		100% { opacity: 1; transform: translateY(0); }
+	}
+
+	@keyframes n50YearBarDraw {
+		0% { opacity: 0; transform: scaleY(0); }
+		100% { opacity: 1; transform: scaleY(1); }
+	}
+
+	@keyframes n50YearBottomDrop {
+		0% { opacity: 0; transform: translateY(-28px); }
+		100% { opacity: 1; transform: translateY(0); }
+	}
+
+	@keyframes n50HeroFloat {
+		0%, 100% { transform: translate3d(0, 0px, 0) scale(1); }
+		50% { transform: translate3d(0, -10px, 0) scale(1.015); }
 	}
 
 	.n50-hero-logo.is-looming {
@@ -2224,7 +2353,7 @@ const navItems = [
 	}
 
 	.n50-hero-lead {
-		margin: 0 0 clamp(26px, 3.6vh, 40px);
+		margin: 0 0 clamp(42px, 5.4vh, 58px);
 		font-size: clamp(13px, 1.25vw, 17px);
 		line-height: 1.6;
 		color: #3f3e3b;
@@ -2327,18 +2456,26 @@ const navItems = [
 
 	:global(.n50-cheer-float) {
 		position: absolute;
-		font-size: 12.5px;
-		font-weight: 700;
+		font-size: 14px;
+		font-weight: 800;
 		color: #e2231a;
+		text-shadow:
+			0 0 3px rgba(255, 255, 255, 0.98),
+			0 0 6px rgba(255, 255, 255, 0.95),
+			0 1px 2px rgba(255, 255, 255, 0.98);
 		pointer-events: none;
 		white-space: nowrap;
-		z-index: 10;
+		z-index: 15;
 	}
 
 	:global(.n50-cheer-float.is-gold) {
 		color: #b08322;
-		font-size: 13.5px;
+		font-size: 15px;
 		letter-spacing: 0.04em;
+		text-shadow:
+			0 0 3px rgba(255, 255, 255, 0.98),
+			0 0 6px rgba(255, 255, 255, 0.95),
+			0 1px 2px rgba(255, 255, 255, 0.98);
 	}
 
 	/* 10回連打でゴールド仕様へ進化 */
@@ -2427,25 +2564,16 @@ const navItems = [
 		margin-bottom: 6px;
 	}
 
-	.n50-finale-title-row {
-		display: inline-flex;
-		align-items: center;
-		justify-content: center;
-		gap: 10px;
-		margin-bottom: 6px;
-	}
-
-	.n50-finale-logo {
-		width: 44px;
-		height: auto;
-		flex-shrink: 0;
-	}
-
 	.n50-finale-title {
-		font-size: clamp(19px, 4.2vw, 24px);
+		display: block;
+		font-size: clamp(17.5px, 4.4vw, 22px);
 		font-weight: 700;
-		letter-spacing: 0.04em;
-		line-height: 1.25;
+		letter-spacing: 0.03em;
+		line-height: 1.38;
+		margin-bottom: 6px;
+		word-break: keep-all;
+		overflow-wrap: anywhere;
+		text-wrap: balance;
 	}
 
 	.n50-finale-sub {
@@ -2453,6 +2581,13 @@ const navItems = [
 		font-size: 13px;
 		line-height: 1.55;
 		color: rgba(255, 255, 255, 0.92);
+		word-break: keep-all;
+		overflow-wrap: anywhere;
+		text-wrap: balance;
+	}
+
+	:global(.n50-finale-phrase) {
+		display: inline-block;
 	}
 
 	/* 祝祭リボン帯（2グループ並列で絶対に途切れないシームレス無限ループ） */
@@ -2822,8 +2957,7 @@ const navItems = [
 		align-items: stretch;
 		border-radius: 6px;
 		overflow: hidden;
-		box-shadow: 0 24px 56px rgba(56, 4, 10, 0.34);
-		border: 1px solid rgba(255, 255, 255, 0.28);
+		filter: drop-shadow(0 24px 36px rgba(56, 4, 10, 0.36));
 	}
 
 	.n50-quiz-card {
@@ -2834,6 +2968,14 @@ const navItems = [
 		display: flex;
 		flex-direction: column;
 		overflow: hidden;
+		-webkit-mask-image:
+			radial-gradient(circle 12px at 100% 0, transparent 0, transparent 12px, #000 12.5px),
+			radial-gradient(circle 12px at 100% 100%, transparent 0, transparent 12px, #000 12.5px);
+		-webkit-mask-composite: source-in;
+		mask-image:
+			radial-gradient(circle 12px at 100% 0, transparent 0, transparent 12px, #000 12.5px),
+			radial-gradient(circle 12px at 100% 100%, transparent 0, transparent 12px, #000 12.5px);
+		mask-composite: intersect;
 	}
 
 	.n50-quiz-card.is-wrong-shake {
@@ -2884,7 +3026,7 @@ const navItems = [
 	.n50-quiz-thumb {
 		position: relative;
 		margin: 0;
-		padding: 6px 6px 22px;
+		padding: 6px;
 		background: #ffffff;
 		border: 1px solid #dfe3ea;
 		border-radius: 2px;
@@ -2937,7 +3079,7 @@ const navItems = [
 		line-height: 1.5;
 	}
 
-	/* 右：温かみのあるラリーパスポート紙面（左端にチケットミシン目） */
+	/* 右：温かみのあるラリーパスポート紙面（左端にチケットミシン目＋本物の切り欠き穴） */
 	.n50-rally-panel {
 		position: relative;
 		background:
@@ -2950,27 +3092,14 @@ const navItems = [
 		flex-direction: column;
 		justify-content: space-between;
 		gap: 20px;
-	}
-
-	/* チケットの上下ミシン目ノッチ（丸い切り欠き） */
-	.n50-rally-panel::before,
-	.n50-rally-panel::after {
-		content: "";
-		position: absolute;
-		left: -11px;
-		width: 20px;
-		height: 20px;
-		border-radius: 50%;
-		background: #9f141d;
-		z-index: 3;
-	}
-
-	.n50-rally-panel::before {
-		top: -10px;
-	}
-
-	.n50-rally-panel::after {
-		bottom: -10px;
+		-webkit-mask-image:
+			radial-gradient(circle 12px at 0 0, transparent 0, transparent 12px, #000 12.5px),
+			radial-gradient(circle 12px at 0 100%, transparent 0, transparent 12px, #000 12.5px);
+		-webkit-mask-composite: source-in;
+		mask-image:
+			radial-gradient(circle 12px at 0 0, transparent 0, transparent 12px, #000 12.5px),
+			radial-gradient(circle 12px at 0 100%, transparent 0, transparent 12px, #000 12.5px);
+		mask-composite: intersect;
 	}
 
 	.n50-rally-header {
@@ -3190,32 +3319,81 @@ const navItems = [
 			grid-template-columns: 1fr;
 		}
 
+		.n50-quiz-card {
+			-webkit-mask-image:
+				radial-gradient(circle 12px at 0 100%, transparent 0, transparent 12px, #000 12.5px),
+				radial-gradient(circle 12px at 100% 100%, transparent 0, transparent 12px, #000 12.5px);
+			-webkit-mask-composite: source-in;
+			mask-image:
+				radial-gradient(circle 12px at 0 100%, transparent 0, transparent 12px, #000 12.5px),
+				radial-gradient(circle 12px at 100% 100%, transparent 0, transparent 12px, #000 12.5px);
+			mask-composite: intersect;
+		}
+
 		.n50-rally-panel {
 			border-left: 0;
 			border-top: 2px dashed #d6cbb8;
-		}
-
-		.n50-rally-panel::before {
-			top: -11px;
-			left: -10px;
-		}
-
-		.n50-rally-panel::after {
-			top: -11px;
-			bottom: auto;
-			left: auto;
-			right: -10px;
+			-webkit-mask-image:
+				radial-gradient(circle 12px at 0 0, transparent 0, transparent 12px, #000 12.5px),
+				radial-gradient(circle 12px at 100% 0, transparent 0, transparent 12px, #000 12.5px);
+			-webkit-mask-composite: source-in;
+			mask-image:
+				radial-gradient(circle 12px at 0 0, transparent 0, transparent 12px, #000 12.5px),
+				radial-gradient(circle 12px at 100% 0, transparent 0, transparent 12px, #000 12.5px);
+			mask-composite: intersect;
 		}
 	}
 
-	@media (max-width: 540px) {
+	@media (max-width: 640px) {
+		.n50-quiz-card {
+			padding: 18px 20px 22px;
+		}
+
+		.n50-rally-panel {
+			padding: 22px 20px 22px;
+			gap: 16px;
+		}
+
+		.n50-quiz-card-head {
+			flex-direction: row;
+			flex-wrap: nowrap;
+			align-items: center;
+			gap: 8px;
+			margin-bottom: 18px;
+		}
+
+		.n50-quiz-stage-pill {
+			flex-shrink: 0;
+			white-space: nowrap;
+			padding: 3px 8px;
+			font-size: 10.5px;
+			letter-spacing: 0.08em;
+		}
+
+		.n50-quiz-round-label {
+			font-size: clamp(14.5px, 4.1vw, 18.5px);
+			font-weight: 800;
+			color: var(--n50-ink);
+			line-height: 1.25;
+			white-space: nowrap;
+		}
+
 		.n50-quiz-q-row {
 			grid-template-columns: 1fr;
-			gap: 14px;
+			gap: 16px;
+			margin-bottom: 14px;
 		}
 
 		.n50-quiz-thumb {
-			max-width: 210px;
+			width: 100%;
+			max-width: 185px;
+			padding: 5px;
+			margin-inline: auto;
+		}
+
+		.n50-quiz-q-row .n50-quiz-q {
+			font-size: 14.5px;
+			line-height: 1.45;
 		}
 
 		.n50-clear-stamp {
@@ -3904,6 +4082,52 @@ const navItems = [
 		border-top: 1px solid #e7e9ee;
 	}
 
+	@media (max-width: 640px) {
+		.n50-quiz-choices {
+			grid-template-columns: 1fr;
+			gap: 8px;
+			margin-bottom: 14px;
+		}
+
+		.n50-quiz-choice {
+			padding: 9px 12px;
+			gap: 10px;
+		}
+
+		.n50-quiz-key {
+			width: 26px;
+			height: 26px;
+			font-size: 12px;
+		}
+
+		.n50-quiz-label {
+			font-size: 13.5px;
+			line-height: 1.3;
+		}
+
+		.n50-quiz-footer {
+			flex-direction: column;
+			align-items: stretch;
+			gap: 10px;
+			padding-top: 12px;
+		}
+
+		.n50-quiz-benefit-title {
+			font-size: 12.5px;
+		}
+
+		.n50-quiz-submit,
+		.n50-rally-cta {
+			width: 100%;
+			box-sizing: border-box;
+			font-family: inherit;
+			font-size: 14px;
+			font-weight: 700;
+			line-height: 1.4;
+			padding: 13px 20px;
+		}
+	}
+
 	.n50-quiz-benefit-title {
 		margin: 0;
 		font-size: 14px;
@@ -4582,7 +4806,6 @@ const navItems = [
 	}
 
 	/* ファーストビュー（ヒーロー）初回入場時差モーション */
-	.n50-hero-logo-wrap,
 	.n50-hero-title,
 	.n50-hero-subtitle,
 	.n50-hero-lead,
@@ -4590,7 +4813,6 @@ const navItems = [
 		animation: n50-hero-enter 0.8s cubic-bezier(0.42, 0, 0, 1) both;
 	}
 
-	.n50-hero-logo-wrap { animation-delay: 0.04s; }
 	.n50-hero-title { animation-delay: 0.14s; }
 	.n50-hero-subtitle { animation-delay: 0.24s; }
 	.n50-hero-lead { animation-delay: 0.34s; }
@@ -4638,12 +4860,22 @@ const navItems = [
 	}
 
 	@media (prefers-reduced-motion: reduce) {
-		.n50-hero-logo-wrap,
+		.n50-hero-logo-motion,
 		.n50-hero-title,
 		.n50-hero-subtitle,
 		.n50-hero-lead,
 		.n50-cheer-wrap {
 			animation: none !important;
+		}
+
+		.n50-hero-logo .n50-part,
+		.n50-hero-logo .part-year-top,
+		.n50-hero-logo .part-year-bar,
+		.n50-hero-logo .part-year-bottom {
+			animation: none !important;
+			opacity: 1 !important;
+			transform: none !important;
+			filter: none !important;
 		}
 
 		:global(.n50-top.has-reveal-motion .n50-reveal),
@@ -4656,6 +4888,11 @@ const navItems = [
 
 	/* iPad縦〜スマホ（960px以下）：1行スリムバー sticky ＋ タップ開閉2列パネル（ギュウギュウ詰め・横スクロール完全回避） */
 	@media (max-width: 960px) {
+		.n50-section,
+		.n50-cta-band {
+			padding-block: 48px;
+		}
+
 		.n50-subnav-sentinel {
 			height: 10px;
 		}
@@ -4864,5 +5101,19 @@ const navItems = [
 		transform: translateY(-100%) !important;
 		pointer-events: none !important;
 		transition: transform 0.35s ease !important;
+	}
+
+	/* スマホ・タブレット縦：全セクション共通の上余白（48px = 外24px + 内24px）に揃えつつ、1画面＋ちょい止まりクッションで自然に一度止める */
+	@media (max-width: 960px) {
+		.n50-section--history-embed {
+			position: relative;
+			box-sizing: border-box;
+			background: #0a0b0d;
+			padding-top: 24px;
+			padding-bottom: 0;
+			min-height: calc(100svh - 55px + 24px + 220px);
+			min-height: calc(100dvh - 55px + 24px + 220px);
+			scroll-margin-top: 55px;
+		}
 	}
 </style>

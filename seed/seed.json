@@ -301,6 +301,12 @@
           ]
         },
         {
+          "slug": "show_toc",
+          "label": "目次を表示（H2見出しが3つ以上ある記事に自動生成）",
+          "type": "boolean",
+          "defaultValue": true
+        },
+        {
           "slug": "content",
           "label": "本文",
           "type": "portableText",
