@@ -121,10 +121,7 @@ export const GET: APIRoute = async ({ site }) => {
 			for (const entry of locResult.entries) {
 				const slug = entry.id;
 				const data = entry.data as any;
-				const rawBadges = data?.badges;
-				const badgesStr = Array.isArray(rawBadges) ? rawBadges.join(",") : (typeof rawBadges === "string" ? rawBadges : "");
-				const isOffice = slug.startsWith("office-") || badgesStr.includes("本社・オフィス") || data?.brand === "Nicole";
-				if (isOffice || redirectedLocationSlugs.has(slug)) continue;
+				if (redirectedLocationSlugs.has(slug)) continue;
 
 				const imgUrl = formatImageUrl(data?.featured_image || data?.image);
 				dynamicUrls.push({

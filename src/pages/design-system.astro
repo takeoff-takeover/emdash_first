@@ -11,6 +11,7 @@ if (!import.meta.env.DEV) {
 <head>
 	<meta charset="UTF-8" />
 	<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+	<meta name="format-detection" content="telephone=no" />
 	<meta name="robots" content="noindex, nofollow, noarchive" />
 	<title>Nicole Design System — Internal Guidelines</title>
 	
@@ -30,7 +31,7 @@ if (!import.meta.env.DEV) {
 					<img src="/uploads/2026/01/Nicole_Group_LOGO_neg.svg" alt="Nicole Group" class="ds-logo-img" />
 				</a>
 				<div class="ds-brand-divider"></div>
-				<span class="ds-badge-spec">DESIGN SYSTEM v1.1</span>
+				<span class="ds-badge-spec">DESIGN SYSTEM v2.0</span>
 			</div>
 			<nav class="ds-nav__menu">
 				<a href="#principles" class="ds-menu-item">Principles</a>
@@ -120,9 +121,17 @@ if (!import.meta.env.DEV) {
 						<div class="ds-swatch" data-copy="var(--color-bg)">
 							<div class="ds-swatch__preview" style="background-color: var(--color-bg); border: 1px solid var(--color-border-strong);"></div>
 							<div class="ds-swatch__meta">
-								<div class="ds-swatch__name">Canvas Background</div>
+								<div class="ds-swatch__name">Canvas Background（漆黒）</div>
 								<div class="ds-swatch__token">--color-bg</div>
-								<div class="ds-swatch__hex">#0a0a0c</div>
+								<div class="ds-swatch__hex">#000000</div>
+							</div>
+						</div>
+						<div class="ds-swatch" data-copy="#08090b">
+							<div class="ds-swatch__preview" style="background-color: #08090b; border: 1px solid var(--color-border);"></div>
+							<div class="ds-swatch__meta">
+								<div class="ds-swatch__name">Alternate Section Band</div>
+								<div class="ds-swatch__token">交互セクション帯</div>
+								<div class="ds-swatch__hex">#08090b</div>
 							</div>
 						</div>
 						<div class="ds-swatch" data-copy="var(--color-surface)">
@@ -252,7 +261,7 @@ if (!import.meta.env.DEV) {
 							<div class="ds-swatch__meta">
 								<div class="ds-swatch__name">Utility Green (ルート案内専用)</div>
 								<div class="ds-swatch__token">--color-utility-green</div>
-								<div class="ds-swatch__hex">#6ee7b7 (rgba 8% bg)</div>
+								<div class="ds-swatch__hex">#34d399 (rgba 10% bg)</div>
 							</div>
 						</div>
 					</div>
@@ -275,7 +284,7 @@ if (!import.meta.env.DEV) {
 						<div class="ds-type-rule-item">
 							<span class="ds-type-rule-tag">欧文（Primary Latin）</span>
 							<div class="ds-type-rule-val">Helvetica Neue / Helvetica</div>
-							<p class="ds-type-rule-note">全見出し・英数字・メタラベルに最優先適用。不朽の品格とニュートラルな美学。</p>
+							<p class="ds-type-rule-note">全見出し・英数字・メタラベルに最優先適用（※例外：50周年特設ページの西暦太字 font-weight: 700 のみ Barlow Condensed 許可）。</p>
 						</div>
 						<div class="ds-type-rule-item">
 							<span class="ds-type-rule-tag">和文（Japanese System Stack）</span>
@@ -352,7 +361,7 @@ if (!import.meta.env.DEV) {
 							<div class="ds-type-card__specs">Weight: 400 / Line-height: 1.7</div>
 						</div>
 						<div class="ds-type-card__render ds-render-lg">
-							Nicole Groupは、創業以来40年以上にわたり、日本のプレミアムカー市場において卓越したサービスと歓びを提供し続けています。
+							ニコル・グループは、1977年の創業以来、日本のプレミアムカー市場において卓越したサービスと歓びを提供し続けています。
 						</div>
 					</div>
 
@@ -403,27 +412,40 @@ if (!import.meta.env.DEV) {
 			<div class="ds-container">
 				<div class="ds-section-intro">
 					<span class="ds-section-num">04 / SPACING & RADII</span>
-					<h2 class="ds-section-heading">幾何学レイアウトと余白比率</h2>
+					<h2 class="ds-section-heading">角丸の役割分担原則と余白スケール</h2>
 					<p class="ds-section-lead">
-						計算され尽くした余白比率と、カード内外の角丸が織りなす「同心円の幾何学美」。
+						「押せるボタン」と「静的メタ情報」「読むカード」を角丸（Border Radius）の3区分で明確に分離し、アフォーダンスを直感的に伝えます。
 					</p>
 				</div>
 
 				<div class="ds-geometry-grid">
-					<!-- 同心円ビジュアルカード -->
+					<!-- 角丸3区分ビジュアル見本 -->
 					<div class="ds-concentric-visual">
-						<div class="ds-concentric-outer">
-							<div class="ds-concentric-measure-card">Outer Radius: 18px (var(--radius-xl))</div>
-							<div class="ds-concentric-media">
-								<div class="ds-concentric-measure-media">Media Radius: 12px (var(--radius-lg))</div>
-								<div class="ds-concentric-center-label">CONCENTRIC CORNERS</div>
+						<h3 class="ds-group-title" style="margin-bottom: var(--spacing-4);">角丸（Border Radius）3区分原則</h3>
+						<div class="ds-radii-demo-list">
+							<div class="ds-radii-demo-item">
+								<div class="ds-radii-sample ds-radii-sample--action">CTA / Action Button</div>
+								<div class="ds-radii-meta">
+									<strong>アクション要素（押せるもの）</strong>
+									<span><code>--radius-action: 9999px</code> — CTAボタン・主要アクションは丸型ピル</span>
+								</div>
 							</div>
-							<div class="ds-concentric-measure-pad">Inset Padding: 6px (var(--card-padding))</div>
+							<div class="ds-radii-demo-item">
+								<div class="ds-radii-sample ds-radii-sample--meta">CATEGORY / META TAG</div>
+								<div class="ds-radii-meta">
+									<strong>静的メタ情報（押せないもの）</strong>
+									<span><code>--radius-meta: 0</code> — カテゴリ・ブランド・タグ・ステップ番号は完全スクエア</span>
+								</div>
+							</div>
+							<div class="ds-radii-demo-item">
+								<div class="ds-radii-sample ds-radii-sample--card">Article Card / Media Panel</div>
+								<div class="ds-radii-meta">
+									<strong>コンテンツ・カード（読むもの）</strong>
+									<span><code>--radius-card: 4px</code> — 記事カード・メディア・パネルは極小マイクロ角丸</span>
+								</div>
+							</div>
 						</div>
-						<div class="ds-concentric-caption">
-							<h4>数学的に美しい同心円の証明</h4>
-							<p>外側の角丸（18px）から内部のパディング（6px）を差し引くことで、内側の画像角丸（12px）と円弧の中心点が完璧に一致し、不快な余白の歪みが発生しません。</p>
-						</div>
+						<p class="ds-radii-note">※ 例外：ステータス点滅ドット・マップピン頭部・円形アバター等の幾何学的真円のみ <code>50%</code> を許可。</p>
 					</div>
 
 					<!-- 余白スケール -->
@@ -632,32 +654,32 @@ if (!import.meta.env.DEV) {
 							</thead>
 							<tbody>
 								<tr>
-									<td>Nicole BMW Head Showroom</td>
+									<td>Nicole BMW 本社（川崎）</td>
 									<td>BMW</td>
 									<td>神奈川県川崎市幸区</td>
-									<td>10:00 - 18:00</td>
+									<td>10:00 ～ 18:00</td>
 									<td>新車ショールーム</td>
 								</tr>
 								<tr>
 									<td>Nicole BMW Service Centre</td>
 									<td>BMW</td>
 									<td>神奈川県川崎市幸区</td>
-									<td>09:30 - 18:00</td>
+									<td>09:30 ～ 18:00</td>
 									<td>指定サービス工場</td>
 								</tr>
 								<tr>
-									<td>MINI Shinyurigaoka</td>
+									<td>MINI 新百合ヶ丘</td>
 									<td>MINI</td>
 									<td>神奈川県川崎市麻生区</td>
-									<td>10:00 - 18:00</td>
+									<td>10:00 ～ 18:00</td>
 									<td>新車ショールーム</td>
 								</tr>
 								<tr>
-									<td>Nicole RACING JAPAN</td>
-									<td>BMW ALPINA</td>
+									<td>ニコル・レーシング・ジャパン 川崎本社</td>
+									<td>Nicole</td>
 									<td>神奈川県川崎市幸区</td>
-									<td>10:00 - 18:00</td>
-									<td>日本総代理店</td>
+									<td>09:00 ～ 18:00</td>
+									<td>本社・統括オフィス</td>
 								</tr>
 							</tbody>
 						</table>
@@ -724,7 +746,7 @@ if (!import.meta.env.DEV) {
 							<div class="ds-rule-label ds-rule-label--good">✔ RECOMMENDED (推奨)</div>
 							<h4 class="ds-rule-title">勝負所の赤 ＆ 機能色（青・緑）の限定運用</h4>
 							<div class="ds-rule-mock" style="display: flex; gap: var(--spacing-3); flex-wrap: wrap;">
-								<span class="ds-btn-ui ds-btn-ui--accent" style="padding: var(--spacing-2) var(--spacing-4); font-size: var(--font-size-xs);">
+								<span class="ds-btn-ui ds-btn-ui--accent-b" style="padding: var(--spacing-2) var(--spacing-4); font-size: var(--font-size-xs);">
 									Web商談予約 (最重要CTA)
 								</span>
 								<span class="ds-btn-ui ds-btn-ui--tel" style="padding: var(--spacing-2) var(--spacing-4); font-size: var(--font-size-xs);">
@@ -741,6 +763,68 @@ if (!import.meta.env.DEV) {
 								<p style="color: #3b82f6; font-size: var(--font-size-sm); margin: 0;">※電話以外の通常のリンクテキストを青文字にするなど</p>
 							</div>
 							<p class="ds-rule-explanation">多色が画面に散らばると品格が損なわれ、視線誘導の優先度が崩壊する。</p>
+						</div>
+					</div>
+
+					<!-- 対比4: TEL / FAX 併記とスラッシュ前後半角スペース -->
+					<div class="ds-rule-item">
+						<div class="ds-rule-box ds-rule-box--good">
+							<div class="ds-rule-label ds-rule-label--good">✔ RECOMMENDED (推奨)</div>
+							<h4 class="ds-rule-title">TEL / FAX 併記の同色統一 ＆ スラッシュ前後半角スペース</h4>
+							<div class="ds-rule-mock">
+								<p style="color: #ffffff; font-size: var(--font-size-sm); margin: 0;">TEL：044-541-3011 / FAX：044-541-3036</p>
+							</div>
+							<p class="ds-rule-explanation"><code>format-detection: telephone=no</code> を常設し、TELとFAXのみ記載時は片方だけリンク（白文字と青文字混在）にせず同色で統一。<code>/</code> の前後は必ず半角スペースを設ける。</p>
+						</div>
+						<div class="ds-rule-box ds-rule-box--bad">
+							<div class="ds-rule-label ds-rule-label--bad">✖ NOT RECOMMENDED (禁止)</div>
+							<h4 class="ds-rule-title">片方だけリンク色 ＆ スラッシュ前後のスペース詰め</h4>
+							<div class="ds-rule-mock">
+								<p style="font-size: var(--font-size-sm); margin: 0;">
+									<span style="color: #60a5fa; text-decoration: underline;">TEL：044-541-3011</span><span style="color: #ffffff;">/FAX：044-541-3036</span>
+								</p>
+							</div>
+							<p class="ds-rule-explanation">スマホの自動検出や片方のみの <code>&lt;a&gt;</code> タグによる色不統一、および <code>/</code> 前後のスペース省略は禁止。</p>
+						</div>
+					</div>
+
+					<!-- 対比5: 脱AI装飾（注記の左縦線・箱囲み禁止） -->
+					<div class="ds-rule-item">
+						<div class="ds-rule-box ds-rule-box--good">
+							<div class="ds-rule-label ds-rule-label--good">✔ RECOMMENDED (推奨)</div>
+							<h4 class="ds-rule-title">明度差のみで整えるミニマルな注記表現</h4>
+							<div class="ds-rule-mock">
+								<p style="color: #a0a0aa; font-size: 12.5px; line-height: 1.5; margin: 0;">※ 掲載車両の仕様・価格は予告なく変更される場合があります。詳しくは各正規ディーラー拠点までお問い合わせください。</p>
+							</div>
+							<p class="ds-rule-explanation">注記・補足は文字サイズとテキストカラーの明度差のみでシンプルに表現する。</p>
+						</div>
+						<div class="ds-rule-box ds-rule-box--bad">
+							<div class="ds-rule-label ds-rule-label--bad">✖ NOT RECOMMENDED (禁止)</div>
+							<h4 class="ds-rule-title">注記やリード文への安易な左縦線・箱囲み</h4>
+							<div class="ds-rule-mock">
+								<p style="border-left: 3px solid #e11d48; background: rgba(255,255,255,0.06); padding: 10px 14px; color: #e5e5e5; font-size: 12.5px; margin: 0;">※ 掲載車両の仕様・価格は予告なく変更される場合があります。</p>
+							</div>
+							<p class="ds-rule-explanation">フロントページでの <code>border-left</code> 縦線や安易な背景色付き箱囲みはAIテンプレート感が出るため禁止。</p>
+						</div>
+					</div>
+
+					<!-- 対比6: 正式社名表記（中黒・合同会社の使い分け） -->
+					<div class="ds-rule-item">
+						<div class="ds-rule-box ds-rule-box--good">
+							<div class="ds-rule-label ds-rule-label--good">✔ RECOMMENDED (推奨)</div>
+							<h4 class="ds-rule-title">会社概要準拠の正式社名表記（中黒必須）</h4>
+							<div class="ds-rule-mock">
+								<code class="ds-mock-code-good">ニコル・グループ / ニコル・レーシング・ジャパン合同会社 / ニコル・レーシング・ジャパン 川崎本社</code>
+							</div>
+							<p class="ds-rule-explanation">中黒（・）を厳守。正式表記が必要な場面では「合同会社」まで記載し、拠点名や本文では文脈に応じて省略可。</p>
+						</div>
+						<div class="ds-rule-box ds-rule-box--bad">
+							<div class="ds-rule-label ds-rule-label--bad">✖ NOT RECOMMENDED (禁止)</div>
+							<h4 class="ds-rule-title">中黒抜きの略記・表記揺れ</h4>
+							<div class="ds-rule-mock">
+								<code class="ds-mock-code-bad">ニコルグループ / ニコルレーシングジャパン川崎本社</code>
+							</div>
+							<p class="ds-rule-explanation">社名の中黒省略や独自略記は公式ブランド表記ルール違反。</p>
 						</div>
 					</div>
 				</div>
@@ -848,17 +932,20 @@ if (!import.meta.env.DEV) {
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
+		gap: var(--spacing-6);
 	}
 
 	.ds-nav__brand {
 		display: flex;
 		align-items: center;
 		gap: var(--spacing-4);
+		flex-shrink: 0;
 	}
 
 	.ds-logo-link {
 		display: flex;
 		align-items: center;
+		flex-shrink: 0;
 	}
 
 	.ds-logo-img {
@@ -871,6 +958,7 @@ if (!import.meta.env.DEV) {
 		width: 1px;
 		height: 18px;
 		background: var(--color-border-strong);
+		flex-shrink: 0;
 	}
 
 	.ds-badge-spec {
@@ -879,15 +967,17 @@ if (!import.meta.env.DEV) {
 		font-weight: 500;
 		letter-spacing: var(--tracking-wider);
 		color: var(--color-text-secondary);
+		white-space: nowrap;
 	}
 
 	.ds-nav__menu {
 		display: flex;
 		align-items: center;
-		gap: var(--spacing-6);
+		gap: var(--spacing-5);
+		flex-shrink: 0;
 	}
 
-	@media (max-width: 900px) {
+	@media (max-width: 1080px) {
 		.ds-nav__menu {
 			display: none;
 		}
@@ -899,6 +989,7 @@ if (!import.meta.env.DEV) {
 		font-size: var(--font-size-xs);
 		font-weight: 500;
 		letter-spacing: 0.02em;
+		white-space: nowrap;
 		transition: color var(--transition-fast);
 	}
 
@@ -910,6 +1001,7 @@ if (!import.meta.env.DEV) {
 		display: flex;
 		align-items: center;
 		gap: var(--spacing-2);
+		flex-shrink: 0;
 	}
 
 	.ds-status-dot {
@@ -918,12 +1010,14 @@ if (!import.meta.env.DEV) {
 		border-radius: var(--radius-full);
 		background: var(--color-utility-green);
 		box-shadow: 0 0 10px var(--color-utility-green);
+		flex-shrink: 0;
 	}
 
 	.ds-status-text {
 		font-family: var(--font-mono);
 		font-size: var(--font-size-label);
 		letter-spacing: var(--tracking-wider);
+		white-space: nowrap;
 		color: var(--color-muted);
 	}
 
@@ -1949,5 +2043,80 @@ if (!import.meta.env.DEV) {
 	.ds-toast.is-active {
 		opacity: 1;
 		transform: translateY(0);
+	}
+
+	/* 角丸3区分原則デモ */
+	.ds-radii-demo-list {
+		display: flex;
+		flex-direction: column;
+		gap: var(--spacing-4);
+	}
+
+	.ds-radii-demo-item {
+		display: flex;
+		align-items: center;
+		gap: var(--spacing-4);
+		padding: var(--spacing-3) var(--spacing-4);
+		background: rgba(255, 255, 255, 0.03);
+		border: 1px solid var(--color-border);
+		border-radius: var(--radius-card, 4px);
+	}
+
+	.ds-radii-sample {
+		flex-shrink: 0;
+		width: 170px;
+		padding: 10px 14px;
+		text-align: center;
+		font-size: 12px;
+		font-weight: 600;
+		color: #ffffff;
+		background: var(--color-fill);
+		border: 1px solid var(--color-border-strong);
+	}
+
+	.ds-radii-sample--action {
+		border-radius: var(--radius-action, 9999px);
+		background: #ffffff;
+		color: #09090b;
+		border-color: #ffffff;
+	}
+
+	.ds-radii-sample--meta {
+		border-radius: var(--radius-meta, 0);
+		letter-spacing: 0.06em;
+		font-size: 11px;
+	}
+
+	.ds-radii-sample--card {
+		border-radius: var(--radius-card, 4px);
+	}
+
+	.ds-radii-meta {
+		display: flex;
+		flex-direction: column;
+		gap: 4px;
+		font-size: var(--font-size-xs);
+		color: var(--color-text-secondary);
+	}
+
+	.ds-radii-meta strong {
+		color: #ffffff;
+		font-size: var(--font-size-sm);
+	}
+
+	.ds-radii-note {
+		margin-top: var(--spacing-4);
+		font-size: 12px;
+		color: var(--color-muted);
+	}
+
+	@media (max-width: 640px) {
+		.ds-radii-demo-item {
+			flex-direction: column;
+			align-items: flex-start;
+		}
+		.ds-radii-sample {
+			width: 100%;
+		}
 	}
 </style>

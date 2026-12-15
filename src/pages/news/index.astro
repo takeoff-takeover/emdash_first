@@ -59,7 +59,7 @@ function getCategory(slugStr: string, titleStr: string): string {
 	return "お知らせ";
 }
 
-function formatNoticeDate(raw: any, fallbackStr: string = "2026.10.20"): string {
+function formatNoticeDate(raw: any, fallbackStr: string = ""): string {
 	if (!raw) return fallbackStr;
 	const d = new Date(raw);
 	if (isNaN(d.getTime())) return fallbackStr;

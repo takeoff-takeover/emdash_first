@@ -50,6 +50,9 @@ EmDash docs MCP server: `https://docs.emdashcms.com/mcp`. Verify EmDash APIs, ho
 ## Core Always-On Guardrails（常時順守する絶対原則）
 
 ### EmDash / Astro 技術規約
+- **【重要】CMS-First & ハードコード禁止原則（管理画面からの編集・削除可能性の担保）**:
+  - **CMSで管理できる項目**（記事・お知らせ・キャンペーン・拠点情報・事業会社情報・トップページ設定など、EmDash管理画面に入力欄があるもの）は、Astroコードへ直書き（ハードコード）せず、**必ずCMS管理画面から入力・設定した時と同じ正規データ形式でDBへ登録・更新する**（更新後は必ず `npm run db:backup` で同期）。これにより、後からいつでも管理画面上で手動編集・差し替え・削除できる状態を維持する。
+  - **CMSで管理されていない箇所**（ページ全体のレイアウト構造、共通UI・アニメーション・特設演出、DB未取得時のフォールバック等）は、通常どおりAstro側（`.astro` / `.ts` / `.css`）で実装する。
 - All content pages must be server-rendered (`output: "server"`). No `getStaticPaths()` for CMS content.
 - Image fields are objects (`{ src, alt }`), not strings. Use `<Image image={...} />` from `"emdash/ui"`.
 - `entry.id` is the slug (for URLs). `entry.data.id` is the database ULID (for API calls like `getEntryTerms`).

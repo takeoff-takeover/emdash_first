@@ -21,6 +21,18 @@ const force = process.argv.includes('--force');
 
 // Always restore if force flag is given or file does not exist
 if (!fs.existsSync(targetDb) || force) {
+  // Remove stale SQLite WAL/SHM files so Miniflare never reads outdated WAL frames after restore
+  for (const suffix of ['-wal', '-shm']) {
+    const sidecar = `${targetDb}${suffix}`;
+    if (fs.existsSync(sidecar)) {
+      try {
+        fs.rmSync(sidecar, { force: true });
+        console.log(`[Restore] Removed stale ${path.basename(sidecar)}`);
+      } catch (err) {
+        console.warn(`[Restore] Warning: could not remove ${sidecar}: ${err.message}`);
+      }
+    }
+  }
   fs.copyFileSync(seedDb, targetDb);
   console.log(`[Restore] Copied D1 database to ${targetDb} (${fs.statSync(targetDb).size} bytes)`);
 } else {

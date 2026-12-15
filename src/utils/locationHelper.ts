@@ -50,7 +50,7 @@ export function protectPhrases(str: string): string {
  */
 export function formatTitleHtml(str: string): string {
 	const cleaned = protectPhrases(str);
-	return cleaned.replace(/(プレオウンド|ショールーム|サービスセンター|サービスファクトリー)/g, '<span class="u-nowrap">$1</span>');
+	return cleaned.replace(/(ニコル・レーシング・ジャパン|川崎本社|横浜本社|プレオウンド|ショールーム|サービスセンター|サービスファクトリー)/g, '<span class="u-nowrap">$1</span>');
 }
 
 export function formatLocationNameHtml(title: string): string {

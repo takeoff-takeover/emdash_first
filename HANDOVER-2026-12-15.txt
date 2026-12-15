@@ -1,0 +1,57 @@
+================================================================================
+引き継ぎサマリー: 2026-12-15
+================================================================================
+
+1. 今回のセッションで完了したこと
+   - 川崎本社・横浜本社オフィスの詳細ページ整備と一覧・サイトマップ有効化
+     - src/pages/location/[slug].astro: オフィス用のSEOタイトル/description、
+       「オフィス・代表窓口情報」、ビルアイコン付き「代表・管理窓口」、FAX・
+       営業時間・定休日、総合お問い合わせ導線、運営会社（ニコル・レーシング・ジャパン
+       合同会社）リンク、電車アクセス改行表示・初期展開、スマホ375pxでのH1見切れ
+       修正（clamp(1.375rem, 5.5vw, 2rem)）を実施。
+     - src/pages/locations.astro: オフィス2拠点の「詳細」ボタン・カード全体クリックを
+       有効化（/location/office-kawasaki・/location/office-yokohama）。
+     - src/pages/sitemap.xml.ts: オフィス拠点の除外を解除しサイトマップへ自動出力。
+     - DB（ec_locations）更新: 正式表記「ニコル・レーシング・ジャパン 川崎本社」
+       「ニコル・レーシング・ジャパン 横浜本社」へ統一、FAX・営業時間・定休日・
+       GoogleマップURL・川崎併設拠点バナー（Nicole BMW 本社）を設定。
+     - src/utils/locationHelper.ts: 社名・拠点名の改行保護（u-nowrap）を追加。
+   - ニコル・レーシング・ジャパン合同会社ページ（/corporate/nicole-racing-japan）整備
+     - DB（ec_companies）更新: HERO画像を横浜本社（office-yokohama）、会社紹介画像を
+       川崎本社（office-kawasaki）の最適化WebPへ更新、ギャラリーを未掲載（NULL）へクリア。
+     - src/data/corporateSubsidiaries.ts: オフィス掲載順を「川崎 → 横浜」へ変更、
+       横浜も「グループ管理統轄・シェアードサービス」へ統一、フォールバック画像・名称を同期。
+   - TEL / FAX 併記の共通デザインルール実装と /design-system 見本の最新化
+     - src/layouts/NicoleLayout.astro: <meta name="format-detection" content="telephone=no" /> を追加。
+     - src/components/CorporateSubsidiaryTemplate.astro / src/styles/corporate.css:
+       TEL・FAXのみ記載箇所を同色統一し、/ の前後に半角スペースを明示。
+     - src/pages/design-system.astro: v2.0 へ同期（#000000/#08090b、角丸3区分デモ、
+       Good vs Bad 6項目、1440pxヘッダー1行収まり修正）。
+   - ルール・スキル整備
+     - AGENTS.md / .agents/rules/article-block-rules.md: CMS-First & ハードコード禁止原則、
+       内容に合ったレイアウト設計（文字の壁・ブロック過多の両方を回避）を追記。
+     - .agents/rules/design-rules.md: TEL/FAX併記・/前後半角スペース規約、
+       内容に合ったレイアウト設計を追記。
+     - .agents/rules/editorial-rules.md / .agents/skills/magazine-authoring/SKILL.md:
+       グループ5社正式社名表記、ベテランライター基準（口調・技術2ステップ翻訳・構成5型・
+       結び方＆発売前モデル対応・販売/整備入庫コンバージョン設計・CTA配置ルール）を追記。
+   - 品質検証 & 本番デプロイ
+     - npm run typecheck（0 errors / 0 warnings）、D1/backup.sqlite一致、実ブラウザ
+       （PC 1440px / SP 375px / 管理画面編集画面）の総合QAを完了。
+     - TODO.md のオフィス詳細ページタスクを完了マーク。
+
+2. 現在のステータス & 積み残しタスク
+   - 本番デプロイ（sync-to-remote / astro build / wrangler deploy）および
+     GitHub（main）プッシュを実施。
+   - 残りの主なTODO（TODO.md 参照）:
+     - デフォルトOGP画像（public/images/og-default.png）の本番用差し替え
+     - Cloudflare本番環境変数の最終確認（PUBLIC_ALLOW_INDEXING / FORMRUN_ENDPOINT_*）
+     - ESG記事16本の仮画像差し替え
+     - 50周年フォトコンテスト自動反映（別フォルダ作業）
+     - 50周年記念クイズの文字数バランス・レイアウト調整
+
+3. 次回環境（自宅／会社PC）での再開手順
+   - プロジェクトフォルダに移動
+   - 「開発準備して」と指示して dev-setup スキルを実行
+     （git pull -> npm run db:restore -> npm run dev -> 管理画面URL案内）
+================================================================================

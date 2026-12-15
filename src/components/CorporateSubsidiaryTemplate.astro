@@ -155,26 +155,70 @@ try {
 				};
 			});
 		} else if (slug === "nicole-cars") {
+			const nicoleCarsSlugMap: Record<string, { slug: string; dept: "sales" | "used" | "service" }> = {
+				"Nicole BMW 本社（川崎）": { slug: "nicole-bmw-kawasaki", dept: "sales" },
+				"Nicole BMW 横浜港北支店": { slug: "nicole-bmw-kohoku", dept: "sales" },
+				"Nicole BMW 青葉宮前支店": { slug: "nicole-bmw-aoba-miyamae", dept: "sales" },
+				"Nicole BMW 新百合ヶ丘支店": { slug: "nicole-bmw-shinyurigaoka", dept: "sales" },
+				"Nicole BMW 大田支店": { slug: "nicole-bmw-ota", dept: "sales" },
+				"BMW Premium Selection 横浜港北": { slug: "bps-kohoku", dept: "used" },
+				"BMW Premium Selection 新百合ヶ丘": { slug: "nicole-bmw-shinyurigaoka", dept: "used" },
+				"Nicole BMW Service Centre": { slug: "nicole-bmw-service-centre", dept: "service" },
+				"MINI 港北": { slug: "mini-kohoku", dept: "sales" },
+				"MINI 都筑": { slug: "mini-tsuzuki", dept: "sales" },
+				"MINI 新百合ヶ丘": { slug: "mini-shinyurigaoka", dept: "sales" },
+				"MINI NEXT 横浜港北": { slug: "mini-next-kohoku", dept: "used" },
+				"MINI NEXT 新百合ヶ丘": { slug: "mini-shinyurigaoka", dept: "used" },
+			};
 			networkSections = networkSections.map((sec) => ({
 				...sec,
 				locations: sec.locations.map((loc) => {
-					const found = entries.find((e: any) => {
-						const s = (e.id || e.slug || "").toLowerCase();
-						const t = (e.data?.title || e.title || "").toLowerCase();
-						const cleanName = loc.name.replace(/Nicole BMW|MINI NEXT|MINI|BMW Premium Selection|BMW|\s+/g, "");
-						return t.includes(cleanName) || (cleanName.length > 2 && s.includes(cleanName));
-					});
+					const mapping = nicoleCarsSlugMap[loc.name];
+					const found = mapping
+						? entries.find((e: any) => (e.id || e.slug || "").toLowerCase() === mapping.slug)
+						: entries.find((e: any) => (e.data?.title || e.title || "") === loc.name);
 					if (!found) return loc;
 					const d = found.data || found;
+					const dept = mapping?.dept || "sales";
+					const deptName =
+						dept === "used"
+							? (d.used_subtitle || d.title || loc.name)
+							: dept === "service"
+								? (d.service_subtitle || d.title || loc.name)
+								: (d.sales_subtitle || d.title || loc.name);
+					const deptTel =
+						dept === "used"
+							? (d.used_tel || d.tel || loc.tel)
+							: dept === "service"
+								? (d.service_tel || d.tel || loc.tel)
+								: (d.sales_tel || d.tel || loc.tel);
+					const deptFax =
+						dept === "used"
+							? (d.used_fax || d.fax || loc.fax)
+							: dept === "service"
+								? (d.service_fax || d.fax || loc.fax)
+								: (d.sales_fax || d.fax || loc.fax);
+					const deptHours =
+						dept === "used"
+							? (d.used_hours || loc.hours)
+							: dept === "service"
+								? (d.service_hours || loc.hours)
+								: (d.sales_hours || loc.hours);
+					const deptClosed =
+						dept === "used"
+							? (d.used_closed || loc.closed)
+							: dept === "service"
+								? (d.service_closed || loc.closed)
+								: (d.sales_closed || loc.closed);
 					return {
 						...loc,
-						name: d.title || loc.name,
+						name: deptName,
 						postal: d.postal || loc.postal,
 						address: d.address || loc.address,
-						tel: d.sales_tel || d.tel || loc.tel,
-						fax: d.sales_fax || d.fax || loc.fax,
-						hours: d.sales_hours || loc.hours,
-						closed: d.sales_closed || loc.closed,
+						tel: deptTel,
+						fax: deptFax,
+						hours: deptHours,
+						closed: deptClosed,
 						image: extractFeaturedImageSrc(d.featured_image, loc.image),
 						mapUrl: d.google_maps_url || loc.mapUrl,
 					};
@@ -267,13 +311,14 @@ try {
 			}
 		} else if (slug === "nicole-racing-japan") {
 			facilities = facilities.map((ofc) => {
-				const found = entries.find((e: any) => {
-					const s = (e.id || e.slug || "").toLowerCase();
-					return (
-						((s.includes("yokohama") || s.includes("office-yokohama")) && ofc.name.includes("横浜")) ||
-						((s.includes("kawasaki") || s.includes("office-kawasaki")) && ofc.name.includes("川崎"))
-					);
-				});
+				const targetSlug = ofc.name.includes("横浜")
+					? "office-yokohama"
+					: ofc.name.includes("川崎")
+						? "office-kawasaki"
+						: "";
+				const found = targetSlug
+					? entries.find((e: any) => (e.id || e.slug || "").toLowerCase() === targetSlug)
+					: null;
 				if (!found) return ofc;
 				const d = found.data || found;
 				return {
@@ -281,13 +326,13 @@ try {
 					name: d.title || ofc.name,
 					postal: d.postal || ofc.postal,
 					address: d.address || ofc.address,
-					tel: d.sales_tel || d.tel || ofc.tel,
-					fax: d.sales_fax || d.fax || ofc.fax,
+					tel: d.tel || d.sales_tel || ofc.tel,
+					fax: d.fax || d.sales_fax || ofc.fax,
 					hours: d.sales_hours || ofc.hours,
 					closed: d.sales_closed || ofc.closed,
 					image: extractFeaturedImageSrc(d.featured_image, ofc.image),
 					mapUrl: d.google_maps_url || ofc.mapUrl,
-					desc: d.sales_desc || d.concept_text || ofc.desc,
+					desc: d.office_notice || d.concept_text || ofc.desc,
 				};
 			});
 		}
@@ -667,11 +712,9 @@ const totalNetworkCount = networkSections.reduce((sum, sec) => sum + sec.locatio
 												<dl class="corp-loc-card__meta">
 													<div class="corp-loc-card__row">
 														<dt>TEL</dt>
-														<dd>
-															<a href={`tel:${loc.tel.replace(/[^0-9]/g, "")}`} class="corp-loc-card__tel">
-																{loc.tel}
-															</a>
-															{loc.fax && <span class="corp-loc-card__fax">/ FAX：{loc.fax}</span>}
+														<dd class="corp-loc-card__contacts">
+															<span class="corp-loc-card__tel">{loc.tel}</span>
+															{loc.fax && <span class="corp-loc-card__fax"> / FAX：{loc.fax}</span>}
 														</dd>
 													</div>
 													<div class="corp-loc-card__row">
@@ -735,8 +778,8 @@ const totalNetworkCount = networkSections.reduce((sum, sec) => sum + sec.locatio
 											<dt class="corp-showroom-dt">連絡先</dt>
 											<dd class="corp-showroom-dd">
 												<div class="corp-showroom-contacts">
-													<a href={`tel:${fac.tel.replace(/[^0-9]/g, "")}`} class="corp-tel-link">TEL：{fac.tel}</a>
-													{fac.fax && <span class="corp-contact-sep">/</span>}
+													<span class="corp-tel-text">TEL：{fac.tel}</span>
+													{fac.fax && <span class="corp-contact-sep"> / </span>}
 													{fac.fax && <span class="corp-fax-text">FAX：{fac.fax}</span>}
 												</div>
 											</dd>

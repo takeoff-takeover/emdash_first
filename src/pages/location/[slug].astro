@@ -122,7 +122,6 @@ const galleryList: Array<{ src: string; caption?: string; alt?: string }> = cust
 
 // 2. 部門窓口リスト（個別フィールド sales_*, used_*, service_* を優先、なければ従来の departments JSON）
 const isOfficeLocation = d.facility_type === '本社・オフィス' || slug === 'office-kawasaki' || slug === 'office-yokohama' || d.slug === 'office-kawasaki' || d.slug === 'office-yokohama';
-const isMiniShinyurigaoka = d.slug === 'mini-shinyurigaoka' || slug === 'mini-shinyurigaoka';
 
 const customDepartments: Array<{
 	id: string;
@@ -145,15 +144,15 @@ if (isOfficeLocation) {
 		id: 'dept-office',
 		brand: 'Nicole',
 		type: 'office',
-		title: d.title || '本社・統括オフィス',
-		subtitle: '統括管理オフィス',
-		tel: d.tel || '044-541-3011',
+		title: '代表・管理窓口',
+		subtitle: d.title || '本社・統括オフィス',
+		tel: d.tel || '',
 		fax: d.fax || '',
-		hours: d.hours || '09:00 〜 18:00',
-		closed: d.closed || '土曜日・日曜日',
+		hours: d.sales_hours || d.hours || '09:00 ～ 18:00',
+		closed: d.sales_closed || d.closed || '土曜日・日曜日・祝日',
 		desc: d.office_notice || '※一般のお客様向けのショールーム・車両展示・整備受付は行っておりません。',
-		ctaLabel: '',
-		ctaUrl: ''
+		ctaLabel: '総合お問い合わせフォーム',
+		ctaUrl: '/contact'
 	});
 } else {
 	// 新車部門
@@ -163,12 +162,12 @@ if (isOfficeLocation) {
 			id: 'dept-sales',
 			brand: d.brand || 'BMW',
 			type: 'sales',
-			title: `${d.brand || 'BMW'} 新車ショールーム`,
+			title: d.sales_title || `${d.brand || 'BMW'} 新車ショールーム`,
 			subtitle: d.sales_subtitle || '',
 			tel: d.sales_tel || d.tel || '',
 			fax: d.sales_fax || d.fax || '',
-			hours: d.sales_hours || '10:00 〜 18:00',
-			closed: d.sales_closed || '水曜日（祝日を除く）',
+			hours: d.sales_hours || '',
+			closed: d.sales_closed || '',
 			desc: d.sales_desc || '',
 			ctaLabel: d.sales_cta_label || '試乗・来場予約',
 			ctaUrl: d.sales_cta_url || ''
@@ -176,21 +175,21 @@ if (isOfficeLocation) {
 	}
 
 	// 認定中古車部門
-	const isUsedEnabled = isMiniShinyurigaoka || d.used_enabled === 1 || d.used_enabled === '1' || !!d.used_subtitle;
+	const isUsedEnabled = d.used_enabled === 1 || d.used_enabled === '1' || !!d.used_subtitle;
 	if (isUsedEnabled) {
 		customDepartments.push({
 			id: 'dept-used',
-			brand: isMiniShinyurigaoka ? 'MINI' : (d.brand || 'BMW'),
+			brand: d.brand || 'BMW',
 			type: 'used',
-			title: isMiniShinyurigaoka ? 'MINI NEXT 新百合ヶ丘' : '認定中古車',
+			title: d.used_title || '認定中古車',
 			subtitle: d.used_subtitle || '',
-			tel: d.used_tel || (isMiniShinyurigaoka ? '044-396-0180' : (d.tel || '')),
+			tel: d.used_tel || d.tel || '',
 			fax: d.used_fax || '',
-			hours: d.used_hours || '10:00 〜 18:00',
-			closed: d.used_closed || '火曜日・水曜日（祝日を除く）',
-			desc: d.used_desc || (isMiniShinyurigaoka ? '厳格な基準をクリアした高品質なMINI認定中古車を常時多数展示。安心の保証ときめ細やかなサポートで、理想のMINIライフをお届けします。' : ''),
-			ctaLabel: d.used_cta_label || 'MINI認定中古車を見る',
-			ctaUrl: d.used_cta_url || 'https://www.carsensor.net/shop/kanagawa/204859005/'
+			hours: d.used_hours || '',
+			closed: d.used_closed || '',
+			desc: d.used_desc || '',
+			ctaLabel: d.used_cta_label || '認定中古車を見る',
+			ctaUrl: d.used_cta_url || ''
 		});
 	}
 }
@@ -218,8 +217,8 @@ const externalServiceHub: ServiceHubInfo | null = d.external_service_name ? {
 	factoryPostal: d.external_service_postal || '',
 	factoryAddress: d.external_service_address || '',
 	factoryTel: d.external_service_tel || '',
-	factoryHours: d.external_service_hours || '10:00 〜 18:00',
-	factoryClosed: d.external_service_closed || '水曜日',
+	factoryHours: d.external_service_hours || '',
+	factoryClosed: d.external_service_closed || '',
 	factoryGmapUrl: `https://maps.google.com/?q=${encodeURIComponent(`${d.external_service_name} ${d.external_service_address || ''}`)}`,
 	noticeDesc: (d.external_service_desc || `※${currentFacilityDisplayName}にはサービス工場が併設されておりません。定期点検・車検・メンテナンスは、指定工場「${d.external_service_name}」にて承ります。`).replaceAll('当ショールーム', currentFacilityDisplayName)
 } : null;
@@ -232,12 +231,12 @@ if (!isOfficeLocation) {
 			id: 'dept-service',
 			brand: d.brand || 'BMW',
 			type: 'service',
-			title: `${d.brand || 'BMW'} サービスセンター`,
+			title: d.service_title || `${d.brand || 'BMW'} サービスセンター`,
 			subtitle: d.service_subtitle || '',
 			tel: d.service_tel || d.tel || '',
 			fax: d.service_fax || '',
-			hours: d.service_hours || '09:00 〜 18:00',
-			closed: d.service_closed || '水曜日（祝日を除く）',
+			hours: d.service_hours || '',
+			closed: d.service_closed || '',
 			desc: d.service_desc || '',
 			ctaLabel: d.service_cta_label || 'サービス入庫予約',
 			ctaUrl: d.service_cta_url || ''
@@ -254,8 +253,8 @@ if (!isOfficeLocation) {
 			hours: externalServiceHub.factoryHours,
 			closed: externalServiceHub.factoryClosed,
 			desc: externalServiceHub.noticeDesc,
-			ctaLabel: '指定工場を見る',
-			ctaUrl: externalServiceHub.factoryUrl
+			ctaLabel: d.service_cta_url ? (d.service_cta_label || 'サービス入庫予約') : '指定工場を見る',
+			ctaUrl: d.service_cta_url || externalServiceHub.factoryUrl
 		});
 	}
 }
@@ -333,18 +332,6 @@ if (d.badges) {
 		}
 	} else if (Array.isArray(d.badges)) {
 		parsedBadges = d.badges.map(resolveBadgeItem);
-	}
-}
-
-// MINI新百合ヶ丘は認定中古車（MINI NEXT）を併設するため、バッジに認定中古車を確実に含める
-if ((d.slug === 'mini-shinyurigaoka' || slug === 'mini-shinyurigaoka') && !parsedBadges.some(b => b.label.includes('認定中古車'))) {
-	const miniUsedBadge = resolveBadgeItem({ brand: 'MINI', label: 'MINI 認定中古車', targetId: 'dept-used' });
-	// 新車バッジの直後に挿入
-	const salesIdx = parsedBadges.findIndex(b => b.label.includes('新車'));
-	if (salesIdx !== -1) {
-		parsedBadges.splice(salesIdx + 1, 0, miniUsedBadge);
-	} else {
-		parsedBadges.unshift(miniUsedBadge);
 	}
 }
 
@@ -547,11 +534,17 @@ const breadcrumbSchema = {
 };
 
 const locationJsonLd = [locationSchema, breadcrumbSchema];
+const pageTitle = isOfficeLocation
+	? `${d.title}｜本社・統括オフィス｜ニコル・グループ`
+	: `${d.title}｜正規ディーラー｜Nicole Group`;
+const pageDescription = isOfficeLocation
+	? `${d.title}の所在地・アクセス・代表窓口情報。住所: ${d.postal || ''} ${d.address || ''}、電話番号: ${d.tel || ''}。ニコル・グループの統括管理オフィスです（一般のお客様向けの車両展示・整備受付は行っておりません）。`
+	: `${d.title}の店舗情報。住所: ${d.postal || ''} ${d.address || ''}、電話番号: ${d.sales_tel || d.tel || ''}。新車・認定中古車・車検整備・サービス工場の詳細をご案内します。`;
 ---
 
 <NicoleLayout
-	title={`${d.title}｜正規ディーラー｜Nicole Group`}
-	description={`${d.title}の店舗情報。住所: ${d.postal || ''} ${d.address || ''}、電話番号: ${d.sales_tel || d.tel || ''}。新車・認定中古車・車検整備・サービス工場の詳細をご案内します。`}
+	title={pageTitle}
+	description={pageDescription}
 	jsonLd={locationJsonLd}
 >
 	<Fragment slot="head">
@@ -624,11 +617,10 @@ const locationJsonLd = [locationSchema, breadcrumbSchema];
 								logoSrc = '/brands/nicole-n-mark.svg';
 								logoClass = 'feat-brand-logo--nicole';
 							}
-							const isMini = brandLower.includes('mini');
 							const targetAccId = badge.targetId || (departmentsList[idx]?.id || `dept-${idx}`);
 
 							return (
-								<a href={`#${targetAccId}`} class={`feat-pill ${isMini ? 'feat-pill--mini' : ''}`} data-dept-target={targetAccId}>
+								<a href={`#${targetAccId}`} class="feat-pill" data-dept-target={targetAccId}>
 									<img src={logoSrc} alt={badge.brand || 'Brand'} class={`feat-brand-logo ${logoClass}`} />
 									<span class="feat-label">{badge.label}</span>
 								</a>
@@ -708,8 +700,12 @@ const locationJsonLd = [locationSchema, breadcrumbSchema];
 
 					<!-- 店舗・窓口情報（基本情報 ＋ 各部門窓口アコーディオン） -->
 					<section class="sr-section sr-section--depts" id="departments">
-						<h2 class="section-title">店舗・窓口情報</h2>
-						<p class="section-desc">ご商談予約や試乗、車検・点検のご相談は各直通窓口にて承ります。</p>
+						<h2 class="section-title">{isOfficeLocation ? 'オフィス・代表窓口情報' : '店舗・窓口情報'}</h2>
+						<p class="section-desc">
+							{isOfficeLocation
+								? 'グループ統括管理オフィスの所在地および代表窓口のご案内です。一般のお客様向けの車両展示・整備受付は行っておりません。'
+								: 'ご商談予約や試乗、車検・点検のご相談は各直通窓口にて承ります。'}
+						</p>
 
 						<div class="dealer-info-card">
 							<!-- 拠点共通・基本情報バー -->
@@ -737,7 +733,11 @@ const locationJsonLd = [locationSchema, breadcrumbSchema];
 									let isSalesDept = false;
 									let isUsedDept = false;
 									let isServiceDept = false;
-									if (t === 'sales' || dept.id?.includes('sales') || (!t && title.includes('新車'))) {
+									let isOfficeDept = false;
+									if (t === 'office' || dept.id?.includes('office')) {
+										tabTitle = '代表・管理窓口';
+										isOfficeDept = true;
+									} else if (t === 'sales' || dept.id?.includes('sales') || (!t && title.includes('新車'))) {
 										tabTitle = '新車（試乗・商談）';
 										isSalesDept = true;
 									} else if (t === 'used' || dept.id?.includes('used') || title.includes('中古')) {
@@ -754,6 +754,13 @@ const locationJsonLd = [locationSchema, breadcrumbSchema];
 										<details class="dept-acc-item" id={deptId} open={isDefaultOpen}>
 											<summary class="dept-acc-header">
 												<div class="dept-acc-title-group">
+													{isOfficeDept && (
+														<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="dept-acc-icon" aria-label="本社・オフィス">
+															<rect x="4" y="2" width="16" height="20" rx="2" ry="2"/>
+															<path d="M9 22v-4h6v4"/>
+															<path d="M8 6h.01M16 6h.01M8 10h.01M16 10h.01M8 14h.01M16 14h.01"/>
+														</svg>
+													)}
 													{isSalesDept && (
 														<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="dept-acc-icon" style="transform: scaleX(-1);" aria-label="新車"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9C2.1 11.2 2 11.6 2 12v4c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><path d="M9 17h6"/><circle cx="17" cy="17" r="2"/></svg>
 													)}
@@ -835,7 +842,12 @@ const locationJsonLd = [locationSchema, breadcrumbSchema];
 														</a>
 													)}
 													{dept.ctaUrl && (
-														<a href={dept.ctaUrl} target="_blank" rel="noopener noreferrer" class="btn-dept-cta">
+														<a
+															href={dept.ctaUrl}
+															target={dept.ctaUrl.startsWith('http') ? '_blank' : undefined}
+															rel={dept.ctaUrl.startsWith('http') ? 'noopener noreferrer' : undefined}
+															class="btn-dept-cta"
+														>
 															{dept.ctaLabel || 'Web予約・お問い合わせ'}
 														</a>
 													)}
@@ -848,7 +860,9 @@ const locationJsonLd = [locationSchema, breadcrumbSchema];
 
 							<!-- 営業状況に関するご案内・注記 -->
 							<p class="dealer-info-notice">
-								※ 臨時時短営業や季節休業を実施する場合がございます。ご来場の際は、各窓口までお電話にてお問い合わせください。
+								{isOfficeLocation
+									? '※ 一般のお客様向けのショールーム展示・車両販売・整備受付は行っておりません。お車に関するご相談は各ブランド拠点または総合お問い合わせフォームをご利用ください。'
+									: '※ 臨時時短営業や季節休業を実施する場合がございます。ご来場の際は、各窓口までお電話にてお問い合わせください。'}
 							</p>
 						</div>
 
@@ -919,7 +933,7 @@ const locationJsonLd = [locationSchema, breadcrumbSchema];
 
 							<!-- 2. 電車・バスでお越しの方 -->
 							{(d.access_train || d.access_taxi) && (
-								<details class="access-acc-item">
+								<details class="access-acc-item" open={isOfficeLocation}>
 									<summary class="access-acc-header">
 										<div class="access-acc-title-group">
 											<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="access-acc-icon"><rect width="18" height="14" x="3" y="4" rx="2"/><line x1="3" x2="21" y1="10" y2="10"/><circle cx="7" cy="14" r="1"/><circle cx="17" cy="14" r="1"/></svg>
@@ -931,13 +945,21 @@ const locationJsonLd = [locationSchema, breadcrumbSchema];
 										{d.access_train && (
 											<div class="route-item">
 												<span class="route-tag">最寄り駅・バスでお越しの場合</span>
-												<p>{d.access_train}</p>
+												<div class="route-text">
+													{d.access_train.split('\n').map((line: string) => (
+														<p>{line}</p>
+													))}
+												</div>
 											</div>
 										)}
 										{d.access_taxi && (
 											<div class="route-item">
 												<span class="route-tag">タクシーをご利用の場合</span>
-												<p>{d.access_taxi}</p>
+												<div class="route-text">
+													{d.access_taxi.split('\n').map((line: string) => (
+														<p>{line}</p>
+													))}
+												</div>
 											</div>
 										)}
 									</div>
@@ -1081,10 +1103,26 @@ const locationJsonLd = [locationSchema, breadcrumbSchema];
 						<!-- 本社管理オフィス併設等の注記（存在する場合） -->
 						{d.office_notice && (
 							<div class="sidebar-office-notice">
-								<span class="sidebar-office-notice__badge">※管理オフィス併設について</span>
+								<span class="sidebar-office-notice__badge">
+									{isOfficeLocation ? '※ご来社・お問い合わせについて' : '※管理オフィス併設について'}
+								</span>
 								<p class="sidebar-office-notice__text">
 									{d.office_notice}
 								</p>
+							</div>
+						)}
+
+						<!-- オフィス向け：グループ会社情報リンク -->
+						{isOfficeLocation && (
+							<div class="sidebar-related-hub">
+								<div class="sidebar-related-hub__header">
+									<img src="/brands/nicole-n-mark.svg" alt="Nicole" class="sidebar-related-hub__logo" />
+									<span class="sidebar-related-hub__tag">運営会社</span>
+								</div>
+								<h4 class="sidebar-related-hub__title">ニコル・レーシング・ジャパン合同会社</h4>
+								<a href="/corporate/nicole-racing-japan" class="sidebar-related-hub__link">
+									会社情報を見る
+								</a>
 							</div>
 						)}
 
@@ -1383,12 +1421,15 @@ const locationJsonLd = [locationSchema, breadcrumbSchema];
 		display: inline-flex;
 		align-items: center;
 		gap: 9px;
+		min-height: 34px;
 		padding: 7px 14px;
+		box-sizing: border-box;
 		background: rgba(255, 255, 255, 0.04);
 		border: 1px solid rgba(255, 255, 255, 0.12);
 		border-radius: var(--radius-action, 9999px);
 		font-size: 0.8125rem;
 		font-weight: 500;
+		line-height: 1.2;
 		color: #e5e7eb;
 		white-space: nowrap;
 		flex-shrink: 0;
@@ -1403,42 +1444,19 @@ const locationJsonLd = [locationSchema, breadcrumbSchema];
 		color: #ffffff;
 	}
 
-	.feat-pill--mini {
-		background: rgba(255, 255, 255, 0.07);
-		border-color: rgba(255, 255, 255, 0.2);
-	}
-
 	.feat-brand-logo {
 		display: inline-block;
+		height: 16px;
+		width: auto;
 		object-fit: contain;
 		flex-shrink: 0;
 	}
 
-	.feat-brand-logo--bmw {
-		width: 18px;
-		height: 18px;
-	}
-
-	.feat-brand-logo--mini {
-		height: 12px;
-		width: auto;
-	}
-
-	.feat-brand-logo--rolls {
-		height: 18px;
-		width: auto;
-	}
-
-	.feat-brand-logo--ferrari {
-		height: 18px;
-		width: auto;
-	}
-
-	.feat-brand-logo--alpina {
-		height: 16px;
-		width: auto;
-	}
-
+	.feat-brand-logo--bmw,
+	.feat-brand-logo--mini,
+	.feat-brand-logo--rolls,
+	.feat-brand-logo--ferrari,
+	.feat-brand-logo--alpina,
 	.feat-brand-logo--nicole {
 		height: 16px;
 		width: auto;
@@ -2078,7 +2096,7 @@ const locationJsonLd = [locationSchema, breadcrumbSchema];
 		font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
 		font-size: 0.9375rem;
 		font-weight: 500;
-		color: #e0e0e0;
+		color: #ffffff;
 		text-decoration: none;
 		letter-spacing: 0.02em;
 		transition: color 0.2s ease;
@@ -2093,8 +2111,14 @@ const locationJsonLd = [locationSchema, breadcrumbSchema];
 		font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
 		font-size: 0.9375rem;
 		font-weight: 500;
-		color: #cccccc;
+		color: #ffffff;
 		letter-spacing: 0.02em;
+	}
+
+	.d-fax :global(a),
+	.dept-compact-table :global(a[href^="tel:"]) {
+		color: #ffffff !important;
+		text-decoration: none;
 	}
 
 	/* 部門アクションボタン */
@@ -2796,7 +2820,7 @@ const locationJsonLd = [locationSchema, breadcrumbSchema];
 		}
 
 		.sr-hero__title {
-			font-size: clamp(1.625rem, 5.5vw, 2.25rem);
+			font-size: clamp(1.375rem, 5.5vw, 2rem);
 			line-height: 1.25;
 			word-break: keep-all;
 			overflow-wrap: break-word;
@@ -2818,34 +2842,21 @@ const locationJsonLd = [locationSchema, breadcrumbSchema];
 		}
 
 		.feat-pill {
+			min-height: 26px;
 			padding: 5px 10px;
 			font-size: 0.6875rem;
 			gap: 6px;
 		}
 
-		.feat-brand-logo--bmw {
-			width: 14px;
-			height: 14px;
-		}
-
-		.feat-brand-logo--mini {
-			height: 10px;
-		}
-
-		.feat-brand-logo--rolls {
-			height: 14px;
-		}
-
-		.feat-brand-logo--ferrari {
-			height: 14px;
-		}
-
-		.feat-brand-logo--alpina {
-			height: 13px;
-		}
-
+		.feat-brand-logo,
+		.feat-brand-logo--bmw,
+		.feat-brand-logo--mini,
+		.feat-brand-logo--rolls,
+		.feat-brand-logo--ferrari,
+		.feat-brand-logo--alpina,
 		.feat-brand-logo--nicole {
 			height: 13px;
+			width: auto;
 		}
 
 		.related-hub-banner {

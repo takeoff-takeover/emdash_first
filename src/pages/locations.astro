@@ -66,27 +66,6 @@ const rawLocationsDataNested = await Promise.all(emdashEntries.map(async (entry)
 		? rawBadges.map((s: any) => String(s).trim()).filter(Boolean)
 		: badgesStr.split(",").map((s: string) => s.trim()).filter(Boolean);
 
-	// 見本用のサンプルGoogle評価（将来はAPIまたは管理画面から取得）
-	const sampleRatingMap: Record<string, { rating: number; count: number }> = {
-		'nicole-bmw-kawasaki': { rating: 4.1, count: 111 },
-		'nicole-bmw-kohoku': { rating: 4.3, count: 215 },
-		'nicole-bmw-aoba-miyamae': { rating: 4.2, count: 98 },
-		'nicole-bmw-shinyurigaoka': { rating: 4.2, count: 142 },
-		'nicole-bmw-ota': { rating: 4.0, count: 76 },
-		'bps-kohoku': { rating: 4.4, count: 64 },
-		'bps-shinyurigaoka': { rating: 4.2, count: 142 },
-		'nicole-bmw-service-centre': { rating: 4.1, count: 52 },
-		'mini-kohoku': { rating: 4.3, count: 122 },
-		'mini-tsuzuki': { rating: 4.2, count: 88 },
-		'mini-shinyurigaoka': { rating: 4.3, count: 105 },
-		'mini-next-shinyurigaoka': { rating: 4.3, count: 105 },
-		'mini-next-kohoku': { rating: 4.2, count: 48 },
-		'rolls-royce-motor-cars-yokohama': { rating: 4.6, count: 34 },
-		'nicole-competizione-showroom': { rating: 4.5, count: 68 },
-		'nicole-setagaya': { rating: 4.4, count: 42 },
-		'nicole-aoyama': { rating: 4.3, count: 38 }
-	};
-
 	// Google Places API連携（プレイスIDとAPIキーが存在する場合、最新の評価・件数をリアルタイム取得）
 	let apiPlaceData = null;
 	if (row.google_place_id && googleApiKey && !isOffice) {
@@ -96,53 +75,56 @@ const rawLocationsDataNested = await Promise.all(emdashEntries.map(async (entry)
 		});
 	}
 
-	const currentSample = sampleRatingMap[row.slug] || null;
 	const parsedOverrideRating = row.google_rating_override ? parseFloat(row.google_rating_override) : NaN;
 	const parsedOverrideCount = row.google_reviews_count_override ? parseInt(row.google_reviews_count_override, 10) : NaN;
 
 	const finalRating = (!isNaN(parsedOverrideRating) && parsedOverrideRating > 0)
 		? parsedOverrideRating
-		: (apiPlaceData?.rating || currentSample?.rating || null);
+		: (apiPlaceData?.rating || null);
 	const finalCount = (!isNaN(parsedOverrideCount) && parsedOverrideCount > 0)
 		? parsedOverrideCount
-		: (apiPlaceData?.user_ratings_total || currentSample?.count || null);
+		: (apiPlaceData?.user_ratings_total || null);
 
 	// 新百合ヶ丘（BMW）複合拠点：一覧では「新車窓口」と「認定中古車窓口」を別々の独立行として一覧表示し、詳細URLは共通の総合ハブ（/location/nicole-bmw-shinyurigaoka）へ接続
 	if (row.slug === 'nicole-bmw-shinyurigaoka') {
+		const salesServices = servicesList.filter((s: string) => !s.includes('認定中古車') && !s.includes('中古車'));
+		const usedServices = servicesList.filter((s: string) => s.includes('認定中古車') || s.includes('中古車'));
+		const salesName = protectPhrases(row.sales_subtitle || 'Nicole BMW 新百合ヶ丘支店');
+		const usedName = protectPhrases(row.used_subtitle || 'BMW Premium Selection 新百合ヶ丘');
 		return [
 			{
 				id: 'nicole-bmw-shinyurigaoka',
-				name: 'Nicole BMW 新百合ヶ丘支店',
-				brand: 'BMW',
+				name: salesName,
+				brand: row.brand || 'BMW',
 				facilityType: 'ショールーム',
 				areaGroup,
-				services: ['BMW 新車', 'BMW（ALPINA）サービス', 'MINI サービス'],
-				postal: row.postal || "〒215-0023",
+				services: salesServices.length > 0 ? salesServices : servicesList,
+				postal: row.postal || "",
 				address: addr,
-				tel: row.sales_tel || row.tel || "044-959-1400",
-				image: imgSrc(row.featured_image) || "/uploads/2026/02/BMW_MINI_BPS_MININEXT新百合ヶ丘2025-1-1024x682.jpg",
+				tel: row.sales_tel || row.tel || "",
+				image: imgSrc(row.featured_image) || "",
 				lat: lat || 35.6025,
 				lng: lng || 139.4975,
 				detailUrl: '/location/nicole-bmw-shinyurigaoka',
-				mapQuery: encodeURIComponent(`Nicole BMW 新百合ヶ丘支店 ${addr}`),
+				mapQuery: encodeURIComponent(`${salesName} ${addr}`),
 				rating: finalRating,
 				reviewCount: finalCount
 			},
 			{
 				id: 'bps-shinyurigaoka',
-				name: 'BMW Premium Selection 新百合ヶ丘',
-				brand: 'BMW',
+				name: usedName,
+				brand: row.brand || 'BMW',
 				facilityType: 'ショールーム',
 				areaGroup,
-				services: ['BMW（ALPINA）認定中古車'],
-				postal: row.postal || "〒215-0023",
+				services: usedServices.length > 0 ? usedServices : ['BMW（ALPINA）認定中古車'],
+				postal: row.postal || "",
 				address: addr,
-				tel: row.used_tel || "044-396-0180",
-				image: imgSrc(row.featured_image) || "/uploads/2026/02/BMW_MINI_BPS_MININEXT新百合ヶ丘2025-1-1024x682.jpg",
+				tel: row.used_tel || row.tel || "",
+				image: imgSrc(row.featured_image) || "",
 				lat: lat || 35.6025,
 				lng: lng || 139.4975,
 				detailUrl: '/location/nicole-bmw-shinyurigaoka', // 詳細は共通の総合ページへ！
-				mapQuery: encodeURIComponent(`BMW Premium Selection 新百合ヶ丘 ${addr}`),
+				mapQuery: encodeURIComponent(`${usedName} ${addr}`),
 				rating: finalRating,
 				reviewCount: finalCount
 			}
@@ -151,40 +133,44 @@ const rawLocationsDataNested = await Promise.all(emdashEntries.map(async (entry)
 
 	// 新百合ヶ丘（MINI）複合拠点：一覧では「新車窓口」と「認定中古車窓口」を別々の独立行として一覧表示し、詳細URLは共通の総合ハブ（/location/mini-shinyurigaoka）へ接続
 	if (row.slug === 'mini-shinyurigaoka') {
+		const salesServices = servicesList.filter((s: string) => !s.includes('認定中古車') && !s.includes('中古車'));
+		const usedServices = servicesList.filter((s: string) => s.includes('認定中古車') || s.includes('中古車'));
+		const salesName = protectPhrases(row.sales_subtitle || 'MINI 新百合ヶ丘');
+		const usedName = protectPhrases(row.used_subtitle || 'MINI NEXT 新百合ヶ丘');
 		return [
 			{
 				id: 'mini-shinyurigaoka',
-				name: 'MINI 新百合ヶ丘',
-				brand: 'MINI',
+				name: salesName,
+				brand: row.brand || 'MINI',
 				facilityType: 'ショールーム',
 				areaGroup,
-				services: ['MINI 新車', 'MINI サービス'],
-				postal: row.postal || "〒215-0023",
+				services: salesServices.length > 0 ? salesServices : servicesList,
+				postal: row.postal || "",
 				address: addr,
-				tel: row.sales_tel || row.tel || "044-959-3032",
-				image: imgSrc(row.featured_image) || "/uploads/2026/02/BMW_MINI_BPS_MININEXT新百合ヶ丘2025-1-1024x682.jpg",
+				tel: row.sales_tel || row.tel || "",
+				image: imgSrc(row.featured_image) || "",
 				lat: lat || 35.6025,
 				lng: lng || 139.4975,
 				detailUrl: '/location/mini-shinyurigaoka',
-				mapQuery: encodeURIComponent(`MINI 新百合ヶ丘 ${addr}`),
+				mapQuery: encodeURIComponent(`${salesName} ${addr}`),
 				rating: finalRating,
 				reviewCount: finalCount
 			},
 			{
 				id: 'mini-next-shinyurigaoka',
-				name: 'MINI NEXT 新百合ヶ丘',
-				brand: 'MINI',
+				name: usedName,
+				brand: row.brand || 'MINI',
 				facilityType: 'ショールーム',
 				areaGroup,
-				services: ['MINI 認定中古車'],
-				postal: row.postal || "〒215-0023",
+				services: usedServices.length > 0 ? usedServices : ['MINI 認定中古車'],
+				postal: row.postal || "",
 				address: addr,
-				tel: row.used_tel || "044-396-0180",
-				image: imgSrc(row.featured_image) || "/uploads/2026/02/BMW_MINI_BPS_MININEXT新百合ヶ丘2025-1-1024x682.jpg",
+				tel: row.used_tel || row.tel || "",
+				image: imgSrc(row.featured_image) || "",
 				lat: lat || 35.6025,
 				lng: lng || 139.4975,
 				detailUrl: '/location/mini-shinyurigaoka', // 詳細は共通の総合ページへ！
-				mapQuery: encodeURIComponent(`MINI NEXT 新百合ヶ丘 ${addr}`),
+				mapQuery: encodeURIComponent(`${usedName} ${addr}`),
 				rating: finalRating,
 				reviewCount: finalCount
 			}
@@ -193,40 +179,46 @@ const rawLocationsDataNested = await Promise.all(emdashEntries.map(async (entry)
 
 	// Nicole Competizione（フェラーリ）複合拠点：一覧では「プレオウンド ショールーム」と「サービスセンター」を別々の独立行として一覧表示し、詳細URLは共通の総合ハブ（/location/nicole-competizione-preowned-service-centre）へ接続
 	if (row.slug === 'nicole-competizione-preowned-service-centre' || row.slug === 'nicole-competizione-pre-owned') {
+		const usedServices = servicesList.filter((s: string) => s.includes('認定中古車') || s.includes('中古車'));
+		const serviceServices = servicesList.filter((s: string) => s.includes('サービス') || s.includes('点検') || s.includes('車検'));
+		const usedName = protectPhrases(row.used_subtitle || 'Nicole Competizione プレオウンド ショールーム');
+		const serviceName = protectPhrases(row.service_subtitle || 'Nicole Competizione サービスセンター');
+		const featuredSrc = imgSrc(row.featured_image) || "";
+		const serviceImgSrc = imgSrc(row.gallery_image_2) || featuredSrc;
 		return [
 			{
 				id: 'nicole-competizione-pre-owned',
-				name: 'Nicole Competizione プレオウンド ショールーム',
-				brand: 'Ferrari',
+				name: usedName,
+				brand: row.brand || 'Ferrari',
 				facilityType: 'ショールーム',
 				areaGroup,
-				services: ['Ferrari 認定中古車'],
-				postal: row.postal || "〒224-0044",
+				services: usedServices.length > 0 ? usedServices : ['Ferrari 認定中古車'],
+				postal: row.postal || "",
 				address: addr,
-				tel: row.used_tel || row.tel || "045-577-3817",
-				image: imgSrc(row.featured_image) || "/uploads/2026/02/24_0206_nicol_kohoku_34664_re_re-e1773743709911-2-1024x683.jpg",
+				tel: row.used_tel || row.tel || "",
+				image: featuredSrc,
 				lat: lat || 35.51655,
 				lng: lng || 139.58922,
 				detailUrl: '/location/nicole-competizione-preowned-service-centre',
-				mapQuery: encodeURIComponent(`Nicole Competizione プレオウンド ショールーム ${addr}`),
+				mapQuery: encodeURIComponent(`${usedName} ${addr}`),
 				rating: finalRating,
 				reviewCount: finalCount
 			},
 			{
 				id: 'nicole-competizione-service-centre',
-				name: 'Nicole Competizione サービスセンター',
-				brand: 'Ferrari',
+				name: serviceName,
+				brand: row.brand || 'Ferrari',
 				facilityType: 'ショールーム',
 				areaGroup,
-				services: ['Ferrari サービス'],
-				postal: row.postal || "〒224-0044",
+				services: serviceServices.length > 0 ? serviceServices : ['Ferrari サービス'],
+				postal: row.postal || "",
 				address: addr,
-				tel: row.service_tel || "045-577-3824",
-				image: "/uploads/2026/02/24_0206_nicol_kohoku_34664_re_re-e1773743709911-1-1024x683.jpg",
+				tel: row.service_tel || row.tel || "",
+				image: serviceImgSrc,
 				lat: lat || 35.51655,
 				lng: lng || 139.58922,
 				detailUrl: '/location/nicole-competizione-preowned-service-centre', // 詳細は共通の総合ページへ！
-				mapQuery: encodeURIComponent(`Nicole Competizione サービスセンター ${addr}`),
+				mapQuery: encodeURIComponent(`${serviceName} ${addr}`),
 				rating: finalRating,
 				reviewCount: finalCount
 			}
@@ -246,11 +238,9 @@ const rawLocationsDataNested = await Promise.all(emdashEntries.map(async (entry)
 		image: imgSrc(row.featured_image) || "/uploads/2026/01/Nicole-BMW-本社.jpg",
 		lat: lat || 35.54589,
 		lng: lng || 139.69708,
-		detailUrl: isOffice
-			? ""
-			: (row.slug === 'nicole-competizione-service-centre'
-				? '/location/nicole-competizione-preowned-service-centre'
-				: `/location/${entry.id || row.slug}`),
+		detailUrl: row.slug === 'nicole-competizione-service-centre'
+			? '/location/nicole-competizione-preowned-service-centre'
+			: `/location/${entry.id || row.slug}`,
 		mapQuery: encodeURIComponent(`${row.title} ${addr}`),
 		rating: finalRating,
 		reviewCount: finalCount
@@ -696,10 +686,19 @@ const officeLocations = locationsData.filter(l => l.facilityType === "本社・�
 									data-has-used="false"
 									data-has-service="false"
 									data-is-office="true"
+									data-detail-url={loc.detailUrl || ""}
 									data-loc-id={loc.id}
 									data-lat={loc.lat}
 									data-lng={loc.lng}
 								>
+									{loc.detailUrl && (
+										<a 
+											href={loc.detailUrl} 
+											class="loc-slim-row__hitbox" 
+											aria-label={`${loc.name}の詳細を見る`}
+											tabindex="-1"
+										></a>
+									)}
 									<div class="loc-slim-row__header">
 										<div class="loc-slim-row__brand" title={loc.brand}>
 											<img src={logo} alt={loc.brand} class="loc-slim-row__logo" loading="lazy" />
@@ -2204,20 +2203,12 @@ const officeLocations = locationsData.filter(l => l.facilityType === "本社・�
 		color: rgba(255, 255, 255, 0.7);
 		flex-shrink: 0;
 	}
-	.loc-service-tag--sales {
-		background: rgba(255, 255, 255, 0.08);
-		border-color: rgba(255, 255, 255, 0.22);
-		color: #ffffff;
-	}
-	.loc-service-tag--used {
+	.loc-service-tag--sales,
+	.loc-service-tag--used,
+	.loc-service-tag--service {
 		background: rgba(255, 255, 255, 0.05);
 		border-color: rgba(255, 255, 255, 0.16);
-		color: rgba(255, 255, 255, 0.88);
-	}
-	.loc-service-tag--service {
-		background: rgba(255, 255, 255, 0.04);
-		border-color: rgba(255, 255, 255, 0.12);
-		color: rgba(255, 255, 255, 0.82);
+		color: rgba(255, 255, 255, 0.9);
 	}
 	.loc-service-tag--office {
 		background: rgba(255, 255, 255, 0.03);
