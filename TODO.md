@@ -32,6 +32,9 @@
   - `PUBLIC_ALLOW_INDEXING=true`（検索エンジン公開時）
   - `FORMRUN_ENDPOINT_*`（全6ブランド分のお問い合わせ送信先）
 - [ ] **ESG記事16本の仮画像（`/images/placeholder-replace.jpg`）の実写真差し替え**
+- [ ] **本番メディアライブラリ（R2）一括同期用の API トークン設定（`EMDASH_TOKEN`）**
+  - 本番管理画面（`https://my-emdash-site.kaz130.workers.dev/_emdash/admin`）で API トークンを発行し、ローカルの `.env`（Git管理外）へ `EMDASH_TOKEN=...` を設定する。
+  - 設定後に `npm run sync:media`（または `npm run sync`）を実行し、`public/uploads/` の拠点写真・マガジン記事画像を本番 R2 メディアライブラリへ一括登録する（`scripts/sync-to-remote.mjs` は Win / Mac 両対応済み）。
 - [x] **川崎本社オフィス・横浜本社オフィスの詳細ページ作成**（完成後に `src/pages/locations.astro` の詳細ボタン有効化 ＆ `src/pages/sitemap.xml.ts` のオフィス除外解除）
 
 ### 2. 50周年フォトコンテスト（自宅作業の再開点）

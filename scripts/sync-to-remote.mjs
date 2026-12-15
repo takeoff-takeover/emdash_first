@@ -1,19 +1,33 @@
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { DatabaseSync } from 'node:sqlite';
-import { execSync } from 'node:child_process';
+import { execFileSync } from 'node:child_process';
 import { syncCmsMedia } from './sync-cms-media.mjs';
 
-// 1. 環境変数の読み込み (.env)
+const WRANGLER_BIN = path.resolve('node_modules', 'wrangler', 'bin', 'wrangler.js');
+
+function runWrangler(args, { inherit = false } = {}) {
+  return execFileSync(process.execPath, [WRANGLER_BIN, ...args], {
+    encoding: 'utf8',
+    maxBuffer: 32 * 1024 * 1024,
+    stdio: inherit ? 'inherit' : ['pipe', 'pipe', 'ignore'],
+  });
+}
+
+// 1. 環境変数の読み込み (.env) — CRLF・クォート両対応
 if (fs.existsSync('.env')) {
   const envContent = fs.readFileSync('.env', 'utf8');
-  for (const line of envContent.split('\n')) {
+  for (const line of envContent.split(/\r?\n/)) {
     const trimmed = line.trim();
     if (trimmed && !trimmed.startsWith('#') && trimmed.includes('=')) {
       const idx = trimmed.indexOf('=');
       const key = trimmed.slice(0, idx).trim();
-      const val = trimmed.slice(idx + 1).trim();
+      let val = trimmed.slice(idx + 1).trim();
+      if ((val.startsWith('"') && val.endsWith('"')) || (val.startsWith("'") && val.endsWith("'"))) {
+        val = val.slice(1, -1);
+      }
       if (!process.env[key]) {
         process.env[key] = val;
       }
@@ -24,13 +38,13 @@ if (fs.existsSync('.env')) {
 const EMDASH_URL = process.env.EMDASH_URL || 'https://my-emdash-site.kaz130.workers.dev';
 const EMDASH_TOKEN = process.env.EMDASH_TOKEN;
 
-if (!EMDASH_TOKEN) {
-  console.error('❌ EMDASH_TOKEN is not set in .env! Cannot sync to remote.');
-  process.exit(1);
-}
-
 const args = process.argv.slice(2);
 const mediaOnly = args.includes('--media-only');
+
+if (!EMDASH_TOKEN && mediaOnly) {
+  console.error('❌ EMDASH_TOKEN is not set in .env! Cannot run --media-only sync.');
+  process.exit(1);
+}
 
 function sleep(ms) {
   return new Promise(resolve => setTimeout(resolve, ms));
@@ -81,6 +95,12 @@ function computeSha1(buffer) {
 // STEP 1: メディア画像の同期（Elementor / WordPress + X4 等）
 // ==============================================================
 async function syncMedia() {
+  if (!EMDASH_TOKEN) {
+    console.warn('\n⚠️ EMDASH_TOKEN が .env に未設定のため、メディアライブラリ（R2）API一括同期をスキップします。');
+    console.warn('   （本番メディア一覧へ public/uploads を一括登録する場合は .env に EMDASH_TOKEN を設定してください）');
+    return;
+  }
+
   console.log('\n========================================');
   console.log('📦 [1/2] メディアライブラリの同期を開始...');
   console.log(`🌐 接続先: ${EMDASH_URL}`);
@@ -91,10 +111,7 @@ async function syncMedia() {
   let existingRemoteFilenames = new Set();
   let existingRemoteHashes = new Set();
   try {
-    const out = execSync(
-      'npx wrangler d1 execute my-emdash-site --remote --command "SELECT filename, content_hash FROM media;" --json',
-      { encoding: 'utf8', stdio: ['pipe', 'pipe', 'ignore'] }
-    );
+    const out = runWrangler(['d1', 'execute', 'my-emdash-site', '--remote', '--command', 'SELECT filename, content_hash FROM media;', '--json']);
     const parsed = JSON.parse(out);
     if (parsed && parsed[0] && parsed[0].results) {
       parsed[0].results.forEach(r => {
@@ -197,17 +214,30 @@ async function syncArticles() {
   if (mediaOnly) return;
 
   console.log('\n========================================');
-  console.log('📝 [2/3] 記事・マガジン・キャンペーンデータの同期を開始...');
+  console.log('📝 [2/3] 記事・マガジン・キャンペーン・拠点データの同期を開始...');
   console.log('========================================');
 
-  const localDbPath = '.wrangler/state/v3/d1/miniflare-D1DatabaseObject/c5f74f54de1b54dfe248af0cae042e755774e9e90fc1e7dc6e84e3d6d7130474.sqlite';
+  const dbFilenameFile = path.join('seed', 'db-filename.txt');
+  const dbFilename = fs.existsSync(dbFilenameFile)
+    ? fs.readFileSync(dbFilenameFile, 'utf8').trim()
+    : 'c5f74f54de1b54dfe248af0cae042e755774e9e90fc1e7dc6e84e3d6d7130474.sqlite';
+  const localDbPath = path.join('.wrangler', 'state', 'v3', 'd1', 'miniflare-D1DatabaseObject', dbFilename);
   if (!fs.existsSync(localDbPath)) {
     console.log('ℹ️ ローカルSQLiteが見つかりません。同期をスキップします。');
     return;
   }
 
-  const db = new DatabaseSync(localDbPath);
+  const db = new DatabaseSync(localDbPath, { readOnly: true });
   const escape = (str) => str != null ? `'${String(str).replace(/'/g, "''")}'` : 'NULL';
+  const runSqlFile = (name, sqlContent, { inherit = true } = {}) => {
+    const tempFile = path.join(os.tmpdir(), `emdash_${name}_${process.pid}.sql`);
+    fs.writeFileSync(tempFile, sqlContent, 'utf8');
+    try {
+      runWrangler(['d1', 'execute', 'my-emdash-site', '--remote', '--file', tempFile, '-y'], { inherit });
+    } finally {
+      if (fs.existsSync(tempFile)) fs.unlinkSync(tempFile);
+    }
+  };
 
   // --- 1. ec_posts 同期 ---
   try {
@@ -216,10 +246,7 @@ async function syncArticles() {
 
     let remoteSlugs = new Set();
     try {
-      const out = execSync(
-        'npx wrangler d1 execute my-emdash-site --remote --command "SELECT slug FROM ec_posts;" --json',
-        { encoding: 'utf8', stdio: ['pipe', 'pipe', 'ignore'] }
-      );
+      const out = runWrangler(['d1', 'execute', 'my-emdash-site', '--remote', '--command', 'SELECT slug FROM ec_posts;', '--json']);
       const parsed = JSON.parse(out);
       if (parsed?.[0]?.results) parsed[0].results.forEach(r => remoteSlugs.add(r.slug));
     } catch (err) {}
@@ -230,10 +257,7 @@ async function syncArticles() {
       const stmts = missingPosts.map(p =>
         `INSERT INTO ec_posts (id, slug, status, title, excerpt, content, related_location, featured_image, featured_image_sp, published_at, locale, created_at, updated_at) VALUES (${escape(p.id)}, ${escape(p.slug)}, ${escape(p.status || 'published')}, ${escape(p.title)}, ${escape(p.excerpt)}, ${escape(p.content)}, ${escape(p.related_location)}, ${escape(p.featured_image)}, ${escape(p.featured_image_sp)}, ${escape(p.published_at)}, ${escape(p.locale || 'en')}, datetime('now'), datetime('now'));`
       );
-      const f = '/tmp/sync_posts.sql';
-      fs.writeFileSync(f, stmts.join('\n'), 'utf8');
-      execSync(`npx wrangler d1 execute my-emdash-site --remote --file ${f} -y`, { stdio: 'inherit' });
-      if (fs.existsSync(f)) fs.unlinkSync(f);
+      runSqlFile('sync_posts', stmts.join('\n'));
       console.log('✅ [Posts] 同期完了');
     } else {
       console.log('✅ [Posts] すでにリモートと同期済みです。');
@@ -249,10 +273,7 @@ async function syncArticles() {
 
     let remoteMagSlugs = new Set();
     try {
-      const out = execSync(
-        'npx wrangler d1 execute my-emdash-site --remote --command "SELECT slug FROM ec_magazine;" --json',
-        { encoding: 'utf8', stdio: ['pipe', 'pipe', 'ignore'] }
-      );
+      const out = runWrangler(['d1', 'execute', 'my-emdash-site', '--remote', '--command', 'SELECT slug FROM ec_magazine;', '--json']);
       const parsed = JSON.parse(out);
       if (parsed?.[0]?.results) parsed[0].results.forEach(r => remoteMagSlugs.add(r.slug));
     } catch (err) {}
@@ -263,10 +284,7 @@ async function syncArticles() {
       const stmts = missingMag.map(m =>
         `INSERT OR REPLACE INTO ec_magazine (id, slug, status, title, excerpt, content, related_location, featured_image, featured_image_sp, published_at, locale, created_at, updated_at) VALUES (${escape(m.id)}, ${escape(m.slug)}, ${escape(m.status || 'published')}, ${escape(m.title)}, ${escape(m.excerpt)}, ${escape(m.content)}, ${escape(m.related_location)}, ${escape(m.featured_image)}, ${escape(m.featured_image_sp)}, ${escape(m.published_at)}, ${escape(m.locale || 'en')}, datetime('now'), datetime('now'));`
       );
-      const f = '/tmp/sync_magazine.sql';
-      fs.writeFileSync(f, stmts.join('\n'), 'utf8');
-      execSync(`npx wrangler d1 execute my-emdash-site --remote --file ${f} -y`, { stdio: 'inherit' });
-      if (fs.existsSync(f)) fs.unlinkSync(f);
+      runSqlFile('sync_magazine', stmts.join('\n'));
       console.log('✅ [Magazine] 同期完了');
     } else {
       console.log('✅ [Magazine] すでにリモートと同期済みです。');
@@ -311,20 +329,14 @@ async function syncArticles() {
         layout_type TEXT DEFAULT '2col'
       );
     `;
-    const fDdl = '/tmp/create_campaigns.sql';
-    fs.writeFileSync(fDdl, ddl, 'utf8');
-    execSync(`npx wrangler d1 execute my-emdash-site --remote --file ${fDdl} -y`, { stdio: 'ignore' });
-    if (fs.existsSync(fDdl)) fs.unlinkSync(fDdl);
+    runSqlFile('create_campaigns', ddl, { inherit: false });
 
     const localCamp = db.prepare('SELECT * FROM ec_campaigns').all();
     console.log(`\nℹ️ [Campaigns] ローカル件数: ${localCamp.length} 件`);
 
     let remoteCampSlugs = new Set();
     try {
-      const out = execSync(
-        'npx wrangler d1 execute my-emdash-site --remote --command "SELECT slug FROM ec_campaigns;" --json',
-        { encoding: 'utf8', stdio: ['pipe', 'pipe', 'ignore'] }
-      );
+      const out = runWrangler(['d1', 'execute', 'my-emdash-site', '--remote', '--command', 'SELECT slug FROM ec_campaigns;', '--json']);
       const parsed = JSON.parse(out);
       if (parsed?.[0]?.results) parsed[0].results.forEach(r => remoteCampSlugs.add(r.slug));
     } catch (err) {}
@@ -335,16 +347,47 @@ async function syncArticles() {
       const stmts = missingCamp.map(c =>
         `INSERT OR REPLACE INTO ec_campaigns (id, slug, status, title, brand, category, period_text, period_start, period_end, featured_image, featured_image_sp, excerpt, content, target_locations, cta_label, cta_url, layout_type, published_at, locale, created_at, updated_at) VALUES (${escape(c.id)}, ${escape(c.slug)}, ${escape(c.status || 'published')}, ${escape(c.title)}, ${escape(c.brand)}, ${escape(c.category)}, ${escape(c.period_text)}, ${escape(c.period_start)}, ${escape(c.period_end)}, ${escape(c.featured_image)}, ${escape(c.featured_image_sp)}, ${escape(c.excerpt)}, ${escape(c.content)}, ${escape(c.target_locations)}, ${escape(c.cta_label)}, ${escape(c.cta_url)}, ${escape(c.layout_type || '2col')}, ${escape(c.published_at)}, ${escape(c.locale || 'ja')}, datetime('now'), datetime('now'));`
       );
-      const f = '/tmp/sync_campaigns.sql';
-      fs.writeFileSync(f, stmts.join('\n'), 'utf8');
-      execSync(`npx wrangler d1 execute my-emdash-site --remote --file ${f} -y`, { stdio: 'inherit' });
-      if (fs.existsSync(f)) fs.unlinkSync(f);
+      runSqlFile('sync_campaigns', stmts.join('\n'));
       console.log('✅ [Campaigns] 同期完了');
     } else {
       console.log('✅ [Campaigns] すでにリモートと同期済みです。');
     }
   } catch (err) {
     console.warn('⚠️ [Campaigns] 同期中にエラー:', err.message);
+  }
+
+  // --- 4. ec_locations（拠点写真・ギャラリー）同期 ---
+  try {
+    const localLocs = db.prepare(`
+      SELECT slug, featured_image, gallery,
+        gallery_image_1, gallery_caption_1,
+        gallery_image_2, gallery_caption_2,
+        gallery_image_3, gallery_caption_3,
+        gallery_image_4, gallery_caption_4,
+        gallery_image_5, gallery_caption_5,
+        gallery_image_6, gallery_caption_6
+      FROM ec_locations
+    `).all();
+    console.log(`\nℹ️ [Locations] ローカル拠点数: ${localLocs.length} 件`);
+    if (localLocs.length > 0) {
+      const stmts = localLocs.map(r => `UPDATE ec_locations SET
+        featured_image = ${escape(r.featured_image)},
+        gallery = ${escape(r.gallery)},
+        gallery_image_1 = ${escape(r.gallery_image_1)}, gallery_caption_1 = ${escape(r.gallery_caption_1)},
+        gallery_image_2 = ${escape(r.gallery_image_2)}, gallery_caption_2 = ${escape(r.gallery_caption_2)},
+        gallery_image_3 = ${escape(r.gallery_image_3)}, gallery_caption_3 = ${escape(r.gallery_caption_3)},
+        gallery_image_4 = ${escape(r.gallery_image_4)}, gallery_caption_4 = ${escape(r.gallery_caption_4)},
+        gallery_image_5 = ${escape(r.gallery_image_5)}, gallery_caption_5 = ${escape(r.gallery_caption_5)},
+        gallery_image_6 = ${escape(r.gallery_image_6)}, gallery_caption_6 = ${escape(r.gallery_caption_6)},
+        updated_at = datetime('now')
+      WHERE slug = ${escape(r.slug)};`);
+      runSqlFile('sync_locations', stmts.join('\n'));
+      console.log('✅ [Locations] 同期完了');
+    }
+  } catch (err) {
+    console.warn('⚠️ [Locations] 同期中にエラー:', err.message);
+  } finally {
+    db.close();
   }
 }
 
