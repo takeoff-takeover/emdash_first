@@ -811,6 +811,62 @@ if (Array.isArray(rawRelatedLoc)) {
 	}
 }
 
+// 関連拠点の表示順を管理画面（_emdash_fields: related_location multiSelect）の選択肢順に統一
+const DEFAULT_RELATED_LOCATION_ORDER = [
+	"nicole-bmw-kawasaki",
+	"nicole-bmw-kohoku",
+	"nicole-bmw-aoba-miyamae",
+	"nicole-bmw-shinyurigaoka",
+	"nicole-bmw-ota",
+	"bps-kohoku",
+	"bps-shinyurigaoka",
+	"nicole-bmw-service-centre",
+	"mini-kohoku",
+	"mini-tsuzuki",
+	"mini-shinyurigaoka",
+	"mini-next-kohoku",
+	"mini-next-shinyurigaoka",
+	"rolls-royce-motor-cars-yokohama",
+	"nicole-competizione-showroom",
+	"nicole-competizione-pre-owned",
+	"nicole-competizione-service-centre",
+	"nicole-setagaya",
+	"nicole-aoyama",
+];
+
+if (relatedLocationKeys.length > 1) {
+	let adminLocationOrder = DEFAULT_RELATED_LOCATION_ORDER;
+	try {
+		const db = (env as any)?.DB;
+		if (db) {
+			const fieldRow = await db.prepare(
+				"SELECT options FROM _emdash_fields WHERE slug = 'related_location' AND type = 'multiSelect' LIMIT 1"
+			).first();
+			if (fieldRow?.options) {
+				const parsedOpts = JSON.parse(fieldRow.options);
+				if (Array.isArray(parsedOpts) && parsedOpts.length > 0) {
+					const dbOrder = parsedOpts
+						.map((o: any) => String(o?.value || "").trim())
+						.filter(Boolean);
+					if (dbOrder.length > 0) {
+						adminLocationOrder = dbOrder;
+					}
+				}
+			}
+		}
+	} catch (e) {}
+
+	const orderIndex = new Map<string, number>(adminLocationOrder.map((k, idx) => [k, idx]));
+	relatedLocationKeys = relatedLocationKeys
+		.map((k, originalIdx) => ({
+			key: k,
+			rank: orderIndex.has(k) ? orderIndex.get(k)! : Number.MAX_SAFE_INTEGER,
+			originalIdx,
+		}))
+		.sort((a, b) => a.rank - b.rank || a.originalIdx - b.originalIdx)
+		.map((item) => item.key);
+}
+
 // 拠点一覧（locationsコレクション）から実データを取得して完全一本化（ハードコードカタログ廃止）
 let allLocationsMaster: any[] = [];
 try {

@@ -1,0 +1,89 @@
+================================================================================
+引き継ぎサマリー: 2026-12-16
+================================================================================
+
+1. 今回のセッションで完了したこと
+   - Claude / ChatGPT / Gemini（PC・スマホ共通）対応のリモートMCPサーバー実装・本番公開
+     - src/pages/api/mcp/nicole-editorial.ts: Streamable HTTP 準拠のリモートMCP
+       エンドポイント（/api/mcp/nicole-editorial）を実装。
+       - 認証: EmDash APIトークン（Bearer）または Cloudflare Secret（NICOLE_MCP_TOKEN、
+         Bearer / ?token=... 両対応）。未認証は HTTP 401 でブロック。
+       - 提供ツール5種:
+         1. get_editorial_rules（最新規約・執筆フロー・ブロック仕様の自動配信）
+         2. import_image_from_url（外部HTTPS画像をR2へ保存＆配信URL返却）
+         3. save_article_draft（magazine / campaigns / posts を必ず draft で保存。
+            D1直接保存フォールバック対応、layout 2col/1col、brand・magazine_category
+            タクソノミー自動紐づけ、related_location 保存対応）
+         4. list_recent_drafts（直近の記事・下書き一覧取得）
+         5. list_locations（D1 ec_locations から最新拠点一覧・スラッグ取得）
+     - src/lib/nicoleMcpRules.ts: .agents/rules/ の3正本（editorial-rules.md /
+       article-block-rules.md / design-rules.md）を ?raw でビルド時自動バンドル。
+       - 執筆フロー完全版（STEP1 導入コメント、STEP2 3タイプ別ヒアリング・キャンペーン
+         企画書/PPTラフ/KV写真回収、STEP3 PPTラフ再現＆背景帯 bg_band 対応、
+         STEP4 編集URL・メタ情報・要確認箇所・未設定画像・公開前チェック喚起）を実装。
+   - AGENTS.md 更新
+     - .agents/rules/ がリモートMCP（/api/mcp/nicole-editorial）へ自動同期される旨を追記
+       （ルール編集後、通常どおり Git 同期・デプロイすれば外部AI側も自動最新化）。
+   - 画像プレースホルダー表示改善
+     - src/components/blocks/CustomImageBlock.astro: 未設定プレースホルダー（no-image.svg）
+       も実写真と同様にカラム幅 100%（max-width: 100%）で表示するよう統一。
+   - ロールス・ロイス マガジン記事の下書き作成（ローカルD1）
+     - スラッグ: 202612_rolls-royce-black-badge-spectre-series-ii（status: draft, layout: 2col）
+     - 公式高画質写真5枚（PC/SP KV含む計6ファイル）を WebP（長辺最大2400px・品質85%）で
+       public/uploads/magazine/202612-rr-bb-spectre-s2/ へ最適化配置。
+   - テスト公開サイト（Cloudflare Workers）へデプロイ＆本番疎通確認
+     - Version ID: cac7b69a-50c1-49af-98f0-8c0c0fce6830
+     - Cloudflare Secrets に NICOLE_MCP_TOKEN 登録済み（値は自宅PC .env に保存、Git管理外）。
+     - 本番MCPで全5ツール・list_locations・最新ルール反映、および Claude からの下書き保存動作を確認済み。
+
+2. 会社PCでのMCP連携手順（Claude / ChatGPT / Gemini 共通）
+   ※ セキュリティ上、秘密トークン（NICOLE_MCP_TOKEN）の値は本書・GitHubへ記載していません。
+
+   ■ パターンA：すでに自宅PCで登録したアカウントを会社PCでも使う場合（一番簡単）
+     - Claude（claude.ai / デスクトップアプリ / スマホアプリ）:
+       同じアカウントでログインすれば、登録済みのカスタムコネクタ「Nicole Editorial」が
+       そのまま自動同期されているため、再設定不要ですぐ使えます。
+
+   ■ パターンB：会社PCで別AI（ChatGPT / Gemini / 別アカウントのClaude等）へ新規登録する場合
+     1. 接続先URLを用意する:
+        https://my-emdash-site.kaz130.workers.dev/api/mcp/nicole-editorial?token=<NICOLE_MCP_TOKEN>
+        ※ <NICOLE_MCP_TOKEN> の入手方法（いずれか1つ）:
+          (a) 自宅PCのプロジェクト直下 .env の NICOLE_MCP_TOKEN 行を安全な手段
+              （パスワードマネージャ等）で会社PCへコピーする
+          (b) トークンを新しく再発行したい場合は、会社PCのターミナルで
+              npx wrangler secret put NICOLE_MCP_TOKEN
+              を実行して任意の英数字（20〜32文字程度）を登録する
+              （※再発行すると自宅PC側で登録済みのURLも新しいトークンへ更新が必要）
+          (c) テスト公開サイト管理画面のセキュリティ設定から EmDash APIトークンを発行し、
+              URLパラメータなしで Authorization: Bearer <APIトークン> ヘッダーとして接続する
+     2. 各AIアプリでカスタムMCP（リモートMCP）を登録する:
+        - Claude: https://claude.ai/settings/connectors →「カスタムコネクタを追加」
+          名前: Nicole Editorial / URL: 上記URL を貼り付けて追加
+        - ChatGPT: https://chatgpt.com/#settings → コネクタ（開発者モード／カスタムMCP）
+          上記URLを貼り付けて追加
+        - Gemini: 設定 → Connected Apps → カスタムMCP追加（アカウントで展開済みの場合）
+     3. 動作確認プロンプト例:
+        「Nicole Editorial のルールを読み込んで、BMWニューモデルデビューフェアの
+         キャンペーン記事を作りたいです」
+        → ヒアリング質問が返ってきて、回答後に下書き保存＆編集URLが返れば完了！
+
+   ■ 会社PCのローカル開発環境でルールを更新してMCPへ反映する手順
+     - .agents/rules/ の正本ファイルを編集
+     - 通常どおり npm run build → npx wrangler deploy を実行
+     - これだけで Claude / ChatGPT / Gemini 全員のMCPへ最新ルールが自動適用されます
+       （AI側の再登録やMCPの個別更新は不要）。
+
+3. 現在のステータス & 積み残しタスク
+   - ローカルD1のロールス・ロイス下書き記事は seed/backup.sqlite へバックアップ済み
+     （リモートD1への同期は未実施）。
+   - 既存の残タスク（TODO.md 参照）:
+     - デフォルトOGP画像（public/images/og-default.png）の本番用差し替え
+     - Cloudflare本番環境変数の最終確認（PUBLIC_ALLOW_INDEXING / FORMRUN_ENDPOINT_*）
+     - ESG記事16本の仮画像差し替え
+     - 50周年記念クイズの文字数バランス・レイアウト調整
+
+4. 次回環境（会社PC）での開発再開手順
+   - プロジェクトフォルダに移動: cd ~/dev/my-emdash-site
+   - 「開発準備して」と指示して dev-setup スキルを実行
+     （git pull -> npm run db:restore -> npm run dev -> 管理画面URL案内）
+================================================================================

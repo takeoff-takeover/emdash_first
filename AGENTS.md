@@ -34,6 +34,7 @@ npx emdash types            # Regenerate TypeScript types from a running site
 - **UI・デザイン・CSS・レスポンシブ** → `.agents/rules/design-rules.md`（色・フォント・角丸3区分・見出し階層/余白・脱AI装飾・車両写真/ギャラリー・1024px以下テーブルカード化）＋ `DESIGN_MANUAL.md`
 - **文章・記事ライティング・表記・CTA・スラッグ** → `.agents/rules/editorial-rules.md`（企業名「ニコル・グループ」・拠点正式英語表記・脱AI文体・タイトル長・CTA1行完結・`YYYYMM_`スラッグ・SEO/AIO編集原則）
 - **CMSブロック構造・エディタ描画・DB同期** → `.agents/rules/article-block-rules.md`（ブロックファースト原則・生HTML禁止・No Imageプレースホルダー・Editor-Render Parity・スマートアンカー・`portableText`型規約）
+- **外部AI向けリモートMCP自動同期（Claude / ChatGPT / Gemini 共通）** → 上記 `.agents/rules/` の3ファイルは `src/lib/nicoleMcpRules.ts`（`?raw` バンドル）経由でリモートMCPエンドポイント（`/api/mcp/nicole-editorial`）へ**自動配信**される。ルール更新時は `.agents/rules/` の正本のみを編集し、通常どおり Git 同期・デプロイ（`npm run build` → `npx wrangler deploy`）すれば外部AI側にも自動反映される（MCP側の個別更新は不要）。
 
 ### スキル（`.agents/skills/` — 実行手順書）
 - **dev-setup** — 「準備して」「作業開始」等でGit同期・DB復元・ローカル起動・URL案内を一括実行
