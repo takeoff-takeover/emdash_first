@@ -905,12 +905,12 @@
         {
           "slug": "period_start",
           "label": "開催開始日",
-          "type": "date"
+          "type": "datetime"
         },
         {
           "slug": "period_end",
           "label": "開催終了日",
-          "type": "date"
+          "type": "datetime"
         },
         {
           "slug": "featured_image",

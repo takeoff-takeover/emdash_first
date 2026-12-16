@@ -128,6 +128,12 @@ const parsedContent = typeof item.content === "string"
 
 const siteUrl = getSiteUrl(Astro.site);
 const campaignUrl = `${siteUrl}/campaigns/${item.slug}`;
+
+// 開催期間テキストを「日付部分」と「時間部分（例: 10:00am - 6:00pm / 10:00〜18:00）」へ分離（時間は日付の80%サイズで表示）
+const rawPeriodText = String(item.period_text || "").trim();
+const periodTimeMatch = rawPeriodText.match(/\s+(\d{1,2}:\d{2}\s*(?:am|pm)?\s*(?:-|〜|~)\s*\d{1,2}:\d{2}\s*(?:am|pm)?)$/i);
+const periodDatePart = periodTimeMatch ? rawPeriodText.slice(0, periodTimeMatch.index).trim() : rawPeriodText;
+const periodTimePart = periodTimeMatch ? periodTimeMatch[1].trim() : "";
 const campaignImageUrl = item.featured_image
 	? (item.featured_image.startsWith("http") ? item.featured_image : `${siteUrl}${item.featured_image.startsWith("/") ? "" : "/"}${item.featured_image}`)
 	: `${siteUrl}/images/og-default.png`;
@@ -215,18 +221,16 @@ const campaignJsonLd: any[] = [
 						</span>
 						<span class="cmp-pill cmp-pill--brand">{item.brand}</span>
 						<span class="cmp-pill cmp-pill--cat">{item.category}</span>
-						<span class="cmp-pill cmp-pill--period">
-							<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="period-icon">
-								<rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
-								<line x1="16" y1="2" x2="16" y2="6"></line>
-								<line x1="8" y1="2" x2="8" y2="6"></line>
-								<line x1="3" y1="10" x2="21" y2="10"></line>
-							</svg>
-							{item.period_text}
-						</span>
 					</div>
 
 					<h1 class="cmp-hero__title">{item.title}</h1>
+
+					{periodDatePart && (
+						<p class="cmp-hero__period">
+							<span class="cmp-hero__date">期間：{periodDatePart}</span>
+							{periodTimePart && <span class="cmp-hero__time">{periodTimePart}</span>}
+						</p>
+					)}
 
 					{item.excerpt && (
 						<p class="cmp-hero__lead">{item.excerpt}</p>
@@ -245,71 +249,6 @@ const campaignJsonLd: any[] = [
 						<RichPortableText value={parsedContent} />
 					</div>
 				)}
-			</div>
-		</section>
-
-		<!-- ============================================================== -->
-		<!-- ブロック7: 【縦積みコンパクトCTA】予約・商談アクションカード（最重要CTA） -->
-		<!-- 無理に左右に広げず、縦積みに集約した洗練レイアウト -->
-		<!-- ============================================================== -->
-		<section class="cmp-section cmp-booking-section" id="cmp-booking">
-			<div class="cmp-container cmp-container--narrow">
-				<div class="cmp-booking-card cmp-booking-card--stacked">
-					<div class="cmp-booking-header">
-						<h2 class="cmp-booking-title">フェア事前予約・商談申込</h2>
-						<p class="cmp-booking-desc">
-							専任セールス・コンサルタントが丁寧にご案内いたします。Web予約で優先的に試乗車をご用意いたします。
-						</p>
-					</div>
-
-					<!-- 最重要アクション（縦積み：勝負所のアクセントレッド） -->
-					<div class="cmp-booking-actions">
-						<a href={item.cta_url} class="cmp-btn-cta-primary">
-							<span>{item.cta_label}</span>
-							<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" class="cta-arrow">
-								<line x1="5" y1="12" x2="19" y2="12"></line>
-								<polyline points="12 5 19 12 12 19"></polyline>
-							</svg>
-						</a>
-						<a href="/locations" class="cmp-btn-cta-secondary">
-							<span>開催ショールーム一覧を見る</span>
-						</a>
-					</div>
-
-					<!-- 概要スペックリスト（2カラム・コンパクト） -->
-					<div class="cmp-summary-grid">
-						<div class="cmp-summary-item">
-							<span class="cmp-summary-k">対象ブランド</span>
-							<span class="cmp-summary-v">{item.brand}</span>
-						</div>
-						<div class="cmp-summary-item">
-							<span class="cmp-summary-k">種別</span>
-							<span class="cmp-summary-v">{item.category}</span>
-						</div>
-						<div class="cmp-summary-item">
-							<span class="cmp-summary-k">開催期間</span>
-							<span class="cmp-summary-v">{item.period_text}</span>
-						</div>
-						<div class="cmp-summary-item">
-							<span class="cmp-summary-k">開催店舗</span>
-							<span class="cmp-summary-v">{item.target_locations}</span>
-						</div>
-					</div>
-
-					<!-- お電話窓口（ブランド別正規窓口へ動的連携） -->
-					{brandContact.display && (
-						<div class="cmp-phone-strip">
-							<span class="cmp-phone-label">お電話でのご予約・お問い合わせ:</span>
-							<a href={`tel:${brandContact.tel}`} class="cmp-phone-num">
-								<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="phone-icon">
-									<path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
-								</svg>
-								{brandContact.display}
-							</a>
-							{brandContact.hours && <span class="cmp-phone-sub">（{brandContact.hours}）</span>}
-						</div>
-					)}
-				</div>
 			</div>
 		</section>
 
@@ -602,10 +541,30 @@ const campaignJsonLd: any[] = [
 		font-weight: 700;
 		line-height: 1.25;
 		letter-spacing: -0.02em;
-		margin: 0 0 16px 0;
+		margin: 0 0 14px 0;
 		max-width: 900px;
 		color: #ffffff !important;
 		text-shadow: 0 2px 12px rgba(0, 0, 0, 0.6);
+	}
+
+	.cmp-hero__period {
+		font-size: clamp(1.125rem, 2.2vw, 1.45rem);
+		font-weight: 600;
+		line-height: 1.5;
+		letter-spacing: 0.03em;
+		color: #ffffff;
+		margin: 0 0 20px 0;
+		display: flex;
+		flex-wrap: wrap;
+		align-items: baseline;
+		column-gap: 0.6em;
+		row-gap: 4px;
+	}
+
+	.cmp-hero__time {
+		font-size: 0.8em;
+		font-weight: 500;
+		color: rgba(255, 255, 255, 0.88);
 	}
 
 	.cmp-hero__lead {
@@ -1014,12 +973,65 @@ const campaignJsonLd: any[] = [
 		font-size: 1rem;
 	}
 
-	.cmp-portable-text :global(h2),
-	.cmp-portable-text :global(h3) {
-		color: #ffffff;
+	/* マガジン詳細ページと共通のセクション見出し余白・階層（カード・ブロック内へは波及させない） */
+	.cmp-portable-text > :global(h2),
+	.cmp-portable-text :global(.rich-band-inner > h2) {
+		font-size: clamp(20px, 2.4vw, 30px);
 		font-weight: 700;
-		margin-top: 32px;
-		margin-bottom: 14px;
+		color: #ffffff;
+		margin: clamp(80px, 8.5vw, 116px) 0 28px 0 !important;
+		padding: 0;
+		line-height: 1.35;
+		text-wrap: wrap;
+		word-break: auto-phrase !important;
+		line-break: strict !important;
+		overflow-wrap: break-word !important;
+	}
+
+	.cmp-portable-text > :global(h3),
+	.cmp-portable-text :global(.rich-band-inner > h3) {
+		font-size: clamp(17.5px, 1.6vw, 20px);
+		font-weight: 700;
+		color: #ffffff;
+		margin: clamp(56px, 6vw, 76px) 0 22px 0 !important;
+		line-height: 1.4;
+		text-wrap: wrap;
+		word-break: auto-phrase !important;
+		line-break: strict !important;
+		overflow-wrap: break-word !important;
+	}
+
+	.cmp-portable-text > :global(h4),
+	.cmp-portable-text :global(.rich-band-inner > h4) {
+		font-size: clamp(16px, 1.3vw, 17px);
+		font-weight: 700;
+		color: #ffffff;
+		margin: clamp(40px, 4.5vw, 54px) 0 16px 0 !important;
+		line-height: 1.45;
+		text-wrap: wrap;
+		word-break: auto-phrase !important;
+		line-break: strict !important;
+		overflow-wrap: break-word !important;
+	}
+
+	.cmp-portable-text > :global(h2 + h3),
+	.cmp-portable-text :global(.rich-band-inner > h2 + h3) {
+		margin-top: 28px !important;
+	}
+
+	.cmp-portable-text > :global(h3 + h4),
+	.cmp-portable-text :global(.rich-band-inner > h3 + h4) {
+		margin-top: 20px !important;
+	}
+
+	.cmp-portable-text > :global(:first-child:is(h2, h3, h4)),
+	.cmp-portable-text :global(.rich-band-inner > :first-child:is(h2, h3, h4)) {
+		margin-top: 0 !important;
+	}
+
+	.cmp-portable-text :global(:is(.cms-col-card, .cms-split-card, .cms-spec-card, .cms-table-widget, .cms-notes-block, .cms-faq-block, .accordion-item, .cms-table-desktop-container) :is(h2, h3, h4, h5, h6, .cms-col-card__title, .cms-split-card__title, .cms-spec-card__title, .cms-table-title)) {
+		margin-top: 0 !important;
+		padding-top: 0 !important;
 	}
 
 	.cmp-gallery-slider {

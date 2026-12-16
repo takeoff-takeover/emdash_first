@@ -1,6 +1,6 @@
 # プロジェクト・やることリスト（TODO LIST）
 
-最終更新: 2026年12月15日
+最終更新: 2026年12月17日
 
 ---
 
@@ -25,6 +25,12 @@
 ---
 
 ## 📋 今後の対応バックログ（優先度順）
+
+### 0. ニコルエディトリアル（Nicole Editorial リモートMCP）のバグ調査・検証
+- [ ] **ニコルエディトリアル（`/api/mcp/nicole-editorial`）でのバグ調査**
+  - コネクタ（Claude / ChatGPT / Gemini）からの新規作成・修正指示（`draft_id` および同一スラッグでの同一下書き上書き更新、`get_article_draft` 取得）の通し動作確認。
+  - `magazine` / `campaigns` / `posts` 各コレクションでの保存後に、管理画面でエラーなく編集・保存・公開できるか全フィールド検証（`related_location`、`featured_image`、`period_start`/`period_end`、`brand`、`layout_type` 等）。
+  - `brand` タクソノミーへ `ALL BRANDS`（`all-brands`）・`Nicole Group`（`nicole`）を追加するかの最終確認・適用。
 
 ### 1. 本番公開前チェック（必須）
 - [ ] **デフォルトOGP画像（`public/images/og-default.png`）の差し替え**（1200×630px の本番用ビジュアルへ）

@@ -1,0 +1,41 @@
+================================================================================
+引き継ぎサマリー: 2026-12-17
+================================================================================
+
+1. 今回のセッションで完了したこと
+   - キャンペーン記事の「EmDashで対応していない形式」エラーの原因特定＆修正（ローカル・本番両対応）
+     - 原因: 本番D1の `_emdash_fields`（`campaigns`）および `seed/seed.json` に EmDash非対応型 `date`（`period_start` / `period_end`）が残っていた。
+     - 修正: 本番D1・ローカルDB・`seed/seed.json` すべて `datetime` 型へ統一し、全コレクションで未対応型 0 件を確認。
+   - キャンペーン詳細ページ・開催概要・CTA余白のUI改修＆規約ルール化
+     - `src/pages/campaigns/[slug].astro`:
+       - ヒーローのタイトルは名称のみとし、直下に改行して「期間：XXXX」を1段大きく表示（`clamp(1.125rem, 2.2vw, 1.45rem)`）。時間部分は日付の80%サイズ（`0.8em`）で自動分離表示。
+       - ページ末尾に重複出力されていた2個目のカード形式CTA（`cmp-booking-section`）を削除し、本文中の `editorial-tools:cta` へ一本化。
+       - セクション間の見出し余白（H2前 `clamp(80px, 8.5vw, 116px)` 等・カード内見出し余白ゼロ保護）をマガジンページと完全共通化。
+     - `src/components/blocks/TableBlock.astro`:
+       - 2列の Key-Value 表（開催概要など）をカード形式ではなく、横罫線のみのクリーンな定義リスト形式（`.cms-kv-list`）で表示するよう改修。
+     - `src/components/blocks/CTABlock.astro`:
+       - CTAブロック（ボタン＋上部リード文＋下部注釈のセット）の前後マージンを1.5倍（PC `4.125rem` / スマホ `3rem`）へ拡大（マガジン・キャンペーン共通）。
+     - `.agents/rules/editorial-rules.md` / `.agents/rules/design-rules.md` / `src/lib/nicoleMcpRules.ts`:
+       - キャンペーン専用ルールを正式追記（タイトルは名称のみ、日程は日付＋時間 `10:00am - 6:00pm` 形式・時間は日付の80%・文中含め曜日括弧は全角 `（）`・月跨ぎなし時は終了月省略・2〜3日間は中黒「・」／4日以上で「〜」・記念品の事前確認・2個目カードCTA禁止・開催概要定義リスト化）。
+   - リモートMCP（`src/pages/api/mcp/nicole-editorial.ts`）の機能強化＆バグ修正
+     - 修正指示時に新規下書きが増殖する問題を解消：`save_article_draft` に `draft_id` 引数と同一スラッグ下書きの自動上書き更新（Upsert・公開済み保護あり）を実装、さらに `get_article_draft` ツールを追加。
+     - `magazine` の `related_location` がカンマ区切り文字列で保存され管理画面で型不一致エラーになっていた不具合を修正（本番D1の既存8件・ローカルDBすべてを正規 JSON配列へ一括変換＋MCP側で `JSON.stringify` 保存へ修正）。
+     - `featured_image` の仮ID `provider: "local"` を `provider: "external"`, `id: ""` へ修正し、`campaigns` 保存時の `brand` / `layout_type` を補完。
+   - 本番D1のクリーンアップ＆テスト記事作成
+     - 本番D1から初期シード由来の不要タクソノミー8件（`Design` / `Development` / `Notes` / `undefined` / `Creativity` / `Opinion` / `Tools` / `Web Development`）を削除。
+     - 新型BMW 7シリーズのテストキャンペーン下書き（`202612_bmw-new-7-series-fair-test` / 1カラム / 2027年1月1日（金・祝）〜20日（水） 10:00am - 6:00pm / 本社・青葉宮前）を本番D1へ作成。
+   - 本番デプロイ済み（Cloudflare Workers Version ID: `6952b2ed-c417-4b7a-91fd-cb16db1e8be5`）
+   - `TODO.md` へ「ニコルエディトリアルでのバグ調査」を最優先タスクとして追記。
+
+2. 現在のステータス & 積み残しタスク
+   - [最優先] ニコルエディトリアル（リモートMCP）でのバグ調査・通し検証（会社PCで実施）
+     - 新しいチャットから Claude / ChatGPT 経由で新規作成 → 修正指示（同一下書き上書き更新）→ 管理画面での編集・保存・公開まで一通りテスト。
+     - `brand` タクソノミーへの `ALL BRANDS`（`all-brands`）・`Nicole Group`（`nicole`）追加の検討・適用。
+   - テストキャンペーン記事（`202612_bmw-new-7-series-fair-test`）は現在本番D1に下書き（`draft`）のまま保存中（不要になったら削除可）。
+   - 既存バックログ（`TODO.md` 参照）：OGP画像差し替え、本番環境変数確認、ESG仮画像差し替え、R2メディア同期、50周年フォトコンテスト・クイズ調整。
+
+3. 次回環境（会社PC）での再開手順
+   - プロジェクトフォルダに移動: cd ~/dev/my-emdash-site
+   - 「開発準備して」と指示して dev-setup スキルを実行
+     （git pull -> npm run db:restore -> npm run dev -> 管理画面URL案内）
+================================================================================

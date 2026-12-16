@@ -38,6 +38,17 @@ const BRAND_TERM_SLUGS: Record<string, string> = {
 	nicole: "nicole",
 };
 
+const CAMPAIGN_BRAND_VALUES: Record<string, string> = {
+	bmw: "BMW",
+	mini: "MINI",
+	"rolls-royce": "Rolls-Royce",
+	rollsroyce: "Rolls-Royce",
+	ferrari: "Ferrari",
+	alpina: "ALPINA",
+	"all-brands": "Nicole Group",
+	nicole: "Nicole Group",
+};
+
 const MAGAZINE_CATEGORY_SLUGS: Record<string, string> = {
 	cars: "cars",
 	"buyers-guide": "buyers-guide",
@@ -135,35 +146,203 @@ const TABLE_BY_COLLECTION: Record<EditorialCollection, string> = {
 	posts: "ec_posts",
 };
 
-async function createDraftDirectD1(params: {
+async function findExistingDraftD1(params: {
 	db: any;
 	collection: EditorialCollection;
+	draftId?: string;
+	slug: string;
+}): Promise<{ id: string; slug: string; status: string; featured_image: string | null; featured_image_sp: string | null } | null> {
+	const { db, collection, draftId, slug } = params;
+	const table = TABLE_BY_COLLECTION[collection];
+	if (draftId?.trim()) {
+		const byId = await db
+			.prepare(`SELECT id, slug, status, featured_image, featured_image_sp FROM ${table} WHERE id = ? AND deleted_at IS NULL LIMIT 1`)
+			.bind(draftId.trim())
+			.first();
+		if (byId) return byId;
+	}
+	const bySlug = await db
+		.prepare(`SELECT id, slug, status, featured_image, featured_image_sp FROM ${table} WHERE slug = ? AND status = 'draft' AND deleted_at IS NULL ORDER BY updated_at DESC LIMIT 1`)
+		.bind(slug)
+		.first();
+	return bySlug || null;
+}
+
+async function syncDraftTaxonomiesD1(params: {
+	db: any;
+	collection: EditorialCollection;
+	entryId: string;
+	brandSlug?: string;
+	categorySlug?: string;
+	nowIso: string;
+	replaceExisting?: boolean;
+}) {
+	const { db, collection, entryId, brandSlug, categorySlug, nowIso, replaceExisting } = params;
+	const taxPairs: Array<[string, string | undefined]> = [
+		["brand", brandSlug],
+		["category", categorySlug],
+	];
+	for (const [taxName, taxSlug] of taxPairs) {
+		if (!taxSlug) continue;
+		try {
+			const term = await db
+				.prepare("SELECT id FROM taxonomies WHERE name = ? AND slug = ? LIMIT 1")
+				.bind(taxName, taxSlug)
+				.first();
+			if (term?.id) {
+				if (replaceExisting) {
+					await db
+						.prepare(
+							`DELETE FROM content_taxonomies WHERE collection = ? AND entry_id = ? AND status = 'draft' AND taxonomy_id IN (SELECT id FROM taxonomies WHERE name = ?)`
+						)
+						.bind(collection, entryId, taxName)
+						.run();
+				}
+				await db
+					.prepare(
+						`INSERT OR IGNORE INTO content_taxonomies (
+							collection, entry_id, taxonomy_id, status, locale, created_at
+						) VALUES (?, ?, ?, 'draft', 'ja', ?)`
+					)
+					.bind(collection, entryId, String(term.id), nowIso)
+					.run();
+			}
+		} catch {
+			// タクソノミー紐づけ失敗でも下書き自体は保持
+		}
+	}
+}
+
+async function upsertDraftDirectD1(params: {
+	db: any;
+	collection: EditorialCollection;
+	draftId?: string;
 	slug: string;
 	data: Record<string, unknown>;
 	brandSlug?: string;
 	categorySlug?: string;
 	authorId: string;
-}): Promise<{ id: string; slug: string }> {
-	const { db, collection, data, brandSlug, categorySlug, authorId } = params;
+}): Promise<{ id: string; slug: string; mode: "created" | "updated" }> {
+	const { db, collection, draftId, data, brandSlug, categorySlug, authorId } = params;
 	const table = TABLE_BY_COLLECTION[collection];
 	const nowIso = new Date().toISOString();
-	const id = generateUlid();
 
-	// スラッグ衝突チェック
+	const existing = await findExistingDraftD1({ db, collection, draftId, slug: params.slug });
+	if (existing && existing.status !== "draft") {
+		throw new Error(`指定された記事 (ID: ${existing.id}) はすでに「${existing.status}」のため、MCPから直接上書きできません。管理画面から編集してください。`);
+	}
+
+	const featuredImgJson = data.featured_image
+		? JSON.stringify(data.featured_image)
+		: existing?.featured_image ?? null;
+	const featuredImgSpJson = data.featured_image_sp
+		? JSON.stringify(data.featured_image_sp)
+		: existing?.featured_image_sp ?? null;
+	const contentJson = JSON.stringify(data.content || []);
+	const relatedLocArray = Array.isArray(data.related_location)
+		? data.related_location.map((s) => String(s).trim()).filter(Boolean)
+		: typeof data.related_location === "string"
+			? data.related_location
+					.split(",")
+					.map((s) => s.trim())
+					.filter(Boolean)
+			: [];
+	// magazine.related_location は multiSelect (JSON配列)、posts.related_location は select (単一文字列)
+	const relatedLocJson = relatedLocArray.length > 0 ? JSON.stringify(relatedLocArray) : null;
+	const relatedLocSingle = relatedLocArray.length > 0 ? relatedLocArray[0] : null;
+
+	// 既存下書きが見つかった場合は同じ下書きをそのまま上書き更新
+	if (existing) {
+		const targetId = String(existing.id);
+		const targetSlug = String(existing.slug || params.slug);
+		if (collection === "magazine") {
+			await db
+				.prepare(
+					`UPDATE ec_magazine SET
+						updated_at = ?, version = COALESCE(version, 1) + 1,
+						title = ?, featured_image = ?, featured_image_sp = ?, content = ?, excerpt = ?, related_location = ?, layout = ?, show_toc = ?
+					WHERE id = ? AND status = 'draft'`
+				)
+				.bind(
+					nowIso,
+					String(data.title || ""),
+					featuredImgJson,
+					featuredImgSpJson,
+					contentJson,
+					String(data.excerpt || ""),
+					relatedLocJson,
+					data.layout === "1col" ? "1col" : "2col",
+					data.show_toc === false ? 0 : 1,
+					targetId
+				)
+				.run();
+		} else if (collection === "campaigns") {
+			await db
+				.prepare(
+					`UPDATE ec_campaigns SET
+						updated_at = ?, version = COALESCE(version, 1) + 1,
+						title = ?, brand = ?, category = ?, layout_type = ?, period_text = ?, featured_image = ?, featured_image_sp = ?, excerpt = ?, content = ?,
+						target_locations = ?, cta_label = ?, cta_url = ?
+					WHERE id = ? AND status = 'draft'`
+				)
+				.bind(
+					nowIso,
+					String(data.title || ""),
+					String(data.brand || "BMW"),
+					String(data.category || "イベント"),
+					data.layout_type === "1col" ? "1col" : "2col",
+					String(data.period_text || ""),
+					featuredImgJson,
+					featuredImgSpJson,
+					String(data.excerpt || ""),
+					contentJson,
+					String(data.target_locations || ""),
+					String(data.cta_label || "お問い合わせ"),
+					String(data.cta_url || "/contact"),
+					targetId
+				)
+				.run();
+		} else {
+			await db
+				.prepare(
+					`UPDATE ec_posts SET
+						updated_at = ?, version = COALESCE(version, 1) + 1,
+						title = ?, featured_image = ?, featured_image_sp = ?, content = ?, excerpt = ?, related_location = ?
+					WHERE id = ? AND status = 'draft'`
+				)
+				.bind(
+					nowIso,
+					String(data.title || ""),
+					featuredImgJson,
+					featuredImgSpJson,
+					contentJson,
+					String(data.excerpt || ""),
+					relatedLocSingle,
+					targetId
+				)
+				.run();
+		}
+
+		await syncDraftTaxonomiesD1({
+			db,
+			collection,
+			entryId: targetId,
+			brandSlug,
+			categorySlug,
+			nowIso,
+			replaceExisting: true,
+		});
+
+		return { id: targetId, slug: targetSlug, mode: "updated" };
+	}
+
+	// 新規作成
+	const id = generateUlid();
 	let finalSlug = params.slug;
 	const dup = await db.prepare(`SELECT id FROM ${table} WHERE slug = ? LIMIT 1`).bind(finalSlug).first();
 	if (dup) {
 		finalSlug = `${finalSlug}-${Math.random().toString(36).slice(2, 5)}`;
 	}
-
-	const featuredImgJson = data.featured_image ? JSON.stringify(data.featured_image) : null;
-	const featuredImgSpJson = data.featured_image_sp ? JSON.stringify(data.featured_image_sp) : null;
-	const contentJson = JSON.stringify(data.content || []);
-	const relatedLocValue = Array.isArray(data.related_location)
-		? data.related_location.filter(Boolean).join(",")
-		: typeof data.related_location === "string"
-			? data.related_location
-			: null;
 
 	if (collection === "magazine") {
 		await db
@@ -184,7 +363,7 @@ async function createDraftDirectD1(params: {
 				featuredImgSpJson,
 				contentJson,
 				String(data.excerpt || ""),
-				relatedLocValue,
+				relatedLocJson,
 				data.layout === "1col" ? "1col" : "2col",
 				data.show_toc === false ? 0 : 1
 			)
@@ -194,9 +373,9 @@ async function createDraftDirectD1(params: {
 			.prepare(
 				`INSERT INTO ec_campaigns (
 					id, slug, status, author_id, created_at, updated_at, version, locale,
-					title, category, period_text, featured_image, featured_image_sp, excerpt, content,
+					title, brand, category, layout_type, period_text, featured_image, featured_image_sp, excerpt, content,
 					target_locations, cta_label, cta_url
-				) VALUES (?, ?, 'draft', ?, ?, ?, 1, 'ja', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+				) VALUES (?, ?, 'draft', ?, ?, ?, 1, 'ja', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
 			)
 			.bind(
 				id,
@@ -205,7 +384,9 @@ async function createDraftDirectD1(params: {
 				nowIso,
 				nowIso,
 				String(data.title || ""),
+				String(data.brand || "BMW"),
 				String(data.category || "イベント"),
+				data.layout_type === "1col" ? "1col" : "2col",
 				String(data.period_text || ""),
 				featuredImgJson,
 				featuredImgSpJson,
@@ -235,39 +416,22 @@ async function createDraftDirectD1(params: {
 				featuredImgSpJson,
 				contentJson,
 				String(data.excerpt || ""),
-				relatedLocValue
+				relatedLocSingle
 			)
 			.run();
 	}
 
-	// タクソノミー紐づけ（brand / category）
-	const taxPairs: Array<[string, string | undefined]> = [
-		["brand", brandSlug],
-		["category", categorySlug],
-	];
-	for (const [taxName, taxSlug] of taxPairs) {
-		if (!taxSlug) continue;
-		try {
-			const term = await db
-				.prepare("SELECT id FROM taxonomies WHERE name = ? AND slug = ? LIMIT 1")
-				.bind(taxName, taxSlug)
-				.first();
-			if (term?.id) {
-				await db
-					.prepare(
-						`INSERT OR IGNORE INTO content_taxonomies (
-							collection, entry_id, taxonomy_id, status, locale, created_at
-						) VALUES (?, ?, ?, 'draft', 'ja', ?)`
-					)
-					.bind(collection, id, String(term.id), nowIso)
-					.run();
-			}
-		} catch {
-			// タクソノミー紐づけ失敗でも下書き自体は保持
-		}
-	}
+	await syncDraftTaxonomiesD1({
+		db,
+		collection,
+		entryId: id,
+		brandSlug,
+		categorySlug,
+		nowIso,
+		replaceExisting: false,
+	});
 
-	return { id, slug: finalSlug };
+	return { id, slug: finalSlug, mode: "created" };
 }
 
 async function listDraftsDirectD1(params: {
@@ -468,14 +632,18 @@ function createEditorialMcpServer(opts: {
 		}
 	);
 
-	// 3. EmDash へ正規 Portable Text ブロック付きで「下書き（draft）」保存
+	// 3. EmDash へ正規 Portable Text ブロック付きで「下書き（draft）」保存（既存下書きがあれば同じ下書きを上書き更新）
 	server.registerTool(
 		"save_article_draft",
 		{
-			title: "Save Nicole Article Draft to EmDash CMS",
+			title: "Save or Update Nicole Article Draft in EmDash CMS",
 			description:
-				"ニコル・グループ編集規約に準拠した記事と Portable Text ブロック配列を、EmDash CMS へ必ず「下書き（draft）」ステータスで保存し、管理画面の編集URLを返します。",
+				"ニコル・グループ編集規約に準拠した記事と Portable Text ブロック配列を、EmDash CMS へ「下書き（draft）」として保存します。修正指示を受けた場合は draft_id（前回の id）を指定すると新しい記事を作らず同じ下書きを上書き更新します（draft_id 省略時も同一スラッグの下書きがあれば自動で上書き更新します）。",
 			inputSchema: z.object({
+				draft_id: z
+					.string()
+					.optional()
+					.describe("既存の下書きを修正・上書きする場合に指定（前回の save_article_draft が返した id）。新規作成時は省略"),
 				collection: z
 					.enum(["magazine", "campaigns", "posts"])
 					.describe("保存先コレクション: magazine（マガジン）/ campaigns（キャンペーン）/ posts（ニュース）"),
@@ -542,21 +710,25 @@ function createEditorialMcpServer(opts: {
 				const pcSrc = args.featured_image_url.trim();
 				const spSrc = args.featured_image_sp_url?.trim() || pcSrc;
 				data.featured_image = {
-					id: `kv_pc_${Math.random().toString(36).slice(2, 8)}`,
-					provider: "local",
+					id: "",
+					provider: "external",
 					src: pcSrc,
 					alt: imgAlt,
 				};
 				data.featured_image_sp = {
-					id: `kv_sp_${Math.random().toString(36).slice(2, 8)}`,
-					provider: "local",
+					id: "",
+					provider: "external",
 					src: spSrc,
 					alt: imgAlt,
 				};
 			}
 
+			const normalizedBrandKey = args.brand ? args.brand.toLowerCase().trim() : "";
+
 			if (collection === "campaigns") {
+				data.brand = CAMPAIGN_BRAND_VALUES[normalizedBrandKey] || "BMW";
 				data.category = normalizeCampaignCategory(args.category);
+				data.layout_type = args.layout === "1col" ? "1col" : "2col";
 				data.period_text = args.period_text?.trim() || "";
 				data.target_locations = args.target_locations?.trim() || "";
 				data.cta_label = args.cta_label?.trim() || "お問い合わせ";
@@ -591,8 +763,74 @@ function createEditorialMcpServer(opts: {
 
 			let id = "";
 			let savedSlug = attemptSlug;
+			let saveMode: "created" | "updated" = "created";
+			const db = (cfEnv as any)?.DB;
 
-			if (emdash?.handleContentCreate) {
+			// 既存の下書き（draft_id 指定 または 同一スラッグの draft）があるか先に確認し、重複作成を防ぐ
+			const existingDraft = db
+				? await findExistingDraftD1({
+						db,
+						collection,
+						draftId: args.draft_id,
+						slug: attemptSlug,
+					})
+				: null;
+
+			if (existingDraft && existingDraft.status !== "draft") {
+				return {
+					isError: true,
+					content: [
+						{
+							type: "text",
+							text: `指定された記事 (ID: ${existingDraft.id}) はすでに「${existingDraft.status}」のため、MCPから直接上書きできません。管理画面から編集してください。`,
+						},
+					],
+				};
+			}
+
+			if (existingDraft && emdash?.handleContentUpdate) {
+				const updateResult = await emdash.handleContentUpdate(collection, String(existingDraft.id), {
+					data,
+					...(Object.keys(taxonomies).length > 0 ? { taxonomies } : {}),
+					actor,
+				});
+				if (updateResult?.success) {
+					id = String(existingDraft.id);
+					savedSlug = String(existingDraft.slug || attemptSlug);
+					saveMode = "updated";
+				} else if (db) {
+					try {
+						const updated = await upsertDraftDirectD1({
+							db,
+							collection,
+							draftId: String(existingDraft.id),
+							slug: attemptSlug,
+							data,
+							brandSlug: normalizedBrand,
+							categorySlug: normalizedMagCat,
+							authorId: actor.id,
+						});
+						id = updated.id;
+						savedSlug = updated.slug;
+						saveMode = updated.mode;
+					} catch (err: any) {
+						return {
+							isError: true,
+							content: [{ type: "text", text: `下書きの更新に失敗しました: ${err?.message || "DB error"}` }],
+						};
+					}
+				} else {
+					return {
+						isError: true,
+						content: [
+							{
+								type: "text",
+								text: `下書きの更新に失敗しました: ${updateResult?.error?.message || "unknown error"}`,
+							},
+						],
+					};
+				}
+			} else if (!existingDraft && emdash?.handleContentCreate) {
 				let result: any = null;
 				for (let attempt = 0; attempt < 2; attempt++) {
 					result = await emdash.handleContentCreate(collection, {
@@ -626,8 +864,8 @@ function createEditorialMcpServer(opts: {
 				const created = result.data?.item || result.data;
 				id = String(created?.id || "");
 				savedSlug = String(created?.slug || attemptSlug);
+				saveMode = "created";
 			} else {
-				const db = (cfEnv as any)?.DB;
 				if (!db) {
 					return {
 						isError: true,
@@ -635,17 +873,19 @@ function createEditorialMcpServer(opts: {
 					};
 				}
 				try {
-					const created = await createDraftDirectD1({
+					const saved = await upsertDraftDirectD1({
 						db,
 						collection,
+						draftId: args.draft_id,
 						slug: attemptSlug,
 						data,
 						brandSlug: normalizedBrand,
 						categorySlug: normalizedMagCat,
 						authorId: actor.id,
 					});
-					id = created.id;
-					savedSlug = created.slug;
+					id = saved.id;
+					savedSlug = saved.slug;
+					saveMode = saved.mode;
 				} catch (err: any) {
 					return {
 						isError: true,
@@ -665,13 +905,17 @@ function createEditorialMcpServer(opts: {
 						text: JSON.stringify(
 							{
 								ok: true,
+								mode: saveMode,
 								id,
 								collection,
 								slug: savedSlug,
 								status: "draft",
 								blockCount: blocks.length,
 								editUrl,
-								message: "EmDash へ下書き保存しました。editUrl から内容確認・公開ができます。",
+								message:
+									saveMode === "updated"
+										? "同じ下書きを上書き更新しました（新規重複作成なし）。引き続き修正する場合はこの id を draft_id に指定してください。"
+										: "EmDash へ下書き保存しました。修正指示を受けた場合はこの id を draft_id に指定すると同じ下書きを上書き更新できます。",
 							},
 							null,
 							2
@@ -682,7 +926,84 @@ function createEditorialMcpServer(opts: {
 		}
 	);
 
-	// 4. 直近の下書き・記事一覧を取得（重複回避・内部リンク参照用）
+	// 4. 既存の下書き内容を取得（別スレッドからの修正・部分編集用）
+	server.registerTool(
+		"get_article_draft",
+		{
+			title: "Get Existing Article Draft Content",
+			description:
+				"指定IDの下書き記事の現在のタイトル・メタ情報・Portable Text 本文ブロックを取得します。既存の下書きを部分修正して save_article_draft(draft_id=...) で上書き更新する前に使用します。",
+			inputSchema: z.object({
+				collection: z.enum(["magazine", "campaigns", "posts"]),
+				id: z.string().min(1).describe("取得する下書きの ID（list_recent_drafts または save_article_draft の返却 id）"),
+			}),
+			annotations: { readOnlyHint: true },
+		},
+		async ({ collection, id }) => {
+			const db = (cfEnv as any)?.DB;
+			if (!db) {
+				return {
+					isError: true,
+					content: [{ type: "text", text: "D1 データベースが利用できません。" }],
+				};
+			}
+			try {
+				const table = TABLE_BY_COLLECTION[collection as EditorialCollection];
+				const row = await db
+					.prepare(`SELECT * FROM ${table} WHERE id = ? AND deleted_at IS NULL LIMIT 1`)
+					.bind(id.trim())
+					.first();
+				if (!row) {
+					return {
+						isError: true,
+						content: [{ type: "text", text: `指定された記事が見つかりません (collection=${collection}, id=${id})` }],
+					};
+				}
+				let parsedContent: unknown = [];
+				try {
+					parsedContent = typeof row.content === "string" ? JSON.parse(row.content) : row.content || [];
+				} catch {
+					parsedContent = [];
+				}
+				return {
+					content: [
+						{
+							type: "text",
+							text: JSON.stringify(
+								{
+									id: row.id,
+									collection,
+									slug: row.slug,
+									status: row.status,
+									title: row.title,
+									excerpt: row.excerpt,
+									brand: row.brand,
+									category: row.category,
+									layout: row.layout || row.layout_type,
+									period_text: row.period_text,
+									target_locations: row.target_locations,
+									related_location: row.related_location,
+									cta_label: row.cta_label,
+									cta_url: row.cta_url,
+									content: parsedContent,
+									editUrl: `${origin}/_emdash/admin/content/${collection}/${row.id}`,
+								},
+								null,
+								2
+							),
+						},
+					],
+				};
+			} catch (err: any) {
+				return {
+					isError: true,
+					content: [{ type: "text", text: `下書きの取得に失敗しました: ${err?.message || "DB error"}` }],
+				};
+			}
+		}
+	);
+
+	// 5. 直近の下書き・記事一覧を取得（重複回避・内部リンク参照用）
 	server.registerTool(
 		"list_recent_drafts",
 		{

@@ -120,65 +120,87 @@ if (rawCsvText) {
 
 const title = (node.title || "").trim();
 const caption = (node.caption || "").trim();
+// 2列の Key-Value 表（開催概要・諸元一覧など）は箱・カードではなく横罫線の定義リスト形式で端正に表示
+const isKeyValueList =
+	headers.length === 2 &&
+	rows.length > 0 &&
+	rows.every((r) => r.cells.length === 2);
 ---
 
 <div class="cms-table-widget">
 	{title && <h3 class="cms-table-title">{title}</h3>}
 
-	{/* 1. PC/タブレット用：標準エディトリアル・テーブル */}
-	<div class="cms-table-desktop-container">
-		<table class="cms-responsive-table">
-			{headers.length > 0 && (
-				<thead>
-					<tr>
-						{headers.map((h) => (
-							<th scope="col">{h}</th>
-						))}
-					</tr>
-				</thead>
-			)}
-			<tbody>
-				{rows.map((r) => (
-					<tr>
-						{r.cells.map((c) => (
-							<td>
-								<Fragment set:html={c.text.replace(/\n/g, "<br />")} />
-							</td>
-						))}
-					</tr>
-				))}
-			</tbody>
-		</table>
-	</div>
-
-	{/* 2. スマートフォン用（横スクロール完全撤廃）：洗練されたスペックカード一覧 */}
-	<div class="cms-table-mobile-cards" aria-label={title || "スペック比較一覧"}>
-		{rows.map((r) => {
-			const titleCell = r.cells[0];
-			const specCells = r.cells.slice(1);
-			const specHeaders = headers.slice(1);
-
-			return (
-				<article class="cms-spec-card">
-					{titleCell && (
-						<h4 class="cms-spec-card__title">
-							<Fragment set:html={titleCell.text.replace(/\n/g, "<br />")} />
-						</h4>
+	{isKeyValueList ? (
+		<dl class="cms-kv-list" aria-label={title || "概要一覧"}>
+			{rows.map((r) => (
+				<div class="cms-kv-row">
+					<dt class="cms-kv-key">
+						<Fragment set:html={r.cells[0].text.replace(/\n/g, "<br />")} />
+					</dt>
+					<dd class="cms-kv-val">
+						<Fragment set:html={r.cells[1].text.replace(/\n/g, "<br />")} />
+					</dd>
+				</div>
+			))}
+		</dl>
+	) : (
+		<>
+			{/* 1. PC/タブレット用：標準エディトリアル・テーブル */}
+			<div class="cms-table-desktop-container">
+				<table class="cms-responsive-table">
+					{headers.length > 0 && (
+						<thead>
+							<tr>
+								{headers.map((h) => (
+									<th scope="col">{h}</th>
+								))}
+							</tr>
+						</thead>
 					)}
-					<dl class="cms-spec-card__dl">
-						{specCells.map((c, idx) => (
-							<div class="cms-spec-card__row">
-								<dt class="cms-spec-card__label">{specHeaders[idx] || ""}</dt>
-								<dd class="cms-spec-card__value">
-									<Fragment set:html={c.text.replace(/\n/g, "<br />")} />
-								</dd>
-							</div>
+					<tbody>
+						{rows.map((r) => (
+							<tr>
+								{r.cells.map((c) => (
+									<td>
+										<Fragment set:html={c.text.replace(/\n/g, "<br />")} />
+									</td>
+								))}
+							</tr>
 						))}
-					</dl>
-				</article>
-			);
-		})}
-	</div>
+					</tbody>
+				</table>
+			</div>
+
+			{/* 2. スマートフォン用（横スクロール完全撤廃）：洗練されたスペックカード一覧 */}
+			<div class="cms-table-mobile-cards" aria-label={title || "スペック比較一覧"}>
+				{rows.map((r) => {
+					const titleCell = r.cells[0];
+					const specCells = r.cells.slice(1);
+					const specHeaders = headers.slice(1);
+
+					return (
+						<article class="cms-spec-card">
+							{titleCell && (
+								<h4 class="cms-spec-card__title">
+									<Fragment set:html={titleCell.text.replace(/\n/g, "<br />")} />
+								</h4>
+							)}
+							<dl class="cms-spec-card__dl">
+								{specCells.map((c, idx) => (
+									<div class="cms-spec-card__row">
+										<dt class="cms-spec-card__label">{specHeaders[idx] || ""}</dt>
+										<dd class="cms-spec-card__value">
+											<Fragment set:html={c.text.replace(/\n/g, "<br />")} />
+										</dd>
+									</div>
+								))}
+							</dl>
+						</article>
+					);
+				})}
+			</div>
+		</>
+	)}
 
 	{caption && <p class="cms-table-caption">{caption}</p>}
 </div>
@@ -338,6 +360,56 @@ const caption = (node.caption || "").trim();
 		text-align: right;
 		line-height: 1.5;
 		word-break: break-word;
+	}
+
+	/* -------------------------------------------------------------
+	   0. 2列 Key-Value 定義リスト表示（開催概要など：カード化せず横罫線のみ）
+	   ------------------------------------------------------------- */
+	.cms-kv-list {
+		margin: 0;
+		padding: 0;
+		border-top: 1px solid rgba(255, 255, 255, 0.16);
+	}
+
+	.cms-kv-row {
+		display: grid;
+		grid-template-columns: 200px 1fr;
+		gap: 24px;
+		padding: 16px 4px;
+		border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+		align-items: baseline;
+	}
+
+	.cms-kv-key {
+		margin: 0;
+		font-size: 0.85rem;
+		font-weight: 600;
+		letter-spacing: 0.04em;
+		color: #a0a0aa;
+		line-height: 1.6;
+	}
+
+	.cms-kv-val {
+		margin: 0;
+		font-size: 0.95rem;
+		font-weight: 400;
+		color: #f4f4f6;
+		line-height: 1.75;
+		word-break: break-word;
+	}
+
+	@media (max-width: 640px) {
+		.cms-kv-row {
+			grid-template-columns: 1fr;
+			gap: 4px;
+			padding: 14px 2px;
+		}
+		.cms-kv-key {
+			font-size: 0.78rem;
+		}
+		.cms-kv-val {
+			font-size: 0.92rem;
+		}
 	}
 
 	.cms-table-caption {
