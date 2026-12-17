@@ -1,3 +1,4 @@
+import { getNoticeLink } from "../utils/noticeLink";
 import type { APIRoute } from "astro";
 import { getEmDashCollection, getSiteSettings } from "emdash";
 
@@ -32,6 +33,7 @@ export const GET: APIRoute = async ({ site, url }) => {
 	const feedEntries: FeedEntry[] = [];
 
 	for (const post of posts) {
+		if (getNoticeLink(post)) continue; // 別ページへ転送するお知らせは載せない
 		const rawDate = post.data.publishedAt || (post.data as any).published_at;
 		if (!rawDate) continue;
 		const pubDate = rawDate instanceof Date ? rawDate : new Date(rawDate);

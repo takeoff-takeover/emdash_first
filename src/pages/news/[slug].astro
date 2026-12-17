@@ -7,6 +7,8 @@ import fs from "node:fs";
 import NicoleLayout from "../../layouts/NicoleLayout.astro";
 import RichPortableText from "../../components/blocks/RichPortableText.astro";
 import { getSiteUrl } from "../../utils/siteUrl";
+import { getNoticeCategory } from "../../utils/noticeCategory";
+import { getNoticeLink, getNoticeUrl } from "../../utils/noticeLink";
 
 const siteUrl = getSiteUrl(Astro.site);
 
@@ -55,6 +57,7 @@ if (!cmsPost) {
 						title: row.title,
 						content: parsedContent,
 						excerpt: row.excerpt,
+						link_url: row.link_url,
 						published_at: row.published_at || row.created_at,
 						status: row.status
 					}
@@ -70,6 +73,12 @@ if (!cmsPost) {
 
 if (Astro.cache?.enabled && cacheHint) Astro.cache.set(cacheHint);
 
+// 「クリックしたときに開くページ」があるお知らせは、そのページへ転送する
+const linkUrl = getNoticeLink(cmsPost);
+if (linkUrl) {
+	return Astro.redirect(linkUrl, 302);
+}
+
 const post = cmsPost;
 const title = post.data?.title || "お知らせ";
 const rawDate = post.data?.published_at || post.data?.publishedAt || post.published_at || post.data?.created_at || post.data?.createdAt || post.created_at || new Date().toISOString();
@@ -83,15 +92,7 @@ function formatNoticeDate(raw: any, fallbackStr: string = "2026.10.20"): string 
 
 const formattedDate = formatNoticeDate(rawDate);
 
-// カテゴリー自動判定（一覧ページ・トップページと同じ 重要なお知らせ / 営業日案内 / お知らせ の3構成）
-function getCategory(slugStr: string, titleStr: string): string {
-	const combined = `${slugStr} ${titleStr}`.toLowerCase();
-	if (/重要|注意|法改正|閉鎖|停止/.test(combined)) return "重要なお知らせ";
-	if (/定休日|営業時間|営業日|休業|夏季休業|年末年始|gw|ゴールデンウィーク/.test(combined)) return "営業日案内";
-	return "お知らせ";
-}
-
-const category = getCategory(slug, title);
+const category = getNoticeCategory(slug, title, post.data?.terms);
 const content = post.data?.content || [];
 const postDbId = post.data?.id || post.id;
 
@@ -243,7 +244,7 @@ const jsonLd = [
 						<nav class="news-post-nav" aria-label="前後の記事">
 							<div class="news-post-nav__inner">
 								{prevPost ? (
-									<a href={`/news/${prevPost.id || prevPost.data?.slug}`} class="news-post-nav__link news-post-nav__link--prev">
+									<a href={getNoticeUrl(prevPost)} class="news-post-nav__link news-post-nav__link--prev">
 										<span class="news-post-nav__label">
 											<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="15 18 9 12 15 6"></polyline></svg>
 											前の記事
@@ -253,7 +254,7 @@ const jsonLd = [
 								) : <div class="news-post-nav__placeholder"></div>}
 
 								{nextPost ? (
-									<a href={`/news/${nextPost.id || nextPost.data?.slug}`} class="news-post-nav__link news-post-nav__link--next">
+									<a href={getNoticeUrl(nextPost)} class="news-post-nav__link news-post-nav__link--next">
 										<span class="news-post-nav__label">
 											次の記事
 											<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
@@ -277,10 +278,10 @@ const jsonLd = [
 									const rDate = rPost.data?.published_at || rPost.data?.publishedAt || rPost.published_at || rPost.data?.created_at || rPost.data?.createdAt || rPost.created_at;
 									const rFDate = formatNoticeDate(rDate);
 									const rSlug = rPost.id || rPost.data?.slug;
-									const rCat = getCategory(rSlug, rPost.data?.title || "");
+									const rCat = getNoticeCategory(rSlug, rPost.data?.title || "", rPost.data?.terms);
 
 									return (
-										<a href={`/news/${rSlug}`} class="news-widget-item">
+										<a href={getNoticeUrl(rPost)} class="news-widget-item">
 											<div class="news-widget-item__meta">
 												<time class="news-widget-item__date">{rFDate}</time>
 												<span class="news-widget-item__cat">{rCat}</span>

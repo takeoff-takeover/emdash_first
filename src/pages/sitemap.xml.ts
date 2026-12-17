@@ -1,3 +1,4 @@
+import { getNoticeLink } from "../utils/noticeLink";
 import type { APIRoute } from "astro";
 import { getEmDashCollection } from "emdash";
 import { getSiteUrl } from "../utils/siteUrl";
@@ -77,6 +78,7 @@ export const GET: APIRoute = async ({ site }) => {
 		const newsResult = await getEmDashCollection("posts", { limit: 500 });
 		if (newsResult?.entries) {
 			for (const entry of newsResult.entries) {
+				if (getNoticeLink(entry)) continue; // 別ページへ転送するお知らせは載せない
 				const slug = entry.id;
 				const imgUrl = formatImageUrl(entry.data?.featured_image);
 				dynamicUrls.push({

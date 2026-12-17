@@ -6,6 +6,8 @@ import { DatabaseSync } from "node:sqlite";
 import fs from "node:fs";
 import NicoleLayout from "../../layouts/NicoleLayout.astro";
 import { getSiteUrl } from "../../utils/siteUrl";
+import { getNoticeCategory, NOTICE_CATEGORIES } from "../../utils/noticeCategory";
+import { getNoticeUrl, getNoticeDestLabel } from "../../utils/noticeLink";
 
 const siteUrl = getSiteUrl(Astro.site);
 
@@ -40,6 +42,7 @@ if (!posts || posts.length === 0) {
 						id: row.id,
 						title: row.title,
 						excerpt: row.excerpt,
+						link_url: row.link_url,
 						published_at: row.published_at || row.created_at,
 						status: row.status
 					}
@@ -51,13 +54,12 @@ if (!posts || posts.length === 0) {
 
 if (Astro.cache?.enabled && cacheHint) Astro.cache.set(cacheHint);
 
-// カテゴリー自動判定（重要なお知らせ / 営業日案内 / お知らせ の3構成）
-function getCategory(slugStr: string, titleStr: string): string {
-	const combined = `${slugStr} ${titleStr}`.toLowerCase();
-	if (/重要|注意|法改正|閉鎖|停止/.test(combined)) return "重要なお知らせ";
-	if (/定休日|営業時間|営業日|休業|夏季休業|年末年始|gw|ゴールデンウィーク/.test(combined)) return "営業日案内";
-	return "お知らせ";
+function categoryOf(post: any): string {
+	return getNoticeCategory(post.id || post.data?.slug, post.data?.title || "", post.data?.terms);
 }
+
+// 標準の3区分に加え、管理画面で追加された区分も記事があれば絞り込みボタンに出す
+const filterCategories = [...new Set([...NOTICE_CATEGORIES, ...posts.map(categoryOf)])];
 
 function formatNoticeDate(raw: any, fallbackStr: string = ""): string {
 	if (!raw) return fallbackStr;
@@ -153,9 +155,9 @@ const jsonLd = [
 			<div class="news-container">
 				<div class="news-filter-box" id="category-filters">
 					<button type="button" class="news-filter-btn is-active" data-cat="all">すべて</button>
-					<button type="button" class="news-filter-btn" data-cat="重要なお知らせ">重要なお知らせ</button>
-					<button type="button" class="news-filter-btn" data-cat="営業日案内">営業日案内</button>
-					<button type="button" class="news-filter-btn" data-cat="お知らせ">お知らせ</button>
+					{filterCategories.map((cat) => (
+						<button type="button" class="news-filter-btn" data-cat={cat}>{cat}</button>
+					))}
 				</div>
 			</div>
 		</section>
@@ -173,17 +175,18 @@ const jsonLd = [
 						{posts.map((post: any) => {
 							const rawDate = post.data?.published_at || post.data?.publishedAt || post.published_at || post.data?.created_at || post.data?.createdAt || post.created_at;
 							const formattedDate = formatNoticeDate(rawDate);
-							const slug = post.id || post.data?.slug;
-							const cat = getCategory(slug, post.data?.title || "");
+							const url = getNoticeUrl(post);
+							const destLabel = getNoticeDestLabel(url);
+							const cat = categoryOf(post);
 
 							return (
 								<article class="news-item" data-cat={cat}>
-									<a href={`/news/${slug}`} class="news-item__link">
+									<a href={url} class="news-item__link" target={url.startsWith("http") ? "_blank" : undefined} rel={url.startsWith("http") ? "noopener noreferrer" : undefined}>
 										<div class="news-item__meta">
 											<time datetime={String(rawDate)} class="news-item__date">{formattedDate}</time>
 											<span class="news-item__cat">{cat}</span>
 										</div>
-										<h2 class="news-item__title">{post.data?.title}</h2>
+										<h2 class="news-item__title">{post.data?.title}{destLabel && <>{"\u3000"}<span class="news-item__dest">{destLabel}</span></>}</h2>
 										<div class="news-item__arrow" aria-hidden="true">
 											<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
 												<path d="M5 12h14M12 5l7 7-7 7"></path>
@@ -500,6 +503,14 @@ const jsonLd = [
 		margin: 0;
 		line-height: 1.5;
 		transition: color 0.3s ease;
+	}
+
+	.news-item__dest {
+		display: inline-block;
+		font-size: 12px;
+		font-weight: 400;
+		color: rgba(255, 255, 255, 0.65);
+		white-space: nowrap;
 	}
 
 	.news-item__link:hover .news-item__title {

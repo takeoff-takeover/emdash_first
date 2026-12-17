@@ -1003,6 +1003,11 @@
           "searchable": true
         },
         {
+          "slug": "link_url",
+          "label": "クリックしたときに開くページ（URL）",
+          "type": "string"
+        },
+        {
           "slug": "featured_image",
           "label": "Featured Image (PC用)",
           "type": "image"
@@ -1305,6 +1310,33 @@
   ],
   "defaultLocale": "en",
   "taxonomies": [
+    {
+      "id": "tax:notice_type",
+      "name": "notice_type",
+      "label": "お知らせ区分",
+      "labelSingular": "お知らせ区分",
+      "hierarchical": false,
+      "collections": [
+        "posts"
+      ],
+      "terms": [
+        {
+          "id": "term:notice_type:important",
+          "slug": "important",
+          "label": "重要なお知らせ"
+        },
+        {
+          "id": "term:notice_type:hours",
+          "slug": "hours",
+          "label": "営業日案内"
+        },
+        {
+          "id": "term:notice_type:notice",
+          "slug": "notice",
+          "label": "お知らせ"
+        }
+      ]
+    },
     {
       "id": "tax:category",
       "name": "category",

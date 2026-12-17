@@ -3390,6 +3390,25 @@
 					}
 				}
 
+				// お知らせ編集画面：「クリックしたときに開くページ」の入力欄の下に説明文を表示
+				function applyNoticeLinkHint() {
+					if (!/\/content\/posts\//.test(location.pathname)) return;
+					const input = document.getElementById('field-link_url');
+					if (!input || document.getElementById('emdash-notice-link-hint')) return;
+					const container = input.closest('.grid') || input.parentElement;
+					const hint = document.createElement('p');
+					hint.id = 'emdash-notice-link-hint';
+					hint.className = 'text-xs text-kumo-subtle';
+					hint.style.cssText = 'margin: 6px 0 0; line-height: 1.6;';
+					hint.append(
+						'お知らせのタイトルを押したときに、マガジンの記事や会社案内、採用ページなど、別のページを開きたい場合に入力してください。開きたいページのURLを、そのまま貼り付けます。',
+						document.createElement('br'),
+						'空欄の場合は、このお知らせの本文が表示されます。'
+					);
+					container.appendChild(hint);
+					input.setAttribute('aria-describedby', hint.id);
+				}
+
 				// 定期実行とイベント監視でSPA遷移に完全追従
 				setInterval(() => {
 					try { if (checkLocalAutoLogin()) return; } catch(e){}
@@ -3402,6 +3421,7 @@
 					try { applyMagazineToolbarFilters(); } catch(e){}
 					try { enhancePluginBlockModal(); } catch(e){}
 					try { enhanceEditorPluginBlocks(); } catch(e){}
+					try { applyNoticeLinkHint(); } catch(e){}
 				}, 350);
 				window.addEventListener('popstate', () => {
 					setTimeout(() => {
