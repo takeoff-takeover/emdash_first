@@ -61,8 +61,9 @@
 
 ## 4. スクリプト投入・DB/管理画面の即時同期・フィールド型規約
 
-- **スクリプト投入時の正規JSONスキーマ順守**:
-  - `scripts/` 等で記事を一括生成・修正する場合も、上記ブロックの正規JSONスキーマに従ってリビジョン（`live`, `draft`）を生成し、投入後は全リビジョン同期と `npm run db:backup` を必ず実行する。
+- **スクリプト投入時の正規JSONスキーマ ＆ `translation_group` / `locale` 必須順守**:
+  - `scripts/` 等で記事を一括生成・修正する場合も、上記ブロックの正規JSONスキーマに従ってリビジョン（`live`, `draft`）を生成し、**記事レコードの `translation_group`（自身の `id` と同値）・`locale`（`'ja'`）、および `content_taxonomies.locale`（`'ja'`）を必ず設定**する（`translation_group` が `NULL` のままだと EmDash のタクソノミー結合が外れ、管理画面でブランド・カテゴリーが未設定表示になる）。
+  - 投入後は全リビジョン同期と `npm run db:backup` を必ず実行する（`backup-db.mjs` にも欠損時の自動補完ガードを組み込み済み）。
 - **Admin UI Live-Sync（管理画面・DB即時反映）**:
   - スキーマ（`seed/seed.json`）、フィールド定義、コレクション設定、シードデータを追加・変更した際は、コード編集のみで放置せず、必ずローカルSQLite/D1へ `ALTER TABLE` および `_emdash_fields` へのメタデータ登録、さらに `npm run db:backup` を即座に実行し、管理画面上で最新項目が即座に編集できる状態を担保する。
 - **【最重要】ブロックエディタ正規フィールド型規約**:
