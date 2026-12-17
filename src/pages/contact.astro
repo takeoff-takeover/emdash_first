@@ -1154,6 +1154,12 @@ const jsonLd = {
 				fullNameInput.value = (last + ' ' + first).trim();
 			}
 
+			if (typeof window.nicoleTrack === 'function') {
+				window.nicoleTrack('contact_form_submit', {
+					form_type: 'contact_form',
+				});
+			}
+
 			if (submitBtnLabel) submitBtnLabel.textContent = '送信しています...';
 			// event.preventDefault() を呼ばず、ブラウザから formrun へ直接 POST 送信する
 		});

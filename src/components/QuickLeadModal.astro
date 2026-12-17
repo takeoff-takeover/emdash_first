@@ -421,6 +421,14 @@ const brandLabels: Record<string, string> = {
 					if (refIdEl) refIdEl.textContent = json.referenceId || "受付完了";
 					if (formView) formView.hidden = true;
 					if (successView) successView.hidden = false;
+
+					if (typeof window.nicoleTrack === "function") {
+						window.nicoleTrack("generate_lead", {
+							form_type: "quick_lead",
+							brand: displayBrand,
+							interest_level: interestLevel,
+						});
+					}
 				} catch {
 					showError("通信エラーが発生しました。ネットワークをご確認のうえ再度お試しください。");
 				} finally {

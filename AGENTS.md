@@ -61,6 +61,7 @@ EmDash docs MCP server: `https://docs.emdashcms.com/mcp`. Verify EmDash APIs, ho
 - Taxonomy names in queries must match the seed's `"name"` field exactly (e.g., `"category"` not `"categories"`).
 - **Schema / Admin UI Live-Sync & Field Type**: スキーマ・フィールド変更時はコードのみで放置せず、必ずローカルD1へ `ALTER TABLE` / `_emdash_fields` 登録および `npm run db:backup` を実行して管理画面へ即時反映すること。ブロックエディタ型は必ず **`portableText`**（`JSON`）を使い、`richText` / `blocks` は絶対に使用しない。
 - **Standard Image Auto-WebP Rule**: エージェント経由で画像（JPG/PNG等）を `public/uploads/` へ配置・登録する際は、必ず `node scripts/optimize-image.mjs`（または `npm run img:optimize`）を通して **長辺最大 2400px・WebP（品質 85%）** へ自動最適化してから登録する（SVG・GIF、およびユーザーから原寸・JPG維持の明示指示がある場合を除く）。管理画面アップロード時は `public/admin-enhancements.js` のフックによりブラウザ側で同仕様の自動WebP変換が行われる。
+- **Analytics / GA4 Event Tracking（本番のみ）**: `NicoleLayout.astro` と `public/scripts/nicole-analytics.js` により、本番環境のみ Google タグ（`GTM-PVQ7MTNS`）と主要アクション（電話・CMS/キャンペーンCTA・地図・シェア・フォーム送信/完了）が自動計測される。通常ページやCMS記事への手動タグ付けは不要で、特設ページ等の独自ボタンに個別イベントを足したい場合のみ Astro 側で `data-ga-event` / `data-ga-label` を付与する。
 
 ### 運用・安全・コミュニケーション規約
 - **Deploy Rule**: Cloudflareへの本番デプロイ（`wrangler deploy`）は、ユーザーから明示的な指示があった場合のみ実行する。通常はローカル環境（`http://localhost:4321`）での確認にとどめる。

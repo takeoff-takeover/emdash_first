@@ -40,6 +40,10 @@ const ogImageUrl = image
 const allowIndexing = import.meta.env.PUBLIC_ALLOW_INDEXING === "true" || 
 	(typeof process !== "undefined" && process.env.PUBLIC_ALLOW_INDEXING === "true");
 
+const gtmId = (import.meta.env.PUBLIC_GTM_ID || "GTM-PVQ7MTNS").trim();
+const isLocalHost = ["localhost", "127.0.0.1", "0.0.0.0"].includes(Astro.url.hostname);
+const isProdAnalytics = import.meta.env.PROD && !isLocalHost && Boolean(gtmId);
+
 const organizationSchema = {
 	"@context": "https://schema.org",
 	"@type": "AutoDealer",
@@ -86,6 +90,18 @@ import "../styles/entrance-motion.css";
 <!DOCTYPE html>
 <html lang="ja">
 <head>
+	{isProdAnalytics && (
+		<>
+			<!-- Google tag (GTM-PVQ7MTNS) -->
+			<script is:inline async src={`https://www.googletagmanager.com/gtm.js?id=${gtmId}`}></script>
+			<script is:inline>
+				window.dataLayer = window.dataLayer || [];
+				function gtag(){dataLayer.push(arguments);}
+				gtag('js', new Date());
+			</script>
+			<script is:inline defer src="/scripts/nicole-analytics.js?v=1"></script>
+		</>
+	)}
 	<meta charset="UTF-8" />
 	<meta name="viewport" content="width=device-width, initial-scale=1" />
 	<meta name="format-detection" content="telephone=no" />
