@@ -155,6 +155,8 @@ export interface Campaign {
   category: string;
   cta_label?: string;
   cta_url?: string;
+  period_start?: string;
+  period_end?: string;
   createdAt: Date;
   updatedAt: Date;
   publishedAt: Date | null;

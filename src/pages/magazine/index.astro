@@ -201,9 +201,8 @@ const cmsArticles = allCmsEntries.map((p: any) => {
 	let b = "ALL";
 	if (
 		assignedBrands.includes("ALL BRANDS") || 
-		assignedBrands.length >= 3 ||
-		t.includes("下取り") || t.includes("買取") || s.includes("resale") || s.includes("trade-in") ||
-		s.includes("all-brands") || t.includes("全ブランド")
+		assignedBrands.length >= 4 ||
+		(assignedBrands.length === 0 && (t.includes("下取り") || t.includes("買取") || s.includes("resale") || s.includes("trade-in") || s.includes("all-brands") || t.includes("全ブランド")))
 	) {
 		b = "ALL BRANDS";
 	} else if (assignedBrands.length > 0) {

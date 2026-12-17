@@ -9,6 +9,13 @@ export default defineConfig({
 	site: process.env.SITE_URL || process.env.PUBLIC_SITE_URL || "https://my-emdash-site.kaz130.workers.dev",
 	output: "server",
 	adapter: cloudflare(),
+	i18n: {
+		defaultLocale: "ja",
+		locales: ["ja"],
+		routing: {
+			prefixDefaultLocale: false,
+		},
+	},
 	image: {
 		layout: "constrained",
 		responsiveStyles: true,

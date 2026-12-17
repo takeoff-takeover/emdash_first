@@ -172,40 +172,42 @@ async function syncDraftTaxonomiesD1(params: {
 	db: any;
 	collection: EditorialCollection;
 	entryId: string;
-	brandSlug?: string;
+	brandSlugs?: string[];
 	categorySlug?: string;
 	nowIso: string;
 	replaceExisting?: boolean;
 }) {
-	const { db, collection, entryId, brandSlug, categorySlug, nowIso, replaceExisting } = params;
-	const taxPairs: Array<[string, string | undefined]> = [
-		["brand", brandSlug],
-		["category", categorySlug],
+	const { db, collection, entryId, brandSlugs, categorySlug, nowIso, replaceExisting } = params;
+	const taxGroups: Array<[string, string[]]> = [
+		["brand", (brandSlugs || []).filter(Boolean)],
+		["category", categorySlug ? [categorySlug] : []],
 	];
-	for (const [taxName, taxSlug] of taxPairs) {
-		if (!taxSlug) continue;
+	for (const [taxName, slugs] of taxGroups) {
+		if (slugs.length === 0) continue;
 		try {
-			const term = await db
-				.prepare("SELECT id FROM taxonomies WHERE name = ? AND slug = ? LIMIT 1")
-				.bind(taxName, taxSlug)
-				.first();
-			if (term?.id) {
-				if (replaceExisting) {
-					await db
-						.prepare(
-							`DELETE FROM content_taxonomies WHERE collection = ? AND entry_id = ? AND status = 'draft' AND taxonomy_id IN (SELECT id FROM taxonomies WHERE name = ?)`
-						)
-						.bind(collection, entryId, taxName)
-						.run();
-				}
+			if (replaceExisting) {
 				await db
 					.prepare(
-						`INSERT OR IGNORE INTO content_taxonomies (
-							collection, entry_id, taxonomy_id, status, locale, created_at
-						) VALUES (?, ?, ?, 'draft', 'ja', ?)`
+						`DELETE FROM content_taxonomies WHERE collection = ? AND entry_id = ? AND taxonomy_id IN (SELECT COALESCE(translation_group, id) FROM taxonomies WHERE name = ?)`
 					)
-					.bind(collection, entryId, String(term.id), nowIso)
+					.bind(collection, entryId, taxName)
 					.run();
+			}
+			for (const taxSlug of slugs) {
+				const term = await db
+					.prepare("SELECT COALESCE(translation_group, id) AS group_id FROM taxonomies WHERE name = ? AND slug = ? LIMIT 1")
+					.bind(taxName, taxSlug)
+					.first();
+				if (term?.group_id) {
+					await db
+						.prepare(
+							`INSERT OR IGNORE INTO content_taxonomies (
+								collection, entry_id, taxonomy_id, status, locale, created_at
+							) VALUES (?, ?, ?, 'draft', 'ja', ?)`
+						)
+						.bind(collection, entryId, String(term.group_id), nowIso)
+						.run();
+				}
 			}
 		} catch {
 			// タクソノミー紐づけ失敗でも下書き自体は保持
@@ -219,11 +221,11 @@ async function upsertDraftDirectD1(params: {
 	draftId?: string;
 	slug: string;
 	data: Record<string, unknown>;
-	brandSlug?: string;
+	brandSlugs?: string[];
 	categorySlug?: string;
 	authorId: string;
 }): Promise<{ id: string; slug: string; mode: "created" | "updated" }> {
-	const { db, collection, draftId, data, brandSlug, categorySlug, authorId } = params;
+	const { db, collection, draftId, data, brandSlugs, categorySlug, authorId } = params;
 	const table = TABLE_BY_COLLECTION[collection];
 	const nowIso = new Date().toISOString();
 
@@ -260,6 +262,7 @@ async function upsertDraftDirectD1(params: {
 				.prepare(
 					`UPDATE ec_magazine SET
 						updated_at = ?, version = COALESCE(version, 1) + 1,
+						locale = 'ja', translation_group = COALESCE(translation_group, id),
 						title = ?, featured_image = ?, featured_image_sp = ?, content = ?, excerpt = ?, related_location = ?, layout = ?, show_toc = ?
 					WHERE id = ? AND status = 'draft'`
 				)
@@ -281,6 +284,7 @@ async function upsertDraftDirectD1(params: {
 				.prepare(
 					`UPDATE ec_campaigns SET
 						updated_at = ?, version = COALESCE(version, 1) + 1,
+						locale = 'ja', translation_group = COALESCE(translation_group, id),
 						title = ?, brand = ?, category = ?, layout_type = ?, period_text = ?, featured_image = ?, featured_image_sp = ?, excerpt = ?, content = ?,
 						target_locations = ?, cta_label = ?, cta_url = ?
 					WHERE id = ? AND status = 'draft'`
@@ -307,6 +311,7 @@ async function upsertDraftDirectD1(params: {
 				.prepare(
 					`UPDATE ec_posts SET
 						updated_at = ?, version = COALESCE(version, 1) + 1,
+						locale = 'ja', translation_group = COALESCE(translation_group, id),
 						title = ?, featured_image = ?, featured_image_sp = ?, content = ?, excerpt = ?, related_location = ?
 					WHERE id = ? AND status = 'draft'`
 				)
@@ -327,7 +332,7 @@ async function upsertDraftDirectD1(params: {
 			db,
 			collection,
 			entryId: targetId,
-			brandSlug,
+			brandSlugs,
 			categorySlug,
 			nowIso,
 			replaceExisting: true,
@@ -348,9 +353,9 @@ async function upsertDraftDirectD1(params: {
 		await db
 			.prepare(
 				`INSERT INTO ec_magazine (
-					id, slug, status, author_id, created_at, updated_at, version, locale,
+					id, slug, status, author_id, created_at, updated_at, version, locale, translation_group,
 					title, featured_image, featured_image_sp, content, excerpt, related_location, layout, show_toc
-				) VALUES (?, ?, 'draft', ?, ?, ?, 1, 'ja', ?, ?, ?, ?, ?, ?, ?, ?)`
+				) VALUES (?, ?, 'draft', ?, ?, ?, 1, 'ja', ?, ?, ?, ?, ?, ?, ?, ?, ?)`
 			)
 			.bind(
 				id,
@@ -358,6 +363,7 @@ async function upsertDraftDirectD1(params: {
 				authorId,
 				nowIso,
 				nowIso,
+				id,
 				String(data.title || ""),
 				featuredImgJson,
 				featuredImgSpJson,
@@ -372,10 +378,10 @@ async function upsertDraftDirectD1(params: {
 		await db
 			.prepare(
 				`INSERT INTO ec_campaigns (
-					id, slug, status, author_id, created_at, updated_at, version, locale,
+					id, slug, status, author_id, created_at, updated_at, version, locale, translation_group,
 					title, brand, category, layout_type, period_text, featured_image, featured_image_sp, excerpt, content,
 					target_locations, cta_label, cta_url
-				) VALUES (?, ?, 'draft', ?, ?, ?, 1, 'ja', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+				) VALUES (?, ?, 'draft', ?, ?, ?, 1, 'ja', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
 			)
 			.bind(
 				id,
@@ -383,6 +389,7 @@ async function upsertDraftDirectD1(params: {
 				authorId,
 				nowIso,
 				nowIso,
+				id,
 				String(data.title || ""),
 				String(data.brand || "BMW"),
 				String(data.category || "イベント"),
@@ -401,9 +408,9 @@ async function upsertDraftDirectD1(params: {
 		await db
 			.prepare(
 				`INSERT INTO ec_posts (
-					id, slug, status, author_id, created_at, updated_at, version, locale,
+					id, slug, status, author_id, created_at, updated_at, version, locale, translation_group,
 					title, featured_image, featured_image_sp, content, excerpt, related_location
-				) VALUES (?, ?, 'draft', ?, ?, ?, 1, 'ja', ?, ?, ?, ?, ?, ?)`
+				) VALUES (?, ?, 'draft', ?, ?, ?, 1, 'ja', ?, ?, ?, ?, ?, ?, ?)`
 			)
 			.bind(
 				id,
@@ -411,6 +418,7 @@ async function upsertDraftDirectD1(params: {
 				authorId,
 				nowIso,
 				nowIso,
+				id,
 				String(data.title || ""),
 				featuredImgJson,
 				featuredImgSpJson,
@@ -425,7 +433,7 @@ async function upsertDraftDirectD1(params: {
 		db,
 		collection,
 		entryId: id,
-		brandSlug,
+		brandSlugs,
 		categorySlug,
 		nowIso,
 		replaceExisting: false,
@@ -651,9 +659,9 @@ function createEditorialMcpServer(opts: {
 				title: z.string().min(1).describe("記事タイトル（PC2行以内・目安40〜48文字前後）"),
 				excerpt: z.string().describe("記事要約・meta description（90〜120文字目安）"),
 				brand: z
-					.string()
+					.union([z.string(), z.array(z.string())])
 					.optional()
-					.describe("ブランドスラッグ: bmw / mini / rolls-royce / ferrari / alpina / all-brands / nicole"),
+					.describe("ブランドスラッグ: bmw / mini / rolls-royce / ferrari / alpina / all-brands / nicole（2〜3ブランド時は配列またはカンマ区切りで複数指定可。4ブランド以上・全ブランドは all-brands）"),
 				magazine_category: z
 					.enum(["cars", "buyers-guide", "people", "esg", "announcement"])
 					.optional()
@@ -723,10 +731,24 @@ function createEditorialMcpServer(opts: {
 				};
 			}
 
-			const normalizedBrandKey = args.brand ? args.brand.toLowerCase().trim() : "";
+			const rawBrandInputs = Array.isArray(args.brand)
+				? args.brand.map((b) => String(b).toLowerCase().trim()).filter(Boolean)
+				: typeof args.brand === "string"
+					? args.brand.split(",").map((b) => b.toLowerCase().trim()).filter(Boolean)
+					: [];
+			const mappedBrands = Array.from(
+				new Set(rawBrandInputs.map((b) => BRAND_TERM_SLUGS[b]).filter((b): b is string => Boolean(b)))
+			);
+			const normalizedBrands =
+				mappedBrands.includes("all-brands") || mappedBrands.length >= 4
+					? ["all-brands"]
+					: mappedBrands;
+			const normalizedBrandKey = rawBrandInputs[0] || "";
 
 			if (collection === "campaigns") {
-				data.brand = CAMPAIGN_BRAND_VALUES[normalizedBrandKey] || "BMW";
+				data.brand = normalizedBrands.includes("all-brands")
+					? "Nicole Group"
+					: (CAMPAIGN_BRAND_VALUES[normalizedBrandKey] || "BMW");
 				data.category = normalizeCampaignCategory(args.category);
 				data.layout_type = args.layout === "1col" ? "1col" : "2col";
 				data.period_text = args.period_text?.trim() || "";
@@ -752,12 +774,11 @@ function createEditorialMcpServer(opts: {
 				}
 			}
 
-			const normalizedBrand = args.brand ? BRAND_TERM_SLUGS[args.brand.toLowerCase().trim()] : undefined;
 			const normalizedMagCat = args.magazine_category
 				? MAGAZINE_CATEGORY_SLUGS[args.magazine_category.toLowerCase().trim()]
 				: undefined;
 			const taxonomies: Record<string, string[]> = {};
-			if (normalizedBrand) taxonomies.brand = [normalizedBrand];
+			if (normalizedBrands.length > 0) taxonomies.brand = normalizedBrands;
 			if (normalizedMagCat) taxonomies.category = [normalizedMagCat];
 			let attemptSlug = normalizeSlug(args.slug, collection);
 
@@ -806,7 +827,7 @@ function createEditorialMcpServer(opts: {
 							draftId: String(existingDraft.id),
 							slug: attemptSlug,
 							data,
-							brandSlug: normalizedBrand,
+							brandSlugs: normalizedBrands,
 							categorySlug: normalizedMagCat,
 							authorId: actor.id,
 						});
@@ -879,7 +900,7 @@ function createEditorialMcpServer(opts: {
 						draftId: args.draft_id,
 						slug: attemptSlug,
 						data,
-						brandSlug: normalizedBrand,
+						brandSlugs: normalizedBrands,
 						categorySlug: normalizedMagCat,
 						authorId: actor.id,
 					});

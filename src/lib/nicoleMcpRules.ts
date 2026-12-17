@@ -286,6 +286,9 @@ export function buildEditorialRulesBundle(collection: EditorialCollection): stri
 ### STEP 1：ヒアリング開始時の導入（共通）
 - ユーザーの最初の指示や添付資料だけで前提情報が不足している場合は、いきなり書き始めず、まず次の一言を添えてから質問に入ること：
   「事前にお預かりできる情報が多いほど、記事の精度や構成の完成度が高まります。分かる範囲だけで構いませんので、以下の項目をお聞かせください（未定・空欄の項目はおまかせで補完します）。」
+- **ヒアリング時の厳守事項**:
+  - ブランド・記事タイプ・対象拠点・テーマなど「ユーザーが事実として選ぶ項目」に対して、**「（おすすめ）」「推奨」「(Recommended)」などの優劣・推奨ラベルを一切付けないこと**（全ブランド・全選択肢を対等に並べる）。
+  - 選択式ポップアップUIを何度も出さず、**通常のチャット文面（箇条書き）で1回にまとめて質問すること**。
 - すでに最初のメッセージや添付資料（PPT／PDF／画像）に書かれている項目は重複して聞き返さないこと。
 - ユーザーが「おまかせ」「質問なしで一気に作って」と指示した場合は、聞き返さずそのまま作成へ進むこと。
 
@@ -324,7 +327,7 @@ export function buildEditorialRulesBundle(collection: EditorialCollection): stri
 2. 関連拠点（\`related_location\`）や拠点表記が必要な場合は、必ず \`list_locations\` ツールで最新拠点マスタを確認し、該当する拠点スラッグを設定すること。
 3. **PPTラフ・PDF・スライド画像が添付された場合**: ラフの構成・配置を読み取り、ニコル・グループのデザイン規約と EmDash 正規ブロック（3列枠→\`column_cards\`、写真＋横解説→\`split_media\`、強調色帯→\`bg_band_start\`〜\`bg_band_end\`、日程/比較→\`table\`、Q&A→\`faq\`、ボタン→\`cta\`）へ翻訳し、文言は編集規約に沿って品格ある文章へ清書すること。
 4. 写真URLがある場合は \`import_image_from_url\` で取り込み、写真がない場合は仮枠（\`/images/no-image.svg\`）を配置してレイアウトを完成させること。
-5. ブランド（\`brand\`）・マガジンカテゴリ（\`magazine_category\`: \`cars\` / \`buyers-guide\` / \`people\` / \`esg\` / \`announcement\`）・関連拠点（\`related_location\`）・レイアウト（\`layout\`: デフォルト \`2col\`、特設指定時は \`1col\`）を自動判定し、\`save_article_draft\` で必ず **下書き（draft）** として保存すること。
+5. ブランド（\`brand\`：単一ブランドは1件、2〜3ブランド対象は各スラッグの配列、4ブランド以上・全ブランド対象は \`all-brands\`）・マガジンカテゴリ（\`magazine_category\`: \`cars\` / \`buyers-guide\` / \`people\` / \`esg\` / \`announcement\`）・関連拠点（\`related_location\`）・レイアウト（\`layout\`: デフォルト \`2col\`、特設指定時は \`1col\`）を自動判定し、\`save_article_draft\` で必ず **下書き（draft）** として保存すること。
 
 ### STEP 4：下書き保存後の完了報告＆公開前チェック案内（必須）
 下書き保存が完了したら、毎回必ず以下の5点をセットでユーザーへ伝えること：

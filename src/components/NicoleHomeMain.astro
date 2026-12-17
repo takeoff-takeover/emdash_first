@@ -569,14 +569,16 @@ const formattedCmsArticles = uniqueCmsArticles.map((p: any) => {
 	const s = (p.id || "").toLowerCase();
 	let brand = "NICOLE";
 	if (
-		assignedBrands.includes("ALL BRANDS") || assignedBrands.length >= 3 ||
-		t.includes("下取り") || t.includes("買取") || s.includes("resale") || s.includes("trade-in") ||
-		s.includes("all-brands") || t.includes("全ブランド") ||
-		(t.includes("bmw") && (t.includes("mini") || t.includes("ferrari") || t.includes("rolls")))
+		assignedBrands.includes("ALL BRANDS") || assignedBrands.length >= 4 ||
+		(assignedBrands.length === 0 && (
+			t.includes("下取り") || t.includes("買取") || s.includes("resale") || s.includes("trade-in") ||
+			s.includes("all-brands") || t.includes("全ブランド") ||
+			(t.includes("bmw") && (t.includes("mini") || t.includes("ferrari") || t.includes("rolls")))
+		))
 	) {
 		brand = "ALL BRANDS";
 	} else if (assignedBrands.length > 0) {
-		brand = assignedBrands[0];
+		brand = assignedBrands.join(" / ");
 	} else if (t.includes("alpina") || s.includes("alpina")) brand = "ALPINA";
 	else if (t.includes("mini") || s.includes("mini")) brand = "MINI";
 	else if (t.includes("ferrari") || s.includes("ferrari")) brand = "Ferrari";
