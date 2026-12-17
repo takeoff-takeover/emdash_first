@@ -8,6 +8,9 @@ import fs from "node:fs";
 import NicoleLayout from "../../layouts/NicoleLayout.astro";
 import "../../styles/magazine-text.css";
 import { isNoticeArticle, isESGArticle } from "../../lib/magazinePolicy";
+import { getSiteUrl } from "../../utils/siteUrl";
+
+const siteUrl = getSiteUrl(Astro.site);
 
 // CMS（magazineコレクション および postsコレクション）から記事を取得
 let cmsMagazines: any[] = [];
@@ -290,12 +293,45 @@ const topicsList = ["ALL", "Cars", "People", "Buyer's Guide", "Campaign"];
 const archiveArticles = Astro.url.searchParams.get("view") === "latest"
 	? [...allArticles].sort((a, b) => b.publishedAt - a.publishedAt || a.id.localeCompare(b.id))
 	: mainArticles;
+
+const magazineTitle = "Nicole Connect - Web Magazine ｜ ニコル・グループ公式";
+const magazineDescription = "大迫力のビジュアルと洗練されたエディトリアルで綴るWebマガジン「Nicole Connect」。BMW、MINI、フェラーリ、ロールス・ロイス、アルピナの最新モデル情報から特集記事まで。";
+const magazineJsonLd = [
+	{
+		"@context": "https://schema.org",
+		"@type": "BreadcrumbList",
+		"itemListElement": [
+			{ "@type": "ListItem", "position": 1, "name": "HOME", "item": `${siteUrl}/` },
+			{ "@type": "ListItem", "position": 2, "name": "Nicole Connect", "item": `${siteUrl}/magazine` }
+		]
+	},
+	{
+		"@context": "https://schema.org",
+		"@type": "CollectionPage",
+		"name": magazineTitle,
+		"description": magazineDescription,
+		"url": `${siteUrl}/magazine`,
+		"isPartOf": { "@id": `${siteUrl}/#website` },
+		...(archiveArticles.length > 0 ? {
+			"mainEntity": {
+				"@type": "ItemList",
+				"itemListElement": archiveArticles.slice(0, 20).map((art, idx) => ({
+					"@type": "ListItem",
+					"position": idx + 1,
+					"name": art.title,
+					"url": `${siteUrl}/magazine/${art.id}`
+				}))
+			}
+		} : {})
+	}
+];
 ---
 
 <NicoleLayout 
-	title="Nicole Connect - Web Magazine ｜ ニコル・グループ公式" 
-	description="大迫力のビジュアルと洗練されたエディトリアルで綴るWebマガジン「Nicole Connect」。BMW、MINI、フェラーリ、ロールス・ロイス、アルピナの最新モデル情報から特集記事まで。"
+	title={magazineTitle}
+	description={magazineDescription}
 	isMagazine={true}
+	jsonLd={magazineJsonLd}
 >
 	<main class="nicole-magazine-main">
 		<!-- ============================================================== -->

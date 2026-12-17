@@ -3,6 +3,9 @@
 // ニコル・グループ 企業理念（公式本番完全準拠・文字被り完全解消・公式アセット）
 import NicoleLayout from "../layouts/NicoleLayout.astro";
 import Breadcrumbs from "../components/Breadcrumbs.astro";
+import { getSiteUrl } from "../utils/siteUrl";
+
+const siteUrl = getSiteUrl(Astro.site);
 
 const pageTitle = "企業理念 - ニコル・グループ";
 const pageDescription = "ニコル・グループを形作っているもの。それは、単なる事業の集合体ではなく、共通の意志です。私たちが社会に対して約束する、3つの核心についてご説明します。";
@@ -33,9 +36,28 @@ const valuesList = [
 		desc: "私達は目標を達成します。過去の成功にとらわれず、新しい機会に投資し続け、社員と事業を更なる高みへ導きます。"
 	}
 ];
+const philosophyJsonLd = [
+	{
+		"@context": "https://schema.org",
+		"@type": "BreadcrumbList",
+		"itemListElement": [
+			{ "@type": "ListItem", "position": 1, "name": "HOME", "item": `${siteUrl}/` },
+			{ "@type": "ListItem", "position": 2, "name": "企業理念", "item": `${siteUrl}/philosophy` }
+		]
+	},
+	{
+		"@context": "https://schema.org",
+		"@type": "AboutPage",
+		"name": pageTitle,
+		"description": pageDescription,
+		"url": `${siteUrl}/philosophy`,
+		"isPartOf": { "@id": `${siteUrl}/#website` },
+		"about": { "@id": `${siteUrl}/#organization` }
+	}
+];
 ---
 
-<NicoleLayout title={pageTitle} description={pageDescription}>
+<NicoleLayout title={pageTitle} description={pageDescription} jsonLd={philosophyJsonLd}>
 	<main class="philosophy-page">
 		<!-- 1. ヒーローセクション（公式背景写真 ＋ パララックス） -->
 		<header class="ph-hero">
