@@ -507,12 +507,13 @@ const corporateLinks = [
 	}
 
 	.header-container {
+		--header-logo-height: 24px;
 		width: 100%;
 		max-width: 1440px;
 		margin: 0 auto;
 		padding: 24px 40px 32px 40px;
 		display: flex;
-		align-items: flex-end;
+		align-items: baseline;
 		justify-content: space-between;
 		transition: padding 0.3s ease;
 	}
@@ -525,15 +526,12 @@ const corporateLinks = [
 	/* ロゴ */
 	.header-logo {
 		display: inline-flex;
-		align-items: flex-end;
 		text-decoration: none;
 		z-index: 10001;
-		line-height: 1;
-		padding-bottom: 2px;
 	}
 
 	.header-logo__img {
-		height: 24px;
+		height: var(--header-logo-height);
 		width: auto;
 		display: block;
 		transition: opacity 0.3s ease;
@@ -546,12 +544,12 @@ const corporateLinks = [
 	/* デスクトップナビゲーション */
 	.desktop-nav {
 		display: flex;
-		align-items: center;
+		align-items: baseline;
 	}
 
 	.nav-list {
 		display: flex;
-		align-items: center;
+		align-items: baseline;
 		gap: 32px;
 		list-style: none;
 		margin: 0;
@@ -626,8 +624,7 @@ const corporateLinks = [
 
 	/* 50周年特設サイトボタン（純白ピル＋公式カラー50ロゴ） */
 	.nav-item--50th {
-		display: flex;
-		align-items: center;
+		align-self: center;
 	}
 
 	.nav-50th-btn {
@@ -1009,6 +1006,8 @@ const corporateLinks = [
 	/* モバイル・ハンバーガーボタン */
 	/* ============================================================== */
 	.hamburger-btn {
+		--hamburger-line-height: 1.5px;
+		--hamburger-line-gap: 7px;
 		display: none;
 		width: 44px;
 		height: 44px;
@@ -1021,14 +1020,14 @@ const corporateLinks = [
 		flex-direction: column;
 		justify-content: center;
 		align-items: center;
-		gap: 7px;
+		gap: var(--hamburger-line-gap);
 		padding: 0;
 	}
 
 	.hamburger-line {
 		display: block;
 		width: 24px;
-		height: 1.5px;
+		height: var(--hamburger-line-height);
 		background: #ffffff;
 		transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.3s ease;
 	}
@@ -1339,15 +1338,11 @@ const corporateLinks = [
 		}
 	}
 
-	@media (max-width: 1024px) {
+	/* 横並びのロゴとメニューが収まる幅まで、ドロワーを使用する。 */
+	@media (max-width: 1152px) {
 		.header-container,
 		.nicole-header.is-scrolled .header-container {
 			padding: 16px 24px !important;
-			align-items: center !important;
-		}
-
-		.header-logo {
-			padding-bottom: 0 !important;
 			align-items: center !important;
 		}
 
@@ -1357,42 +1352,40 @@ const corporateLinks = [
 
 		.hamburger-btn {
 			display: flex !important;
-			/* ロゴSVGのテキスト部分（下寄せ配置）の光学的中心と2本線の高さを一致させる */
-			padding-top: 12px;
+			/* ロゴ画像の下端にメニューの下線をそろえる。 */
+			padding-block-start: calc(var(--header-logo-height) - 2 * var(--hamburger-line-height) - var(--hamburger-line-gap));
 		}
 	}
 
 	@media (max-width: 768px) {
+		.header-container {
+			--header-logo-height: 22px;
+		}
+
 		.header-container,
 		.nicole-header.is-scrolled .header-container {
 			padding: 14px 20px !important;
 		}
 
 		.header-logo__img {
-			height: 22px !important;
 			max-width: calc(100vw - 90px) !important;
 			width: auto !important;
-		}
-
-		.hamburger-btn {
-			padding-top: 11px;
 		}
 	}
 
 	@media (max-width: 480px) {
+		.header-container {
+			--header-logo-height: 19.5px;
+		}
+
 		.header-container,
 		.nicole-header.is-scrolled .header-container {
 			padding: 12px 16px !important;
 		}
 
 		.header-logo__img {
-			height: 19.5px !important;
 			max-width: calc(100vw - 80px) !important;
 			width: auto !important;
-		}
-
-		.hamburger-btn {
-			padding-top: 10px;
 		}
 	}
 </style>
