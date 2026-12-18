@@ -25,8 +25,9 @@
 	--color-brand-ring: rgb(255 255 255 / 0.2);
 
 	/* Strategic Accent Red ("ここぞという時の赤") - Reserved for vital CTAs and key focal points */
-	--color-accent-red: #e11d48;
-	--color-accent-red-hover: #be123c;
+	--color-accent-red: #b81424; /* 塗りの赤。すべてのCTAの基準色 */
+	--color-accent-red-hover: #9f111f;
+	--color-accent-red-bright: #e11d48; /* 黒い面に置く細い線・小さな印だけに使う明るい赤 */
 	--color-on-accent-red: #ffffff;
 
 	/* Utility Action Colors (Hardware & OS Linkage: Phone & Maps) */
@@ -44,9 +45,11 @@
 	--color-utility-green-border-hover: rgba(16, 185, 129, 0.55);
 	--color-utility-green-hover: #6ee7b7;
 
-	/* Premium subtle shadows */
-	--shadow-card: 0 0 0 1px var(--color-ring), 0 4px 20px -2px rgba(0, 0, 0, 0.7);
-	--shadow-card-hover: 0 0 0 1px rgba(255, 255, 255, 0.18), 0 12px 32px -4px rgba(0, 0, 0, 0.9);
+	/* 影は3段階：通常は影なし、押せるカードのホバー、画面に浮く要素 */
+	--shadow-hover: 0 8px 24px rgb(0 0 0 / 0.4);
+	--shadow-overlay: 0 12px 32px rgb(0 0 0 / 0.5);
+	--shadow-card: 0 0 0 1px var(--color-ring);
+	--shadow-card-hover: 0 0 0 1px rgba(255, 255, 255, 0.18), var(--shadow-hover);
 
 	/* Typography: Helvetica Neue / Helvetica as Primary Typeface（等幅フォントは完全排除しHelveticaに統一） */
 	--font-body: "Helvetica Neue", Helvetica, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
@@ -106,7 +109,7 @@ h1, h2, h3, h4, h5, h6,
 	background: #08090b !important;
 	border: 1px solid rgba(255, 255, 255, 0.12) !important;
 	border-radius: 0 !important;
-	box-shadow: 0 8px 30px rgba(0, 0, 0, 0.6) !important;
+	box-shadow: none !important;
 }
 
 .emdash-table,

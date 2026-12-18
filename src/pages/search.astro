@@ -126,8 +126,8 @@ const pageTitle = query ? `「${query}」の検索結果 | Nicole Group 公式` 
 
 <style>
 	.nicole-search-main {
-		background: #0f1115;
-		color: #ffffff;
+		background: var(--nicole-background);
+		color: var(--nicole-text);
 		min-height: 80vh;
 		padding: 5rem 1.5rem 8rem;
 	}
@@ -148,12 +148,12 @@ const pageTitle = query ? `「${query}」の検索結果 | Nicole Group 公式` 
 		font-weight: 700;
 		letter-spacing: -0.02em;
 		margin: 0 0 1rem;
-		color: #ffffff;
+		color: var(--nicole-text);
 	}
 
 	.nicole-search-lead {
 		font-size: 1rem;
-		color: rgba(255, 255, 255, 0.6);
+		color: var(--nicole-secondary);
 		margin: 0 0 2.5rem;
 		line-height: 1.7;
 	}
@@ -166,22 +166,22 @@ const pageTitle = query ? `「${query}」の検索結果 | Nicole Group 公式` 
 	.nicole-search-input-wrap {
 		display: flex;
 		align-items: center;
-		background: rgba(255, 255, 255, 0.05);
-		border: 1px solid rgba(255, 255, 255, 0.15);
+		background: var(--nicole-surface);
+		border: 1px solid var(--nicole-border);
 		border-radius: var(--radius-card, 4px);
 		padding: 0.35rem 0.5rem 0.35rem 1.25rem;
 		transition: border-color 0.2s ease, background 0.2s ease;
 	}
 
 	.nicole-search-input-wrap:focus-within {
-		border-color: rgba(255, 255, 255, 0.4);
-		background: rgba(255, 255, 255, 0.08);
+		border-color: var(--nicole-border-hover);
+		background: var(--nicole-fill);
 	}
 
 	.nicole-search-icon {
 		width: 20px;
 		height: 20px;
-		color: rgba(255, 255, 255, 0.4);
+		color: var(--nicole-secondary);
 		flex-shrink: 0;
 		margin-right: 0.75rem;
 	}
@@ -191,18 +191,18 @@ const pageTitle = query ? `「${query}」の検索結果 | Nicole Group 公式` 
 		background: transparent;
 		border: none;
 		outline: none;
-		color: #ffffff;
+		color: var(--nicole-text);
 		font-size: 1rem;
 		padding: 0.6rem 0;
 	}
 
 	.nicole-search-input::placeholder {
-		color: rgba(255, 255, 255, 0.35);
+		color: var(--nicole-secondary);
 	}
 
 	.nicole-search-submit {
-		background: #ffffff;
-		color: #000000;
+		background: var(--nicole-text);
+		color: var(--nicole-background);
 		border: none;
 		border-radius: 4px;
 		padding: 0.65rem 1.5rem;
@@ -220,17 +220,17 @@ const pageTitle = query ? `「${query}」の検索結果 | Nicole Group 公式` 
 	.nicole-search-meta {
 		padding-bottom: 1rem;
 		margin-bottom: 1.5rem;
-		border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+		border-bottom: 1px solid var(--nicole-border);
 	}
 
 	.nicole-search-count {
 		font-size: 1rem;
-		color: rgba(255, 255, 255, 0.75);
+		color: var(--nicole-secondary);
 		margin: 0;
 	}
 
 	.nicole-search-count strong {
-		color: #ffffff;
+		color: var(--nicole-text);
 	}
 
 	.nicole-search-list {
@@ -243,15 +243,15 @@ const pageTitle = query ? `「${query}」の検索結果 | Nicole Group 公式` 
 	}
 
 	.nicole-search-item {
-		background: rgba(255, 255, 255, 0.03);
-		border: 1px solid rgba(255, 255, 255, 0.08);
+		background: var(--nicole-surface);
+		border: 1px solid var(--nicole-border);
 		border-radius: var(--radius-card, 4px);
 		transition: all 0.2s ease;
 	}
 
 	.nicole-search-item:hover {
-		background: rgba(255, 255, 255, 0.06);
-		border-color: rgba(255, 255, 255, 0.2);
+		background: var(--nicole-fill);
+		border-color: var(--nicole-border-hover);
 		transform: translateY(-2px);
 	}
 
@@ -268,8 +268,8 @@ const pageTitle = query ? `「${query}」の検索結果 | Nicole Group 公式` 
 		font-size: 0.6875rem;
 		font-weight: 700;
 		letter-spacing: 0.1em;
-		color: rgba(255, 255, 255, 0.5);
-		background: rgba(255, 255, 255, 0.06);
+		color: var(--nicole-secondary);
+		background: var(--nicole-fill);
 		padding: 0.2rem 0.5rem;
 		border-radius: var(--radius-meta, 0);
 		margin-bottom: 0.5rem;
@@ -280,13 +280,13 @@ const pageTitle = query ? `「${query}」の検索結果 | Nicole Group 公式` 
 		font-weight: 600;
 		line-height: 1.5;
 		margin: 0 0 0.5rem;
-		color: #ffffff;
+		color: var(--nicole-text);
 	}
 
 	:global(.nicole-search-item-title mark),
 	:global(.nicole-search-item-snippet mark) {
-		background: rgba(255, 255, 255, 0.25);
-		color: #ffffff;
+		background: var(--nicole-fill);
+		color: var(--nicole-text);
 		padding: 0 0.2em;
 		border-radius: 0;
 	}
@@ -294,34 +294,34 @@ const pageTitle = query ? `「${query}」の検索結果 | Nicole Group 公式` 
 	.nicole-search-item-snippet {
 		font-size: 0.875rem;
 		line-height: 1.6;
-		color: rgba(255, 255, 255, 0.65);
+		color: var(--nicole-secondary);
 		margin: 0 0 0.5rem;
 	}
 
 	.nicole-search-item-path {
 		font-family: var(--font-body);
 		font-size: 0.75rem;
-		color: rgba(255, 255, 255, 0.35);
+		color: var(--nicole-secondary);
 	}
 
 	.nicole-search-empty {
 		text-align: center;
 		padding: 4rem 1rem;
-		background: rgba(255, 255, 255, 0.02);
-		border: 1px dashed rgba(255, 255, 255, 0.12);
+		background: var(--nicole-surface);
+		border: 1px dashed var(--nicole-border);
 		border-radius: var(--radius-card, 4px);
 	}
 
 	.nicole-search-empty-text {
 		font-size: 1.125rem;
 		font-weight: 600;
-		color: #ffffff;
+		color: var(--nicole-text);
 		margin: 0 0 0.5rem;
 	}
 
 	.nicole-search-empty-sub {
 		font-size: 0.875rem;
-		color: rgba(255, 255, 255, 0.5);
+		color: var(--nicole-secondary);
 		margin: 0 0 2rem;
 	}
 
@@ -336,9 +336,9 @@ const pageTitle = query ? `「${query}」の検索結果 | Nicole Group 公式` 
 		display: inline-flex;
 		align-items: center;
 		padding: 0.75rem 1.5rem;
-		border: 1px solid rgba(255, 255, 255, 0.2);
+		border: 1px solid var(--nicole-border-hover);
 		border-radius: 4px;
-		color: #ffffff;
+		color: var(--nicole-text);
 		text-decoration: none;
 		font-size: 0.875rem;
 		font-weight: 600;
@@ -346,7 +346,7 @@ const pageTitle = query ? `「${query}」の検索結果 | Nicole Group 公式` 
 	}
 
 	.nicole-search-btn-outline:hover {
-		border-color: #ffffff;
-		background: rgba(255, 255, 255, 0.08);
+		border-color: var(--nicole-text);
+		background: var(--nicole-fill);
 	}
 </style>

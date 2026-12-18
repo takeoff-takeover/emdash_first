@@ -1,15 +1,72 @@
-:root {
+:root,
+.magazine-hero,
+.is-magazine-page .cms-bg-band.is-light-text {
 	/* Nicole Magazine プレミアム・タイポグラフィ階層パレット */
 	/* 白一色を脱却し、自然なグレーのグラデーションによって品格と可読性を両立 */
 	--magazine-text-title: #ffffff;             /* H1, H2, カード見出し, テーブル主項目（鮮明な白） */
 	--magazine-text-lead: #ececed;              /* リード文、記事要約（品格のある高コントラスト） */
 	--magazine-text-body: #d4d4d8;              /* 本文段落、標準リスト、主要解説文（目に優しいライトグレー #d4d4d8） */
 	--magazine-text-secondary: #a1a1aa;         /* 中見出しH3/H4、カード内補足、テーブル項目名(dt)、ヘッダー(th) */
-	--magazine-text-muted: #71717a;             /* メタ情報（日付・読了時間・閲覧数）、写真クレジット、キャプション */
+	--magazine-text-muted: #9696a0;             /* メタ情報（日付・読了時間・閲覧数）、写真クレジット、キャプション */
 	--magazine-text-note: rgba(255, 255, 255, 0.58); /* 注釈・免責事項 */
 
 	/* 互換用基本色：本文の落ち着いたグレー */
 	--magazine-text-color: var(--magazine-text-body);
+}
+
+.is-magazine-page .cms-bg-band.is-light-text {
+	--nicole-link: #60a5fa;
+}
+
+.is-magazine-page .cms-bg-band.is-dark-text {
+	--magazine-text-title: #171717;
+	--magazine-text-body: #3f3f46;
+	--magazine-text-muted: #52525b;
+	--nicole-link: #1757a6;
+}
+
+#content[data-connect-mode="light"],
+#content[data-connect-mode="light"] .cms-bg-band[data-connect-day-band] {
+	--magazine-text-title: var(--nicole-text);
+	--magazine-text-lead: #29292e;
+	--magazine-text-body: #3f3f46;
+	--magazine-text-secondary: var(--nicole-secondary);
+	--magazine-text-muted: #64646f;
+	--magazine-text-note: var(--nicole-secondary);
+	--magazine-text-color: var(--magazine-text-body);
+	--color-bg: var(--nicole-background);
+	--color-text: var(--nicole-text);
+	--color-text-secondary: var(--nicole-secondary);
+	--color-muted: var(--magazine-text-muted);
+	--color-fill: var(--nicole-surface);
+	--color-fill-strong: var(--nicole-fill);
+	--color-border: var(--nicole-border);
+	--color-surface: var(--nicole-surface);
+	--color-brand: var(--nicole-text);
+	--color-on-brand: var(--nicole-background);
+}
+
+#content[data-connect-mode="light"] .cms-bg-band[data-connect-day-band] {
+	background: var(--cms-band-day-background);
+	--cms-band-text: var(--magazine-text-body);
+	--cms-card-bg: var(--nicole-background);
+	--cms-card-border: var(--nicole-border);
+	--cms-card-heading: var(--magazine-text-title);
+	--cms-card-text: var(--magazine-text-body);
+	--cms-step-bg: var(--nicole-fill);
+	--nicole-link: #1757a6;
+}
+
+/* 旧2・3列ブロックの配色は黒とグレーのプリセット。 */
+#content[data-connect-mode="light"] .article-rich-text .cmp-band-block {
+	background: var(--nicole-fill);
+	border-color: var(--nicole-border);
+	color: var(--magazine-text-body);
+}
+
+#content[data-connect-mode="light"] .article-rich-text .cmp-band-card {
+	background: var(--nicole-background);
+	border-color: var(--nicole-border);
 }
 
 /* ==============================================================
@@ -142,7 +199,7 @@
 
 .is-magazine-page .cms-spec-card__value,
 .is-magazine-page .article-rich-text dd {
-	color: #e4e4e7 !important;
+	color: var(--magazine-text-title) !important;
 }
 
 /* キャプション（原則左揃え） */
@@ -152,13 +209,16 @@
 	text-align: left;
 }
 
+.is-magazine-page .article-rich-text .cms-photo-grid__caption {
+	opacity: 1;
+}
+
 /* 5. メタ情報・パンくず・補助情報（控えめなグレーで主役を邪魔しない） */
 .is-magazine-page .article-breadcrumb .bc-link {
 	color: var(--magazine-text-secondary) !important;
 }
 .is-magazine-page .article-breadcrumb .bc-sep {
 	color: var(--magazine-text-muted) !important;
-	opacity: 0.5;
 }
 .is-magazine-page .article-breadcrumb .bc-current {
 	color: var(--magazine-text-body) !important;
@@ -182,7 +242,7 @@
 
 /* 6. 引用ブロック（原則13: 左ボーダー・安易な箱化を排し、余白とテキスト明度で品格を表現） */
 .is-magazine-page .article-rich-text blockquote {
-	color: #d1d1d6 !important;
+	color: var(--magazine-text-body) !important;
 	border-left: none !important;
 	background: transparent !important;
 	padding: 4px 0 4px 1.25em !important;
@@ -190,16 +250,14 @@
 
 /* 7. 本文内インラインリンク（自動ボタン化は廃止・上品なリンクデザインに統一） */
 .is-magazine-page .article-rich-text a:not([class*="btn"], [class*="cta"], [class*="chip"]) {
-	color: #ffffff;
+	color: var(--magazine-text-title);
 	text-decoration: underline;
-	text-decoration-color: rgba(255, 255, 255, 0.4);
+	text-decoration-color: currentColor;
 	text-underline-offset: 4px;
-	transition: all 0.2s ease;
 }
 
 .is-magazine-page .article-rich-text a:not([class*="btn"], [class*="cta"], [class*="chip"]):hover {
-	color: #60a5fa;
-	text-decoration-color: #60a5fa;
+	color: var(--nicole-link);
 }
 
 /* 8. 段落変換「注釈」スタイルの反映（他の注釈と同じサイズ・行間・控えめなグレー） */
@@ -237,4 +295,61 @@
 }
 :is(.article-rich-text, .prose) :is(.has-text-align-justify, [style*="text-align: justify"], [style*="text-align:justify"]) {
 	text-align: justify !important;
+}
+
+/* 背景帯のカードは帯の配色を使い、本文に直接置いたカードはページの配色を使う。 */
+#content[data-connect-mode="light"] .article-rich-text :is(.cms-col-card, .cms-split-card):not(.cms-bg-band *, .is-dark-text *) {
+	--cms-card-bg: var(--nicole-surface);
+	--cms-card-border: var(--nicole-border);
+	--cms-card-heading: var(--magazine-text-title);
+	--cms-card-text: var(--magazine-text-body);
+	--cms-step-bg: var(--nicole-fill);
+}
+
+#content[data-connect-mode="light"] .article-rich-text :is(.emdash-table-wrapper, .cms-table-desktop-container, .cms-spec-card):not(.cms-bg-band:not([data-connect-day-band]) *) {
+	background: var(--nicole-surface) !important;
+	border-color: var(--nicole-border);
+}
+
+#content[data-connect-theme] :is(.article-rich-text, .prose) :is(img, .emdash-table-wrapper, .table-wrapper, .cms-spec-card, .cms-col-card, .cms-split-card, .filmstrip-viewport, .filmstrip-thumb, .cms-cta-btn) {
+	box-shadow: none !important;
+}
+
+#content[data-connect-theme] .cms-col-card__media.is-svg-icon img {
+	filter: none;
+}
+
+#content[data-connect-theme] .filmstrip-nav {
+	filter: drop-shadow(var(--shadow-overlay));
+}
+
+#content[data-connect-theme] .filmstrip-thumb.is-active {
+	outline: 1px solid var(--nicole-text);
+	outline-offset: 1px;
+}
+
+#content[data-connect-mode="light"] .article-rich-text :is(th, td):not(.cms-bg-band:not([data-connect-day-band]) *) {
+	border-color: var(--nicole-border) !important;
+}
+
+#content[data-connect-mode="light"] .article-rich-text th:not(.cms-bg-band:not([data-connect-day-band]) *) {
+	background: var(--nicole-fill) !important;
+	color: var(--magazine-text-title) !important;
+}
+
+#content[data-connect-mode="light"] .article-rich-text :is(td, .cms-spec-card__value, .cms-kv-val, .cms-cta-lead-text):not(.cms-bg-band:not([data-connect-day-band]) *) {
+	color: var(--magazine-text-body) !important;
+}
+
+#content[data-connect-mode="light"] .article-rich-text :is(.cms-spec-card__label, .cms-kv-key, .cms-table-caption, .cms-cta-subtitle):not(.cms-bg-band:not([data-connect-day-band]) *) {
+	color: var(--magazine-text-secondary) !important;
+}
+
+#content[data-connect-mode="light"] .article-rich-text :is(.faq-item, .cms-spec-card__row, .cms-kv-row):not(.cms-bg-band:not([data-connect-day-band]) *) {
+	border-color: var(--nicole-border);
+}
+
+#content[data-connect-mode="light"] .article-rich-text .cms-col-card__btn:not(.cms-bg-band:not([data-connect-day-band]) *) {
+	border-color: var(--nicole-border-hover);
+	color: var(--magazine-text-title) !important;
 }

@@ -556,7 +556,7 @@ const pageDescription = isOfficeLocation
 			body:has(.showroom-page) #primary,
 			body:has(.showroom-page) .content-area,
 			body:has(.showroom-page) .ast-container {
-				background-color: #000000 !important;
+				background-color: var(--nicole-background) !important;
 				background-image: none !important;
 				padding: 0 !important;
 				margin: 0 !important;
@@ -1290,8 +1290,8 @@ const pageDescription = isOfficeLocation
 		--radius-lg: 14px;
 		--radius-xl: 18px;
 
-		background: #000000;
-		color: #e5e5e5;
+		background: var(--nicole-background);
+		color: var(--nicole-text);
 		min-height: 100vh;
 		font-family: 'Helvetica Neue', Helvetica, Arial, -apple-system, BlinkMacSystemFont, 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', Meiryo, sans-serif;
 	}
@@ -1385,9 +1385,9 @@ const pageDescription = isOfficeLocation
 
 	/* 拠点提供サービス・機能ステータスバー（ヒーロー直下） */
 	.facility-feature-bar {
-		background: #0d0f12;
-		border-top: 1px solid rgba(255, 255, 255, 0.06);
-		border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+		background: var(--nicole-surface);
+		border-top: 1px solid var(--nicole-border);
+		border-bottom: 1px solid var(--nicole-border);
 		padding: 16px 0;
 	}
 
@@ -1424,13 +1424,13 @@ const pageDescription = isOfficeLocation
 		min-height: 34px;
 		padding: 7px 14px;
 		box-sizing: border-box;
-		background: rgba(255, 255, 255, 0.04);
-		border: 1px solid rgba(255, 255, 255, 0.12);
+		background: var(--nicole-surface);
+		border: 1px solid var(--nicole-border);
 		border-radius: var(--radius-action, 9999px);
 		font-size: 0.8125rem;
 		font-weight: 500;
 		line-height: 1.2;
-		color: #e5e7eb;
+		color: var(--nicole-text);
 		white-space: nowrap;
 		flex-shrink: 0;
 		cursor: pointer;
@@ -1439,9 +1439,9 @@ const pageDescription = isOfficeLocation
 	}
 
 	.feat-pill:hover {
-		background: rgba(255, 255, 255, 0.09);
-		border-color: rgba(255, 255, 255, 0.25);
-		color: #ffffff;
+		background: var(--nicole-fill);
+		border-color: var(--nicole-border-hover);
+		color: var(--nicole-text);
 	}
 
 	.feat-brand-logo {
@@ -1486,13 +1486,13 @@ const pageDescription = isOfficeLocation
 	}
 
 	.feat-rating-link .rating-star {
-		color: #fbbf24;
+		color: var(--nicole-rating);
 		font-size: 12px;
 		line-height: 1;
 	}
 
 	.feat-rating-link .rating-val {
-		color: #ffffff;
+		color: var(--nicole-text);
 		font-weight: 700;
 		font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
 		font-size: 12px;
@@ -1500,7 +1500,7 @@ const pageDescription = isOfficeLocation
 	}
 
 	.feat-rating-link .rating-cnt {
-		color: rgba(255, 255, 255, 0.45);
+		color: var(--nicole-secondary);
 		font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
 		font-size: 11px;
 	}
@@ -1525,8 +1525,8 @@ const pageDescription = isOfficeLocation
 		align-items: center;
 		gap: 20px;
 		padding: 18px 24px;
-		background: rgba(255, 255, 255, 0.03);
-		border: 1px solid rgba(255, 255, 255, 0.12);
+		background: var(--nicole-surface);
+		border: 1px solid var(--nicole-border);
 		border-radius: var(--radius-card, 4px);
 		margin-top: 16px;
 		margin-bottom: 0;
@@ -1560,7 +1560,7 @@ const pageDescription = isOfficeLocation
 		font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
 		font-size: 0.6875rem;
 		font-weight: 700;
-		color: #888888;
+		color: var(--nicole-secondary);
 		letter-spacing: 0.06em;
 		display: block;
 		margin-bottom: 4px;
@@ -1569,13 +1569,13 @@ const pageDescription = isOfficeLocation
 	.related-hub-banner__title {
 		font-size: 1.125rem;
 		font-weight: 700;
-		color: #ffffff;
+		color: var(--nicole-text);
 		margin: 0 0 4px;
 	}
 
 	.related-hub-banner__desc {
 		font-size: 0.8125rem;
-		color: #aaaaaa;
+		color: var(--nicole-secondary);
 		line-height: 1.5;
 		margin: 0;
 	}
@@ -1585,9 +1585,9 @@ const pageDescription = isOfficeLocation
 		align-items: center;
 		gap: 6px;
 		padding: 10px 18px;
-		background: rgba(255, 255, 255, 0.08);
-		border: 1px solid rgba(255, 255, 255, 0.25);
-		color: #ffffff;
+		background: var(--nicole-fill);
+		border: 1px solid var(--nicole-border-hover);
+		color: var(--nicole-text);
 		border-radius: var(--radius-action, 9999px);
 		font-size: 0.875rem;
 		font-weight: 600;
@@ -1597,9 +1597,9 @@ const pageDescription = isOfficeLocation
 	}
 
 	.btn-hub-link:hover {
-		background: rgba(255, 255, 255, 0.18);
-		border-color: rgba(255, 255, 255, 0.5);
-		color: #ffffff;
+		background: var(--nicole-fill);
+		border-color: var(--nicole-border-hover);
+		color: var(--nicole-text);
 		transform: translateX(2px);
 	}
 
@@ -1621,13 +1621,13 @@ const pageDescription = isOfficeLocation
 
 	/* テキスト情報のみが連続する場合のみ1pxの繊細な区切り線を適用する共通ユーティリティ */
 	.has-text-divider {
-		border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+		border-bottom: 1px solid var(--nicole-border);
 	}
 
 	.section-title {
 		font-size: clamp(1.5rem, 2.8vw, 2rem);
 		font-weight: 700;
-		color: #ffffff;
+		color: var(--nicole-text);
 		letter-spacing: -0.01em;
 		margin: 0 0 16px;
 		line-height: 1.3;
@@ -1635,7 +1635,7 @@ const pageDescription = isOfficeLocation
 
 	.section-desc {
 		font-size: 0.9375rem;
-		color: #a0a0a0;
+		color: var(--nicole-secondary);
 		line-height: 1.6;
 		margin: 0 0 28px;
 	}
@@ -1643,7 +1643,7 @@ const pageDescription = isOfficeLocation
 	.prose-content p {
 		font-size: 1rem;
 		line-height: 1.85;
-		color: #cccccc;
+		color: var(--nicole-text);
 		margin: 0 0 20px;
 	}
 
@@ -1716,7 +1716,7 @@ const pageDescription = isOfficeLocation
 	.gallery-thumb-btn {
 		appearance: none;
 		background: transparent;
-		border: 1px solid rgba(255, 255, 255, 0.12);
+		border: 1px solid var(--nicole-border);
 		border-radius: var(--radius-card, 4px);
 		padding: 0;
 		overflow: hidden;
@@ -1728,13 +1728,13 @@ const pageDescription = isOfficeLocation
 
 	.gallery-thumb-btn:hover {
 		opacity: 0.85;
-		border-color: rgba(255, 255, 255, 0.4);
+		border-color: var(--nicole-border-hover);
 	}
 
 	.gallery-thumb-btn.is-active {
 		opacity: 1;
-		border: 2px solid #ffffff;
-		box-shadow: 0 0 10px rgba(255, 255, 255, 0.3);
+		border: 2px solid var(--nicole-text);
+		box-shadow: 0 0 0 1px var(--nicole-text);
 	}
 
 	.gallery-thumb-img {
@@ -1766,7 +1766,7 @@ const pageDescription = isOfficeLocation
 		gap: 12px 24px;
 		margin-bottom: 20px;
 		padding-bottom: 16px;
-		border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+		border-bottom: 1px solid var(--nicole-border);
 	}
 
 	.dealer-summary-title-wrap {
@@ -1796,7 +1796,7 @@ const pageDescription = isOfficeLocation
 	.dealer-summary-name {
 		font-size: 1.25rem;
 		font-weight: 700;
-		color: #ffffff;
+		color: var(--nicole-text);
 		margin: 0;
 		letter-spacing: -0.01em;
 		word-break: keep-all;
@@ -1815,26 +1815,26 @@ const pageDescription = isOfficeLocation
 		align-items: center;
 		gap: 8px;
 		font-size: 0.875rem;
-		color: #94a3b8;
+		color: var(--nicole-secondary);
 		font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
 	}
 
 	.dealer-summary-fax .d-label {
 		font-size: 0.6875rem;
 		font-weight: 700;
-		color: #64748b;
-		background: rgba(255, 255, 255, 0.06);
+		color: var(--nicole-secondary);
+		background: var(--nicole-fill);
 		padding: 2px 6px;
 		border-radius: var(--radius-meta, 0);
 	}
 
 	.dealer-summary-fax .d-val {
-		color: #e2e8f0;
+		color: var(--nicole-text);
 	}
 
 	.dealer-address-text {
 		font-size: 0.875rem;
-		color: #94a3b8;
+		color: var(--nicole-secondary);
 	}
 
 	/* 営業状況に関する注記 */
@@ -1843,7 +1843,7 @@ const pageDescription = isOfficeLocation
 		margin-bottom: 0;
 		font-size: 0.8125rem;
 		line-height: 1.6;
-		color: #888888;
+		color: var(--nicole-secondary);
 		letter-spacing: -0.01em;
 	}
 
@@ -1856,8 +1856,8 @@ const pageDescription = isOfficeLocation
 	}
 
 	.dept-acc-item {
-		background: rgba(255, 255, 255, 0.02);
-		border: 1px solid rgba(255, 255, 255, 0.12);
+		background: var(--nicole-surface);
+		border: 1px solid var(--nicole-border);
 		border-radius: var(--radius-card, 4px);
 		overflow: hidden;
 		scroll-margin-top: 110px;
@@ -1870,7 +1870,7 @@ const pageDescription = isOfficeLocation
 
 	@keyframes targetGlow {
 		0% {
-			outline: 2px solid rgba(255, 255, 255, 0.9);
+			outline: 2px solid var(--nicole-text);
 			outline-offset: 4px;
 		}
 		100% {
@@ -1880,8 +1880,8 @@ const pageDescription = isOfficeLocation
 	}
 
 	.dept-acc-item[open] {
-		background: rgba(255, 255, 255, 0.04);
-		border-color: rgba(255, 255, 255, 0.22);
+		background: var(--nicole-surface);
+		border-color: var(--nicole-border-hover);
 	}
 
 	.dept-acc-header {
@@ -1900,7 +1900,7 @@ const pageDescription = isOfficeLocation
 	}
 
 	.dept-acc-header:hover {
-		background: rgba(255, 255, 255, 0.03);
+		background: var(--nicole-surface);
 	}
 
 	.dept-acc-title-group {
@@ -1913,7 +1913,7 @@ const pageDescription = isOfficeLocation
 	.dept-acc-icon {
 		width: 22px;
 		height: 22px;
-		color: #ffffff;
+		color: var(--nicole-text);
 		flex-shrink: 0;
 		opacity: 0.95;
 	}
@@ -1921,7 +1921,7 @@ const pageDescription = isOfficeLocation
 	.dept-acc-name {
 		font-size: 1.0625rem;
 		font-weight: 700;
-		color: #ffffff;
+		color: var(--nicole-text);
 		margin: 0;
 		letter-spacing: -0.01em;
 	}
@@ -1949,7 +1949,7 @@ const pageDescription = isOfficeLocation
 	.dept-status-badge.status--open {
 		background: rgba(56, 189, 248, 0.12);
 		border: 1px solid rgba(56, 189, 248, 0.35);
-		color: #38bdf8;
+		color: var(--nicole-link);
 	}
 
 	.status-pulse-dot {
@@ -1960,8 +1960,8 @@ const pageDescription = isOfficeLocation
 	}
 
 	.dept-status-badge.status--open .status-pulse-dot {
-		background: #38bdf8;
-		box-shadow: 0 0 8px rgba(56, 189, 248, 0.8);
+		background: var(--nicole-link);
+		box-shadow: none;
 		animation: statusPulse 2s infinite ease-out;
 	}
 
@@ -1979,48 +1979,48 @@ const pageDescription = isOfficeLocation
 
 	/* 営業時間外：上品なグレーアウト */
 	.dept-status-badge.status--closed {
-		background: rgba(255, 255, 255, 0.04);
-		border: 1px solid rgba(255, 255, 255, 0.1);
-		color: #71717a;
+		background: var(--nicole-surface);
+		border: 1px solid var(--nicole-border);
+		color: var(--nicole-secondary);
 	}
 
 	.dept-status-badge.status--closed .status-pulse-dot {
-		background: #52525b;
+		background: var(--nicole-secondary);
 	}
 
 	/* 本日定休日：上品なグレーアウト */
 	.dept-status-badge.status--holiday {
-		background: rgba(255, 255, 255, 0.04);
-		border: 1px solid rgba(255, 255, 255, 0.1);
-		color: #71717a;
+		background: var(--nicole-surface);
+		border: 1px solid var(--nicole-border);
+		color: var(--nicole-secondary);
 	}
 
 	.dept-status-badge.status--holiday .status-pulse-dot {
-		background: #52525b;
+		background: var(--nicole-secondary);
 	}
 
 	.preview-hours {
 		font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
 		font-size: 0.8125rem;
-		color: #888888;
+		color: var(--nicole-secondary);
 	}
 
 	.dept-acc-chevron {
 		width: 18px;
 		height: 18px;
-		color: #888888;
+		color: var(--nicole-secondary);
 		transition: transform 0.25s ease, color 0.2s ease;
 		flex-shrink: 0;
 	}
 
 	.dept-acc-item[open] .dept-acc-chevron {
 		transform: rotate(180deg);
-		color: #ffffff;
+		color: var(--nicole-text);
 	}
 
 	.dept-acc-body {
 		padding: 0 22px 22px;
-		border-top: 1px solid rgba(255, 255, 255, 0.06);
+		border-top: 1px solid var(--nicole-border);
 		margin-top: 4px;
 		padding-top: 20px;
 		animation: accFadeIn 0.2s ease;
@@ -2050,7 +2050,7 @@ const pageDescription = isOfficeLocation
 		justify-content: space-between;
 		align-items: flex-start;
 		padding: 10px 0;
-		border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+		border-bottom: 1px solid var(--nicole-border);
 		font-size: 0.875rem;
 	}
 
@@ -2064,14 +2064,14 @@ const pageDescription = isOfficeLocation
 	}
 
 	.d-label {
-		color: #777777;
+		color: var(--nicole-secondary);
 		font-weight: 500;
 		width: 100px;
 		flex-shrink: 0;
 	}
 
 	.d-val {
-		color: #e0e0e0;
+		color: var(--nicole-text);
 		text-align: right;
 		display: flex;
 		flex-direction: column;
@@ -2082,13 +2082,13 @@ const pageDescription = isOfficeLocation
 
 	.d-val--bold {
 		font-weight: 700;
-		color: #ffffff;
+		color: var(--nicole-text);
 	}
 
 	.d-val--desc {
 		font-family: inherit;
 		line-height: 1.5;
-		color: #bbbbbb;
+		color: var(--nicole-text);
 		font-size: 0.8125rem;
 	}
 
@@ -2096,14 +2096,14 @@ const pageDescription = isOfficeLocation
 		font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
 		font-size: 0.9375rem;
 		font-weight: 500;
-		color: #ffffff;
+		color: var(--nicole-text);
 		text-decoration: none;
 		letter-spacing: 0.02em;
 		transition: color 0.2s ease;
 	}
 
 	.d-tel:hover {
-		color: #ffffff;
+		color: var(--nicole-text);
 		text-decoration: underline;
 	}
 
@@ -2111,13 +2111,13 @@ const pageDescription = isOfficeLocation
 		font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
 		font-size: 0.9375rem;
 		font-weight: 500;
-		color: #ffffff;
+		color: var(--nicole-text);
 		letter-spacing: 0.02em;
 	}
 
 	.d-fax :global(a),
 	.dept-compact-table :global(a[href^="tel:"]) {
-		color: #ffffff !important;
+		color: var(--nicole-text) !important;
 		text-decoration: none;
 	}
 
@@ -2144,7 +2144,7 @@ const pageDescription = isOfficeLocation
 		font-weight: 700;
 		font-size: 0.9375rem;
 		text-decoration: none;
-		box-shadow: 0 4px 16px rgba(37, 99, 235, 0.22);
+		box-shadow: none;
 		transition: all 0.2s ease;
 	}
 
@@ -2152,7 +2152,7 @@ const pageDescription = isOfficeLocation
 		background: linear-gradient(135deg, rgba(37, 99, 235, 0.42) 0%, rgba(30, 64, 175, 0.58) 100%) !important;
 		border-color: var(--color-utility-blue-border-hover) !important;
 		color: #ffffff !important;
-		box-shadow: 0 6px 22px rgba(37, 99, 235, 0.45);
+		box-shadow: none;
 		transform: translateY(-1px);
 	}
 
@@ -2168,9 +2168,9 @@ const pageDescription = isOfficeLocation
 		align-items: center;
 		justify-content: center;
 		padding: 13px 20px;
-		background: rgba(255, 255, 255, 0.08);
-		color: #ffffff;
-		border: 1px solid rgba(255, 255, 255, 0.2);
+		background: var(--nicole-fill);
+		color: var(--nicole-text);
+		border: 1px solid var(--nicole-border-hover);
 		border-radius: var(--radius-action, 9999px);
 		font-weight: 600;
 		font-size: 0.875rem;
@@ -2180,8 +2180,8 @@ const pageDescription = isOfficeLocation
 	}
 
 	.btn-dept-cta:hover {
-		background: rgba(255, 255, 255, 0.16);
-		border-color: rgba(255, 255, 255, 0.35);
+		background: var(--nicole-fill);
+		border-color: var(--nicole-border-hover);
 	}
 
 	/* マップコンテナボックス */
@@ -2189,9 +2189,9 @@ const pageDescription = isOfficeLocation
 		position: relative;
 		border-radius: var(--radius-card, 4px);
 		overflow: hidden;
-		border: 1px solid rgba(255, 255, 255, 0.15);
+		border: 1px solid var(--nicole-border);
 		margin-bottom: 32px;
-		background: #111317;
+		background: var(--nicole-surface);
 	}
 
 	.embedded-gmap {
@@ -2206,16 +2206,16 @@ const pageDescription = isOfficeLocation
 	}
 
 	.access-acc-item {
-		background: #111317;
-		border: 1px solid rgba(255, 255, 255, 0.1);
+		background: var(--nicole-surface);
+		border: 1px solid var(--nicole-border);
 		border-radius: var(--radius-card, 4px);
 		overflow: hidden;
 		transition: border-color 0.2s ease, background 0.2s ease;
 	}
 
 	.access-acc-item[open] {
-		background: #14161b;
-		border-color: rgba(255, 255, 255, 0.22);
+		background: var(--nicole-fill);
+		border-color: var(--nicole-border-hover);
 	}
 
 	.access-acc-header {
@@ -2234,7 +2234,7 @@ const pageDescription = isOfficeLocation
 	}
 
 	.access-acc-header:hover {
-		background: rgba(255, 255, 255, 0.03);
+		background: var(--nicole-surface);
 	}
 
 	.access-acc-title-group {
@@ -2246,14 +2246,14 @@ const pageDescription = isOfficeLocation
 	.access-acc-icon {
 		width: 20px;
 		height: 20px;
-		color: #ffffff;
+		color: var(--nicole-text);
 		flex-shrink: 0;
 	}
 
 	.access-acc-title {
 		font-size: 1.0625rem;
 		font-weight: 700;
-		color: #ffffff;
+		color: var(--nicole-text);
 		margin: 0;
 		letter-spacing: -0.01em;
 	}
@@ -2261,19 +2261,19 @@ const pageDescription = isOfficeLocation
 	.access-acc-chevron {
 		width: 18px;
 		height: 18px;
-		color: #888888;
+		color: var(--nicole-secondary);
 		transition: transform 0.25s ease, color 0.2s ease;
 		flex-shrink: 0;
 	}
 
 	.access-acc-item[open] .access-acc-chevron {
 		transform: rotate(180deg);
-		color: #ffffff;
+		color: var(--nicole-text);
 	}
 
 	.access-acc-body {
 		padding: 0 24px 24px;
-		border-top: 1px solid rgba(255, 255, 255, 0.06);
+		border-top: 1px solid var(--nicole-border);
 		margin-top: 4px;
 		padding-top: 20px;
 		animation: accFadeIn 0.2s ease;
@@ -2291,9 +2291,9 @@ const pageDescription = isOfficeLocation
 		display: inline-block;
 		font-size: 0.75rem;
 		font-weight: 600;
-		color: #e2e8f0;
-		background: rgba(255, 255, 255, 0.08);
-		border: 1px solid rgba(255, 255, 255, 0.2);
+		color: var(--nicole-text);
+		background: var(--nicole-fill);
+		border: 1px solid var(--nicole-border-hover);
 		padding: 3px 10px;
 		border-radius: var(--radius-meta, 0);
 		margin-bottom: 8px;
@@ -2303,7 +2303,7 @@ const pageDescription = isOfficeLocation
 	.route-item p {
 		font-size: 0.875rem;
 		line-height: 1.65;
-		color: #bbbbbb;
+		color: var(--nicole-text);
 		margin: 0;
 	}
 
@@ -2330,9 +2330,9 @@ const pageDescription = isOfficeLocation
 		justify-content: center;
 		gap: 8px;
 		padding: 11px 26px;
-		background: rgba(255, 255, 255, 0.05);
-		color: #e5e7eb;
-		border: 1px solid rgba(255, 255, 255, 0.16);
+		background: var(--nicole-surface);
+		color: var(--nicole-text);
+		border: 1px solid var(--nicole-border);
 		border-radius: 4px;
 		font-size: 0.8125rem;
 		font-weight: 600;
@@ -2343,21 +2343,21 @@ const pageDescription = isOfficeLocation
 	}
 
 	.btn-all-reviews:hover {
-		background: rgba(255, 255, 255, 0.1);
-		color: #ffffff;
-		border-color: rgba(255, 255, 255, 0.32);
+		background: var(--nicole-fill);
+		color: var(--nicole-text);
+		border-color: var(--nicole-border-hover);
 		transform: translateY(-1px);
 	}
 
 	.btn-all-reviews .btn-icon {
 		width: 14px;
 		height: 14px;
-		color: rgba(255, 255, 255, 0.65);
+		color: var(--nicole-secondary);
 		transition: color 0.2s ease;
 	}
 
 	.btn-all-reviews:hover .btn-icon {
-		color: #ffffff;
+		color: var(--nicole-text);
 	}
 
 	.gmap-rating-hero {
@@ -2386,7 +2386,7 @@ const pageDescription = isOfficeLocation
 	.gmap-rating-num {
 		font-size: 2.75rem;
 		font-weight: 800;
-		color: #ffffff;
+		color: var(--nicole-text);
 		line-height: 1;
 		font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
 		letter-spacing: -0.02em;
@@ -2399,7 +2399,7 @@ const pageDescription = isOfficeLocation
 	}
 
 	.gmap-stars {
-		color: #fbbf24;
+		color: var(--nicole-rating);
 		font-size: 1.25rem;
 		letter-spacing: 2px;
 		line-height: 1;
@@ -2411,7 +2411,7 @@ const pageDescription = isOfficeLocation
 
 	.gmap-review-count {
 		font-size: 0.8125rem;
-		color: #9ca3af;
+		color: var(--nicole-secondary);
 	}
 
 	.gmap-rating-badge {
@@ -2419,12 +2419,12 @@ const pageDescription = isOfficeLocation
 		align-items: center;
 		gap: 8px;
 		padding: 6px 14px;
-		background: rgba(255, 255, 255, 0.05);
-		border: 1px solid rgba(255, 255, 255, 0.12);
+		background: var(--nicole-surface);
+		border: 1px solid var(--nicole-border);
 		border-radius: var(--radius-meta, 0);
 		font-size: 0.8125rem;
 		font-weight: 600;
-		color: #e5e7eb;
+		color: var(--nicole-text);
 	}
 
 	.reviews-grid {
@@ -2435,8 +2435,8 @@ const pageDescription = isOfficeLocation
 	}
 
 	.review-card {
-		background: #0d0f12;
-		border: 1px solid rgba(255, 255, 255, 0.08);
+		background: var(--nicole-surface);
+		border: 1px solid var(--nicole-border);
 		border-radius: var(--radius-card, 4px);
 		padding: 22px 20px;
 		display: flex;
@@ -2447,7 +2447,7 @@ const pageDescription = isOfficeLocation
 	}
 
 	.review-card:hover {
-		border-color: rgba(255, 255, 255, 0.2);
+		border-color: var(--nicole-border-hover);
 		transform: translateY(-2px);
 	}
 
@@ -2463,7 +2463,7 @@ const pageDescription = isOfficeLocation
 	.review-card__text {
 		font-size: 0.875rem;
 		line-height: 1.7;
-		color: #c9cbcf;
+		color: var(--nicole-text);
 		margin: 0;
 		flex-grow: 1;
 	}
@@ -2478,14 +2478,14 @@ const pageDescription = isOfficeLocation
 		width: 36px;
 		height: 36px;
 		border-radius: 50%;
-		background: rgba(255, 255, 255, 0.1);
-		color: #ffffff;
+		background: var(--nicole-fill);
+		color: var(--nicole-text);
 		font-weight: 700;
 		font-size: 0.875rem;
 		display: flex;
 		align-items: center;
 		justify-content: center;
-		border: 1px solid rgba(255, 255, 255, 0.15);
+		border: 1px solid var(--nicole-border);
 	}
 
 	.review-author-meta {
@@ -2497,16 +2497,20 @@ const pageDescription = isOfficeLocation
 	.review-author-name {
 		font-size: 0.875rem;
 		font-weight: 700;
-		color: #ffffff;
+		color: var(--nicole-text);
+	}
+
+	.review-author-name :global(a) {
+		color: inherit;
 	}
 
 	.review-date {
 		font-size: 0.6875rem;
-		color: #9ca3af;
+		color: var(--nicole-secondary);
 	}
 
 	.review-stars {
-		color: #fbbf24;
+		color: var(--nicole-rating);
 		font-size: 0.875rem;
 		letter-spacing: 1px;
 	}
@@ -2518,25 +2522,25 @@ const pageDescription = isOfficeLocation
 	}
 
 	.sidebar-card {
-		background: #111317;
-		border: 1px solid rgba(255, 255, 255, 0.1);
+		background: var(--nicole-surface);
+		border: 1px solid var(--nicole-border);
 		border-radius: var(--radius-card, 4px);
 		padding: 28px;
 		margin-bottom: 24px;
-		box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+		box-shadow: none;
 	}
 
 	.sidebar-header {
 		margin-bottom: 20px;
 		padding-bottom: 16px;
-		border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+		border-bottom: 1px solid var(--nicole-border);
 	}
 
 	.sidebar-label {
 		font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
 		font-size: 0.6875rem;
 		font-weight: 700;
-		color: #888888;
+		color: var(--nicole-secondary);
 		letter-spacing: 0.08em;
 		display: block;
 		margin-bottom: 4px;
@@ -2545,13 +2549,13 @@ const pageDescription = isOfficeLocation
 	.sidebar-title {
 		font-size: 1.25rem;
 		font-weight: 700;
-		color: #ffffff;
+		color: var(--nicole-text);
 		margin: 0;
 	}
 
 	.sidebar-desc {
 		font-size: 0.875rem;
-		color: #9ca3af;
+		color: var(--nicole-secondary);
 		line-height: 1.6;
 		margin: 0 0 20px;
 	}
@@ -2574,7 +2578,7 @@ const pageDescription = isOfficeLocation
 		border: 1px solid var(--color-utility-blue-border) !important;
 		border-radius: var(--radius-sm);
 		text-decoration: none;
-		box-shadow: 0 4px 16px rgba(37, 99, 235, 0.22);
+		box-shadow: none;
 		transition: all 0.2s ease;
 		text-align: center;
 	}
@@ -2582,7 +2586,7 @@ const pageDescription = isOfficeLocation
 	.btn-sidebar-tel:hover {
 		background: linear-gradient(135deg, rgba(37, 99, 235, 0.44) 0%, rgba(30, 64, 175, 0.60) 100%) !important;
 		border-color: var(--color-utility-blue-border-hover) !important;
-		box-shadow: 0 6px 22px rgba(37, 99, 235, 0.45);
+		box-shadow: none;
 		transform: translateY(-1px);
 	}
 
@@ -2636,7 +2640,7 @@ const pageDescription = isOfficeLocation
 		font-weight: 700;
 		font-size: 0.875rem;
 		text-decoration: none;
-		box-shadow: 0 4px 16px rgba(16, 185, 129, 0.22);
+		box-shadow: none;
 		transition: all 0.2s ease;
 	}
 
@@ -2648,7 +2652,7 @@ const pageDescription = isOfficeLocation
 		background: linear-gradient(135deg, rgba(16, 185, 129, 0.38) 0%, rgba(5, 150, 105, 0.52) 100%) !important;
 		color: #ffffff !important;
 		border-color: var(--color-utility-green-border-hover) !important;
-		box-shadow: 0 6px 22px rgba(16, 185, 129, 0.45);
+		box-shadow: none;
 		transform: translateY(-1px);
 	}
 
@@ -2656,8 +2660,8 @@ const pageDescription = isOfficeLocation
 	.sidebar-office-notice {
 		margin-top: 16px;
 		padding: 12px 14px;
-		background: rgba(255, 255, 255, 0.03);
-		border: 1px dashed rgba(255, 255, 255, 0.12);
+		background: var(--nicole-surface);
+		border: 1px dashed var(--nicole-border);
 		border-radius: var(--radius-card, 4px);
 	}
 	.sidebar-office-notice__badge {
@@ -2665,13 +2669,13 @@ const pageDescription = isOfficeLocation
 		font-size: 10px;
 		font-weight: 700;
 		letter-spacing: 0.05em;
-		color: rgba(255, 255, 255, 0.6);
+		color: var(--nicole-secondary);
 		margin-bottom: 4px;
 	}
 	.sidebar-office-notice__text {
 		font-size: 11px;
 		line-height: 1.6;
-		color: rgba(255, 255, 255, 0.45);
+		color: var(--nicole-secondary);
 		margin: 0;
 	}
 
@@ -2684,8 +2688,8 @@ const pageDescription = isOfficeLocation
 	.sidebar-related-hub {
 		margin-top: 20px;
 		padding: 14px;
-		background: rgba(255, 255, 255, 0.03);
-		border: 1px dashed rgba(255, 255, 255, 0.15);
+		background: var(--nicole-surface);
+		border: 1px dashed var(--nicole-border);
 		border-radius: var(--radius-card, 4px);
 	}
 
@@ -2712,20 +2716,20 @@ const pageDescription = isOfficeLocation
 		font-size: 10px;
 		font-weight: 700;
 		letter-spacing: 0.05em;
-		color: rgba(255, 255, 255, 0.6);
+		color: var(--nicole-secondary);
 	}
 
 	.sidebar-related-hub__title {
 		font-size: 0.875rem;
 		font-weight: 700;
-		color: #ffffff;
+		color: var(--nicole-text);
 		margin: 0 0 6px;
 	}
 
 	.sidebar-related-hub__link {
 		font-size: 0.75rem;
 		font-weight: 600;
-		color: #38bdf8;
+		color: var(--nicole-link);
 		text-decoration: none;
 	}
 
@@ -2749,18 +2753,18 @@ const pageDescription = isOfficeLocation
 		font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
 		font-size: 0.875rem;
 		font-weight: 700;
-		color: #94a3b8;
+		color: var(--nicole-secondary);
 		background: transparent;
-		border: 1px solid rgba(255, 255, 255, 0.12);
+		border: 1px solid var(--nicole-border);
 		border-radius: var(--radius-sm);
 		text-decoration: none;
 		transition: all 0.2s ease;
 	}
 
 	.btn-view-all-loc:hover {
-		color: #ffffff;
-		border-color: rgba(255, 255, 255, 0.3);
-		background: rgba(255, 255, 255, 0.04);
+		color: var(--nicole-text);
+		border-color: var(--nicole-border-hover);
+		background: var(--nicole-surface);
 		transform: translateY(-1px);
 	}
 
@@ -3164,17 +3168,17 @@ const pageDescription = isOfficeLocation
 	.sidebar-workshop-notice {
 		margin-top: 14px;
 		padding-top: 12px;
-		border-top: 1px dashed rgba(255, 255, 255, 0.12);
+		border-top: 1px dashed var(--nicole-border);
 	}
 	.workshop-notice-text {
 		font-size: 0.75rem;
 		line-height: 1.6;
-		color: rgba(255, 255, 255, 0.65);
+		color: var(--nicole-secondary);
 		margin: 0;
 		letter-spacing: -0.01em;
 	}
 	.workshop-notice-link {
-		color: #ffffff;
+		color: var(--nicole-text);
 		text-decoration: underline;
 		text-underline-offset: 3px;
 		font-weight: 500;
@@ -3187,7 +3191,7 @@ const pageDescription = isOfficeLocation
 		margin-top: 8px;
 	}
 	.link-inline-workshop {
-		color: #ffffff;
+		color: var(--nicole-text);
 		text-decoration: underline;
 		text-underline-offset: 3px;
 		font-weight: 500;

@@ -109,7 +109,7 @@ const jsonLd = [
 			body:has(.news-editorial-page) #primary,
 			body:has(.news-editorial-page) .content-area,
 			body:has(.news-editorial-page) .ast-container {
-				background-color: #000000 !important;
+				background-color: var(--nicole-background) !important;
 				background-image: none !important;
 			}
 		</style>
@@ -264,8 +264,8 @@ const jsonLd = [
 	}
 
 	.news-editorial-page {
-		background: #000000;
-		color: #ffffff;
+		background: var(--nicole-background);
+		color: var(--nicole-text);
 		min-height: 100vh;
 		font-family: var(--font-body, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif);
 	}
@@ -395,8 +395,8 @@ const jsonLd = [
 	/* 2. フィルターバー */
 	.news-filter-section {
 		padding: 24px 0;
-		background: #000000;
-		border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+		background: var(--nicole-background);
+		border-bottom: 1px solid var(--nicole-border);
 	}
 
 	.news-filter-box {
@@ -413,30 +413,30 @@ const jsonLd = [
 		letter-spacing: 0.04em;
 		padding: 6px 14px;
 		background: transparent;
-		color: rgba(255, 255, 255, 0.6);
-		border: 1px solid rgba(255, 255, 255, 0.2);
+		color: var(--nicole-secondary);
+		border: 1px solid var(--nicole-border-hover);
 		border-radius: var(--radius-action, 9999px);
 		cursor: pointer;
 		transition: all 0.2s ease;
 	}
 
 	.news-filter-btn:hover {
-		color: #ffffff;
-		border-color: rgba(255, 255, 255, 0.5);
-		background: rgba(255, 255, 255, 0.05);
+		color: var(--nicole-text);
+		border-color: var(--nicole-border-hover);
+		background: var(--nicole-surface);
 	}
 
 	.news-filter-btn.is-active {
-		color: #000000;
-		background: #ffffff;
-		border-color: #ffffff;
+		color: var(--nicole-background);
+		background: var(--nicole-text);
+		border-color: var(--nicole-text);
 		font-weight: 600;
 	}
 
 	/* 3. リストセクション（トップページと同一の news-row 設計） */
 	.news-list-section {
 		padding: 40px 0 80px;
-		background: #000000;
+		background: var(--nicole-background);
 	}
 
 	.news-list-wrapper {
@@ -445,7 +445,7 @@ const jsonLd = [
 
 	.news-list__divider {
 		height: 1px;
-		background: rgba(255, 255, 255, 0.12);
+		background: var(--nicole-fill);
 	}
 
 	.news-item {
@@ -464,7 +464,7 @@ const jsonLd = [
 	}
 
 	.news-item__link:hover {
-		background: rgba(255, 255, 255, 0.04);
+		background: var(--nicole-surface);
 		padding-left: 20px;
 	}
 
@@ -479,7 +479,7 @@ const jsonLd = [
 		font-family: var(--font-helvetica);
 		font-size: 14px;
 		font-weight: 500;
-		color: rgba(255, 255, 255, 0.65);
+		color: var(--nicole-secondary);
 		letter-spacing: 0.04em;
 	}
 
@@ -489,9 +489,9 @@ const jsonLd = [
 		font-weight: 700;
 		letter-spacing: 0.1em;
 		padding: 3px 8px;
-		background: rgba(255, 255, 255, 0.1);
+		background: var(--nicole-fill);
 		border-radius: var(--radius-meta, 0);
-		color: #ffffff;
+		color: var(--nicole-text);
 		white-space: nowrap;
 	}
 
@@ -499,7 +499,7 @@ const jsonLd = [
 		font-family: inherit;
 		font-size: 16px;
 		font-weight: 500;
-		color: rgba(255, 255, 255, 0.92);
+		color: var(--nicole-text);
 		margin: 0;
 		line-height: 1.5;
 		transition: color 0.3s ease;
@@ -509,12 +509,12 @@ const jsonLd = [
 		display: inline-block;
 		font-size: 12px;
 		font-weight: 400;
-		color: rgba(255, 255, 255, 0.65);
+		color: var(--nicole-secondary);
 		white-space: nowrap;
 	}
 
 	.news-item__link:hover .news-item__title {
-		color: #ffffff;
+		color: var(--nicole-text);
 	}
 
 	.news-item__arrow {
@@ -527,7 +527,7 @@ const jsonLd = [
 	.news-item__arrow svg {
 		width: 18px;
 		height: 18px;
-		stroke: #ffffff;
+		stroke: var(--nicole-text);
 	}
 
 	.news-item__link:hover .news-item__arrow {
@@ -538,15 +538,15 @@ const jsonLd = [
 	.news-empty {
 		text-align: center;
 		padding: 60px 20px;
-		color: rgba(255, 255, 255, 0.5);
+		color: var(--nicole-secondary);
 		font-size: 15px;
 	}
 
 	/* 4. フッターCTA */
 	.news-footer-cta {
 		padding: 80px 0;
-		background: #08090c;
-		border-top: 1px solid rgba(255, 255, 255, 0.12);
+		background: var(--nicole-surface);
+		border-top: 1px solid var(--nicole-border);
 	}
 
 	.news-footer-cta__inner {
@@ -559,14 +559,14 @@ const jsonLd = [
 	.news-footer-cta__title {
 		font-size: clamp(22px, 3vw, 28px);
 		font-weight: 700;
-		color: #ffffff;
+		color: var(--nicole-text);
 		margin: 0 0 16px;
 		letter-spacing: 0.02em;
 	}
 
 	.news-footer-cta__desc {
 		font-size: 15px;
-		color: rgba(255, 255, 255, 0.65);
+		color: var(--nicole-secondary);
 		line-height: 1.8;
 		max-width: 680px;
 		margin: 0 0 36px;
@@ -584,8 +584,8 @@ const jsonLd = [
 		align-items: center;
 		justify-content: center;
 		padding: 14px 32px;
-		background: #ffffff;
-		color: #000000;
+		background: var(--nicole-text);
+		color: var(--nicole-background);
 		font-size: 14px;
 		font-weight: 600;
 		letter-spacing: 0.06em;
@@ -595,7 +595,7 @@ const jsonLd = [
 	}
 
 	.btn-cta-primary:hover {
-		background: rgba(255, 255, 255, 0.85);
+		background: var(--nicole-text);
 		transform: translateY(-1px);
 	}
 
@@ -605,8 +605,8 @@ const jsonLd = [
 		justify-content: center;
 		padding: 14px 32px;
 		background: transparent;
-		color: #ffffff;
-		border: 1px solid rgba(255, 255, 255, 0.3);
+		color: var(--nicole-text);
+		border: 1px solid var(--nicole-border-hover);
 		font-size: 14px;
 		font-weight: 500;
 		letter-spacing: 0.06em;
@@ -616,8 +616,8 @@ const jsonLd = [
 	}
 
 	.btn-cta-outline:hover {
-		border-color: #ffffff;
-		background: rgba(255, 255, 255, 0.08);
+		border-color: var(--nicole-text);
+		background: var(--nicole-fill);
 	}
 
 	/* レスポンシブ (タブレット・スマホ) */

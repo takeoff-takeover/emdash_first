@@ -46,14 +46,14 @@ const modalDescription = (node.modal_description || "").trim();
 
 const align = node.align || "center";
 const rawStyle = node.style || node.theme || "secondary";
-// 旧スタイル名からの安全な後方互換マッピング（公式3タイプへ統合）
-const styleType =
-	rawStyle === "bezel" || rawStyle === "accent-c" || rawStyle === "accent-a" || rawStyle === "brand"
-		? "primary"
-		: rawStyle === "accent-b" || rawStyle === "dark-red"
-			? "border-red"
-			: rawStyle;
-const customColor = (node.custom_color || "").trim();
+// CTAは赤塗り・グレー・赤枠の3種類。旧スタイル名は近い種類へ読み替える
+const PRIMARY_STYLES = ["primary", "bezel", "accent-a", "accent-c", "brand"];
+const BORDER_RED_STYLES = ["border-red", "accent-b", "dark-red"];
+const styleType = PRIMARY_STYLES.includes(rawStyle)
+	? "primary"
+	: BORDER_RED_STYLES.includes(rawStyle)
+		? "border-red"
+		: "secondary";
 const showArrow = node.has_arrow !== "false" && node.has_arrow !== false;
 
 // リンクの開き方の判定
@@ -65,14 +65,6 @@ if (node.target_blank === "blank") {
 } else {
 	// auto
 	isTargetBlank = url.startsWith("http") && !url.includes("nicole.co.jp") && !url.includes("localhost");
-}
-
-// カスタム色・プリセット色のインラインスタイル
-let customInlineStyle = "";
-if (styleType === "custom" && customColor) {
-	customInlineStyle = `background: ${customColor}; border-color: ${customColor}; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3); color: #ffffff !important;`;
-} else if (styleType === "blue") {
-	customInlineStyle = "background: #0066b1; border-color: #0066b1; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3); color: #ffffff !important;";
 }
 ---
 
@@ -86,7 +78,6 @@ if (styleType === "custom" && customColor) {
 			<button
 				type="button"
 				class={`cms-cta-btn cms-cta-btn--${styleType} ${align === "full" ? "cms-cta-btn--full" : ""}`}
-				style={customInlineStyle || undefined}
 				data-quick-lead-trigger
 				data-modal-title={modalTitle || undefined}
 				data-modal-description={modalDescription || undefined}
@@ -105,7 +96,6 @@ if (styleType === "custom" && customColor) {
 			<a
 				href={url}
 				class={`cms-cta-btn cms-cta-btn--${styleType} ${align === "full" ? "cms-cta-btn--full" : ""}`}
-				style={customInlineStyle || undefined}
 				target={isTargetBlank ? "_blank" : undefined}
 				rel={isTargetBlank ? "noopener noreferrer" : undefined}
 			>
@@ -225,134 +215,38 @@ if (styleType === "custom" && customColor) {
 		border-radius: var(--radius-action, 9999px);
 	}
 
-	/* スタイル1：アクセントレッド / ブランド（ネオン発光感を完全排除し、落ち着いた高級マット陰影に - パターンA） */
-	.cms-cta-btn--primary,
-	.cms-cta-btn--brand,
-	.cms-cta-btn--accent-a {
-		background: #b81424;
+	/* 赤塗り：最重要の導線 */
+	.cms-cta-btn--primary {
+		background: var(--color-accent-red);
 		color: #ffffff !important;
-		border: 1px solid rgba(255, 255, 255, 0.15);
-		box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+		border: 1px solid var(--color-accent-red);
 	}
-	.cms-cta-btn--primary:hover,
-	.cms-cta-btn--brand:hover,
-	.cms-cta-btn--accent-a:hover {
-		background: #9f111f;
+	.cms-cta-btn--primary:hover {
+		background: var(--color-accent-red-hover);
+		border-color: var(--color-accent-red-hover);
 		transform: translateY(-2px);
-		box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
-		color: #ffffff !important;
 	}
 
-	/* パターンB：ダークシャシー＆クリムゾンボーダー */
-	.cms-cta-btn--border-red,
-	.cms-cta-btn--dark-red,
-	.cms-cta-btn--accent-b {
+	/* 赤枠：赤塗りに次ぐ重要な導線 */
+	.cms-cta-btn--border-red {
 		background: #14151a;
 		color: #ffffff !important;
-		border: 1.5px solid #e11d48;
-		box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+		border: 1.5px solid var(--color-accent-red-bright);
 	}
-	.cms-cta-btn--border-red:hover,
-	.cms-cta-btn--dark-red:hover,
-	.cms-cta-btn--accent-b:hover {
+	.cms-cta-btn--border-red:hover {
 		background: #881326;
-		border-color: #ff3366;
 		transform: translateY(-2px);
-		box-shadow: 0 4px 14px rgba(0, 0, 0, 0.6);
-		color: #ffffff !important;
 	}
 
-	/* パターンC：サテンマット・クリムゾン（立体感オフ・薄型仕様） */
-	.cms-cta-btn--bezel,
-	.cms-cta-btn--accent-c {
-		background: #ad1428;
-		color: #ffffff !important;
-		border: 1px solid rgba(255, 255, 255, 0.14);
-		box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 2px 5px rgba(0, 0, 0, 0.35);
-	}
-	.cms-cta-btn--bezel:hover,
-	.cms-cta-btn--accent-c:hover {
-		background: #be1830;
-		border-color: rgba(255, 255, 255, 0.25);
-		transform: translateY(-1px);
-		box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 4px 10px rgba(0, 0, 0, 0.45);
-		color: #ffffff !important;
-	}
-
-	/* スタイル1.5：ブランドブルー */
-	.cms-cta-btn--blue {
-		background: #0066b1;
-		color: #ffffff !important;
-		border: 1px solid #0066b1;
-		box-shadow: 0 4px 20px rgba(0, 102, 177, 0.35);
-	}
-	.cms-cta-btn--blue:hover {
-		background: #004d85;
-		transform: translateY(-2px);
-		box-shadow: 0 8px 28px rgba(0, 102, 177, 0.5);
-		color: #ffffff !important;
-	}
-
-	/* スタイル2：シックグレー（基本色） */
+	/* グレー：通常の導線（初期値） */
 	.cms-cta-btn--secondary {
 		background: #2c2e35;
 		color: #ffffff !important;
 		border: 1px solid rgba(255, 255, 255, 0.2);
-		box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
 	}
 	.cms-cta-btn--secondary:hover {
 		background: #383b44;
 		border-color: rgba(255, 255, 255, 0.35);
-		transform: translateY(-2px);
-		box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
-		color: #ffffff !important;
-	}
-
-	/* スタイル2.5：シックブラック */
-	.cms-cta-btn--black {
-		background: #111216;
-		color: #ffffff !important;
-		border: 1px solid rgba(255, 255, 255, 0.18);
-		box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
-	}
-	.cms-cta-btn--black:hover {
-		background: #1d1e24;
-		border-color: rgba(255, 255, 255, 0.3);
-		transform: translateY(-2px);
-		color: #ffffff !important;
-	}
-
-	/* スタイル3：アウトライン */
-	.cms-cta-btn--outline {
-		background: transparent;
-		color: #ffffff !important;
-		border: 1px solid rgba(255, 255, 255, 0.3);
-	}
-	.cms-cta-btn--outline:hover {
-		background: rgba(255, 255, 255, 0.1);
-		border-color: #ffffff;
-		transform: translateY(-2px);
-		color: #ffffff !important;
-	}
-
-	/* スタイル4：ピュアホワイト */
-	.cms-cta-btn--white {
-		background: #ffffff;
-		color: #0b0d12 !important;
-		border: 1px solid #ffffff;
-		box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
-	}
-	.cms-cta-btn--white:hover {
-		background: #e8e8ec;
-		border-color: #e8e8ec;
-		transform: translateY(-2px);
-		box-shadow: 0 8px 28px rgba(0, 0, 0, 0.35);
-		color: #0b0d12 !important;
-	}
-
-	/* スタイル5：カスタム */
-	.cms-cta-btn--custom:hover {
-		filter: brightness(1.1);
 		transform: translateY(-2px);
 	}
 

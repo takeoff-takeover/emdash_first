@@ -1,14 +1,69 @@
 ---
 // src/pages/design-system.astro
 // Nicole Group Luxury Design System & Component Guidelines (Internal Master / 開発環境専用)
+import SiteColorMode from "../components/SiteColorMode.astro";
+import ConnectModeToggle from "../components/ConnectModeToggle.astro";
+import ConnectThemeComparison from "../components/ConnectThemeComparison.astro";
+import CTABlock from "../components/blocks/CTABlock.astro";
+import TableBlock from "../components/blocks/TableBlock.astro";
+
+const paletteRoles = [
+	{ label: "ページ背景", token: "--nicole-background" },
+	{ label: "カードの背景", token: "--nicole-surface" },
+	{ label: "ボタン・バッジの背景", token: "--nicole-fill" },
+	{ label: "本文・見出し", token: "--nicole-text" },
+	{ label: "補足文字", token: "--nicole-secondary" },
+	{ label: "枠線・区切り線", token: "--nicole-border" },
+	{ label: "強調する枠線", token: "--nicole-border-hover" },
+	{ label: "リンク・フォーカス", token: "--nicole-link" },
+	{ label: "選択状態の強調", token: "--nicole-current" },
+	{ label: "主要ボタンの背景", token: "--color-brand" },
+	{ label: "赤（塗り）", token: "--color-accent-red" },
+	{ label: "赤（塗りのホバー）", token: "--color-accent-red-hover" },
+	{ label: "赤枠の線", token: "--nicole-red-outline-border" },
+	{ label: "電話ボタンの青", token: "--nicole-phone-text" },
+	{ label: "地図ボタンの緑", token: "--nicole-route-text" },
+];
+const paletteModes = [{ mode: "light", title: "昼間" }, { mode: "dark", title: "ナイト" }];
+const buttonVariants = [
+	{ variant: "brand", label: "主要ボタン" },
+	{ variant: "secondary", label: "補助ボタン" },
+	{ variant: "tel", label: "電話", href: "tel:0445413011" },
+	{ variant: "route", label: "地図", href: "https://maps.google.com", external: true },
+	{ variant: "disabled", label: "選択不可" },
+];
+
+const ctaVariants = [
+	{ style: "primary", label: "商談予約", name: "赤塗り", usage: "最重要。1画面に1つまで" },
+	{ style: "border-red", label: "店舗へ相談", name: "赤枠", usage: "赤塗りに次ぐ重要な導線" },
+	{ style: "secondary", label: "在庫一覧", name: "グレー", usage: "通常の導線。迷ったらこれ" },
+];
+const shadowLevels = [
+	{ level: "none", name: "影なし", usage: "カード、ボタン、表、写真" },
+	{ level: "hover", name: "ホバー", usage: "押せるカードに重ねた時だけ" },
+	{ level: "overlay", name: "浮く要素", usage: "メニュー、モーダル、固定ナビ" },
+];
+
+const tableSample = {
+	_type: "table",
+	headers: ["拠点正式名称", "取り扱いブランド", "所在地エリア", "営業時間", "施設種別"],
+	rows: [
+		{ cells: ["Nicole BMW 本社（川崎）", "BMW", "神奈川県川崎市幸区", "10:00 〜 18:00", "新車ショールーム"] },
+		{ cells: ["Nicole BMW Service Centre", "BMW", "神奈川県川崎市幸区", "09:30 〜 18:00", "指定サービス工場"] },
+		{ cells: ["MINI 新百合ヶ丘", "MINI", "神奈川県川崎市麻生区", "10:00 〜 18:00", "新車ショールーム"] },
+		{ cells: ["ニコル・レーシング・ジャパン 川崎本社", "Nicole", "神奈川県川崎市幸区", "09:00 〜 18:00", "本社・統括オフィス"] },
+	],
+};
+
 if (!import.meta.env.DEV) {
 	return new Response(null, { status: 404 });
 }
 ---
 
 <!DOCTYPE html>
-<html lang="ja">
+<html lang="ja" class="ds-root" data-connect-theme>
 <head>
+	<SiteColorMode />
 	<meta charset="UTF-8" />
 	<meta name="viewport" content="width=device-width, initial-scale=1.0" />
 	<meta name="format-detection" content="telephone=no" />
@@ -34,17 +89,15 @@ if (!import.meta.env.DEV) {
 				<span class="ds-badge-spec">DESIGN SYSTEM v2.0</span>
 			</div>
 			<nav class="ds-nav__menu">
-				<a href="#principles" class="ds-menu-item">Principles</a>
-				<a href="#colors" class="ds-menu-item">Color Palette</a>
-				<a href="#typography" class="ds-menu-item">Typography</a>
-				<a href="#spacing" class="ds-menu-item">Spacing & Radii</a>
-				<a href="#components" class="ds-menu-item">Components</a>
-				<a href="#rules" class="ds-menu-item">Rules</a>
+				<a href="#principles" class="ds-menu-item">設計思想</a>
+				<a href="#colors" class="ds-menu-item">配色</a>
+				<a href="#typography" class="ds-menu-item">文字</a>
+				<a href="#spacing" class="ds-menu-item">余白と角丸</a>
+				<a href="#components" class="ds-menu-item">部品</a>
+				<a href="#connect-compare" class="ds-menu-item">昼夜比較</a>
+				<a href="#rules" class="ds-menu-item">ルール</a>
 			</nav>
-			<div class="ds-nav__status">
-				<span class="ds-status-dot"></span>
-				<span class="ds-status-text">INTERNAL SPEC</span>
-			</div>
+			<ConnectModeToggle />
 		</div>
 	</header>
 
@@ -52,11 +105,10 @@ if (!import.meta.env.DEV) {
 		<!-- ヒーローセクション -->
 		<section class="ds-hero">
 			<div class="ds-container">
-				<div class="ds-hero__eyebrow">NICOLE GROUP EDITORIAL SPECIFICATION</div>
-				<h1 class="ds-hero__title">The Aesthetics of Precision.</h1>
+				<h1 class="ds-hero__title">デザインシステム</h1>
 				<p class="ds-hero__lead">
-					妥協なきクラフトマンシップと洗練された品格をWeb上で再現するための公式デザインガイドライン。<br class="pc-only" />
-					漆黒のキャンバス、研ぎ澄まされたモノトーン階調、勝負所の赤、そしてOS連携のための機能色（青・緑）の運用規約を体系化しています。
+					ニコル・グループ公式サイトの配色・文字・余白・部品の基準をまとめた社内向けガイドです。<br class="pc-only" />
+					全ページで昼間モードとナイトモードに対応し、モノトーン、勝負所の赤、OS連携の機能色（青・緑）を使い分けます。
 				</p>
 			</div>
 		</section>
@@ -65,35 +117,30 @@ if (!import.meta.env.DEV) {
 		<section id="principles" class="ds-section">
 			<div class="ds-container">
 				<div class="ds-section-intro">
-					<span class="ds-section-num">01 / PRINCIPLES</span>
 					<h2 class="ds-section-heading">基本設計思想</h2>
 					<p class="ds-section-lead">すべての画面・コンポーネントが共有すべき絶対的な判断基準です。</p>
 				</div>
 
 				<div class="ds-principles-grid">
 					<div class="ds-principle-card">
-						<span class="ds-principle-index">01</span>
 						<h3 class="ds-principle-title">モノトーンの品格</h3>
 						<p class="ds-principle-body">
-							Nicole Groupが扱う世界最高峰ブランドの威厳を支えるため、余計な多色使いや派手な装飾グラデーションを排除。黒・白・グレーの緻密な階調のみで奥行きを表現します。
+							黒・白・グレーの階調で奥行きを表現し、多色使いや派手なグラデーションは使いません。昼間は白、ナイトは黒を基調とし、背景と文字の色は必ずセットで切り替えます。
 						</p>
 					</div>
 					<div class="ds-principle-card">
-						<span class="ds-principle-index">02</span>
 						<h3 class="ds-principle-title">勝負所の赤（限定運用）</h3>
 						<p class="ds-principle-body">
 							アクセントレッド（<code>var(--color-accent-red)</code>）は、最重要CTAや成約ハイライトにのみ限定。日常的なテキストや汎用装飾に赤色を散らさず、視線誘導の決定打として機能させます。
 						</p>
 					</div>
 					<div class="ds-principle-card">
-						<span class="ds-principle-index">03</span>
 						<h3 class="ds-principle-title">機能連携色（青・緑の限定認可）</h3>
 						<p class="ds-principle-body">
 							OSやハードウェアと直接連携する「電話発信（青）」および「地図ルート案内（緑）」に限り、即時認知のための機能色（Utility Color）としての使用を公式に認可・規定しています。
 						</p>
 					</div>
 					<div class="ds-principle-card">
-						<span class="ds-principle-index">04</span>
 						<h3 class="ds-principle-title">トークン強制（マジックナンバー禁止）</h3>
 						<p class="ds-principle-body">
 							制作者によって見た目が揺らぐことを防ぐため、ピクセル直書き数値を禁じ、定義済みのCSSデザイントークン変数（<code>var(--spacing-*)</code>等）のみを用いて実装します。
@@ -107,165 +154,33 @@ if (!import.meta.env.DEV) {
 		<section id="colors" class="ds-section">
 			<div class="ds-container">
 				<div class="ds-section-intro">
-					<span class="ds-section-num">02 / COLOR PALETTE</span>
 					<h2 class="ds-section-heading">カラーパレット体系</h2>
-					<p class="ds-section-lead">
-						深淵な漆黒をベースとした高級感あふれる階調。カードをクリックするとCSS変数名を即座にコピーできます。
-					</p>
+					<p class="ds-section-lead">同じ役割の色を昼間とナイトモードで横並びに比較できます。色見本を押すとCSS変数をコピーできます。</p>
 				</div>
 
-				<!-- 背景・サーフェス -->
-				<div class="ds-color-group">
-					<h3 class="ds-group-title">Base Surfaces & Backgrounds（背景・面）</h3>
-					<div class="ds-swatches-grid">
-						<div class="ds-swatch" data-copy="var(--color-bg)">
-							<div class="ds-swatch__preview" style="background-color: var(--color-bg); border: 1px solid var(--color-border-strong);"></div>
-							<div class="ds-swatch__meta">
-								<div class="ds-swatch__name">Canvas Background（漆黒）</div>
-								<div class="ds-swatch__token">--color-bg</div>
-								<div class="ds-swatch__hex">#000000</div>
-							</div>
-						</div>
-						<div class="ds-swatch" data-copy="#08090b">
-							<div class="ds-swatch__preview" style="background-color: #08090b; border: 1px solid var(--color-border);"></div>
-							<div class="ds-swatch__meta">
-								<div class="ds-swatch__name">Alternate Section Band</div>
-								<div class="ds-swatch__token">交互セクション帯</div>
-								<div class="ds-swatch__hex">#08090b</div>
-							</div>
-						</div>
-						<div class="ds-swatch" data-copy="var(--color-surface)">
-							<div class="ds-swatch__preview" style="background-color: var(--color-surface); border: 1px solid var(--color-border);"></div>
-							<div class="ds-swatch__meta">
-								<div class="ds-swatch__name">Card Surface</div>
-								<div class="ds-swatch__token">--color-surface</div>
-								<div class="ds-swatch__hex">#141418</div>
-							</div>
-						</div>
-						<div class="ds-swatch" data-copy="var(--color-fill)">
-							<div class="ds-swatch__preview" style="background-color: var(--color-fill);"></div>
-							<div class="ds-swatch__meta">
-								<div class="ds-swatch__name">Fill / Sub-Button</div>
-								<div class="ds-swatch__token">--color-fill</div>
-								<div class="ds-swatch__hex">#1e1e24</div>
-							</div>
-						</div>
-						<div class="ds-swatch" data-copy="var(--color-fill-strong)">
-							<div class="ds-swatch__preview" style="background-color: var(--color-fill-strong);"></div>
-							<div class="ds-swatch__meta">
-								<div class="ds-swatch__name">Hover Active Fill</div>
-								<div class="ds-swatch__token">--color-fill-strong</div>
-								<div class="ds-swatch__hex">#2a2a32</div>
-							</div>
-						</div>
-					</div>
-				</div>
-
-				<!-- テキスト・境界線 -->
-				<div class="ds-color-group">
-					<h3 class="ds-group-title">Typography & Borders（テキスト・境界線）</h3>
-					<div class="ds-swatches-grid">
-						<div class="ds-swatch" data-copy="var(--color-text)">
-							<div class="ds-swatch__preview" style="background-color: var(--color-text);"></div>
-							<div class="ds-swatch__meta">
-								<div class="ds-swatch__name">Text Primary</div>
-								<div class="ds-swatch__token">--color-text</div>
-								<div class="ds-swatch__hex">#f4f4f6</div>
-							</div>
-						</div>
-						<div class="ds-swatch" data-copy="var(--color-text-secondary)">
-							<div class="ds-swatch__preview" style="background-color: var(--color-text-secondary);"></div>
-							<div class="ds-swatch__meta">
-								<div class="ds-swatch__name">Text Secondary</div>
-								<div class="ds-swatch__token">--color-text-secondary</div>
-								<div class="ds-swatch__hex">#a0a0aa</div>
-							</div>
-						</div>
-						<div class="ds-swatch" data-copy="var(--color-muted)">
-							<div class="ds-swatch__preview" style="background-color: var(--color-muted);"></div>
-							<div class="ds-swatch__meta">
-								<div class="ds-swatch__name">Text Muted</div>
-								<div class="ds-swatch__token">--color-muted</div>
-								<div class="ds-swatch__hex">#71717a</div>
-							</div>
-						</div>
-						<div class="ds-swatch" data-copy="var(--color-border)">
-							<div class="ds-swatch__preview" style="background-color: var(--color-border);"></div>
-							<div class="ds-swatch__meta">
-								<div class="ds-swatch__name">Dividers & Rails</div>
-								<div class="ds-swatch__token">--color-border</div>
-								<div class="ds-swatch__hex">#222228</div>
-							</div>
-						</div>
-					</div>
-				</div>
-
-				<!-- ブランド＆アクセントレッド -->
-				<div class="ds-color-group">
-					<h3 class="ds-group-title">Brand Accents & Strategic Highlight（ブランド＆勝負所の赤）</h3>
-					<div class="ds-swatches-grid">
-						<div class="ds-swatch" data-copy="var(--color-brand)">
-							<div class="ds-swatch__preview" style="background-color: var(--color-brand);"></div>
-							<div class="ds-swatch__meta">
-								<div class="ds-swatch__name">Platinum Brand</div>
-								<div class="ds-swatch__token">--color-brand</div>
-								<div class="ds-swatch__hex">#ffffff</div>
-							</div>
-						</div>
-						<div class="ds-swatch" data-copy="var(--color-brand-hover)">
-							<div class="ds-swatch__preview" style="background-color: var(--color-brand-hover);"></div>
-							<div class="ds-swatch__meta">
-								<div class="ds-swatch__name">Brand Hover</div>
-								<div class="ds-swatch__token">--color-brand-hover</div>
-								<div class="ds-swatch__hex">#e4e4e7</div>
-							</div>
-						</div>
-						<div class="ds-swatch ds-swatch--accent" data-copy="var(--color-accent-red)">
-							<div class="ds-swatch__preview" style="background-color: var(--color-accent-red); border: 1px solid rgba(255, 255, 255, 0.18);"></div>
-							<div class="ds-swatch__meta">
-								<div class="ds-swatch__name">Strategic Accent Red ★</div>
-								<div class="ds-swatch__token">--color-accent-red</div>
-								<div class="ds-swatch__hex">#e11d48 (最重要CTA専用)</div>
-							</div>
-						</div>
-						<div class="ds-swatch" data-copy="var(--color-accent-red-hover)">
-							<div class="ds-swatch__preview" style="background-color: var(--color-accent-red-hover);"></div>
-							<div class="ds-swatch__meta">
-								<div class="ds-swatch__name">Accent Red Hover</div>
-								<div class="ds-swatch__token">--color-accent-red-hover</div>
-								<div class="ds-swatch__hex">#be123c</div>
-							</div>
-						</div>
-					</div>
-				</div>
-
-				<!-- 機能アクション色（青・緑） -->
-				<div class="ds-color-group">
-					<h3 class="ds-group-title">Utility Action Colors（OS・ハード連携専用の機能色）</h3>
-					<p class="ds-group-caption">装飾目的の使用を禁止し、タップで即時発信・地図起動する機能ボタンに限定して適用します。</p>
-					<div class="ds-swatches-grid">
-						<div class="ds-swatch ds-swatch--utility-blue" data-copy="var(--color-utility-blue)">
-							<div class="ds-swatch__preview" style="background-color: var(--color-utility-blue-bg); border: 1px solid var(--color-utility-blue-border);">
-								<div class="ds-swatch-center-icon" style="color: var(--color-utility-blue);">📞 TEL ACTION</div>
-							</div>
-							<div class="ds-swatch__meta">
-								<div class="ds-swatch__name">Utility Blue (電話発信専用)</div>
-								<div class="ds-swatch__token">--color-utility-blue</div>
-								<div class="ds-swatch__hex">#60a5fa (rgba 8% bg)</div>
-							</div>
-						</div>
-						<div class="ds-swatch ds-swatch--utility-green" data-copy="var(--color-utility-green)">
-							<div class="ds-swatch__preview" style="background-color: var(--color-utility-green-bg); border: 1px solid var(--color-utility-green-border);">
-								<div class="ds-swatch-center-icon" style="color: var(--color-utility-green);">📍 MAP ROUTE</div>
-							</div>
-							<div class="ds-swatch__meta">
-								<div class="ds-swatch__name">Utility Green (ルート案内専用)</div>
-								<div class="ds-swatch__token">--color-utility-green</div>
-								<div class="ds-swatch__hex">#34d399 (rgba 10% bg)</div>
-							</div>
-						</div>
-					</div>
-				</div>
+				<table class="ds-palette-compare" aria-label="昼夜のカラーパレット比較">
+					<thead>
+						<tr>
+							<th scope="col">役割</th>
+							{paletteModes.map(({ title }) => <th scope="col">{title}</th>)}
+						</tr>
+					</thead>
+					<tbody>
+						{paletteRoles.map(({ label, token }) => (
+							<tr>
+								<th scope="row">{label}</th>
+								{paletteModes.map(({ mode, title }) => (
+									<td data-connect-theme data-connect-mode={mode}>
+										<button type="button" class="ds-palette-swatch" data-copy={`var(${token})`} aria-label={`${title}の${label}のCSS変数をコピー`}>
+											<span class="ds-palette-swatch__color" style={`background-color: var(${token})`} aria-hidden="true"></span>
+											<span class="ds-palette-swatch__value"></span>
+										</button>
+									</td>
+								))}
+							</tr>
+						))}
+					</tbody>
+				</table>
 			</div>
 		</section>
 
@@ -273,10 +188,9 @@ if (!import.meta.env.DEV) {
 		<section id="typography" class="ds-section">
 			<div class="ds-container">
 				<div class="ds-section-intro">
-					<span class="ds-section-num">03 / TYPOGRAPHY</span>
 					<h2 class="ds-section-heading">タイポグラフィ体系</h2>
 					<p class="ds-section-lead">
-						欧文は <strong>Helvetica Neue / Helvetica</strong>（ヘルベチカ）を基調とし、和文には洗練されたモダンゴシック（Mac/iOS: <strong>ヒラギノ角ゴ ProN</strong>、Windows: <strong>游ゴシック</strong>）を調和。コード・メタラベルを含めすべての欧文要素に Helvetica を適用。
+						欧文は <strong>Helvetica Neue / Helvetica</strong>（ヘルベチカ）を基調とし、和文にはシステムゴシック（Mac/iOS: <strong>ヒラギノ角ゴ ProN</strong>、Windows: <strong>游ゴシック</strong>）を調和。コード・メタラベルを含めすべての欧文要素に Helvetica を適用。
 					</p>
 
 					<!-- 和文・欧文フォント詳細仕様カード -->
@@ -322,7 +236,7 @@ if (!import.meta.env.DEV) {
 							<div class="ds-type-card__specs">Weight: 600 / Line-height: 1.3 / Tracking: -0.02em</div>
 						</div>
 						<div class="ds-type-card__render ds-render-3xl">
-							妥協なきクラフトマンシップ
+							正規ディーラーの整備体制
 						</div>
 					</div>
 
@@ -335,7 +249,7 @@ if (!import.meta.env.DEV) {
 							<div class="ds-type-card__specs">Weight: 600 / Line-height: 1.3</div>
 						</div>
 						<div class="ds-type-card__render ds-render-2xl">
-							正規ディーラー認定サービス工場の誇り
+							認定サービス工場の点検メニュー
 						</div>
 					</div>
 
@@ -361,7 +275,7 @@ if (!import.meta.env.DEV) {
 							<div class="ds-type-card__specs">Weight: 400 / Line-height: 1.7</div>
 						</div>
 						<div class="ds-type-card__render ds-render-lg">
-							ニコル・グループは、1977年の創業以来、日本のプレミアムカー市場において卓越したサービスと歓びを提供し続けています。
+							ニコル・グループは、1977年の創業以来、BMW、MINI、ロールス・ロイス、フェラーリの正規ディーラーを運営しています。
 						</div>
 					</div>
 
@@ -371,7 +285,7 @@ if (!import.meta.env.DEV) {
 							<div class="ds-type-card__badge">BODY BASE</div>
 							<div class="ds-type-card__val">16px (1.0rem)</div>
 							<div class="ds-type-card__token">--font-size-base</div>
-							<div class="ds-type-card__specs">Weight: 400 / Line-height: 1.6 / Color: #f4f4f6</div>
+							<div class="ds-type-card__specs">Weight: 400 / Line-height: 1.6 / Color: var(--nicole-text)</div>
 						</div>
 						<div class="ds-type-card__render ds-render-base">
 							長文記事やスペック詳細文など、サイト全体の標準テキストとして適用されます。適度な行間を確保することで、長時間の読書でも疲れにくいコントラストと視認性を実現しています。
@@ -384,7 +298,7 @@ if (!import.meta.env.DEV) {
 							<div class="ds-type-card__badge">SECONDARY</div>
 							<div class="ds-type-card__val">14px (0.875rem)</div>
 							<div class="ds-type-card__token">--font-size-sm</div>
-							<div class="ds-type-card__specs">Weight: 400 / Line-height: 1.5 / Color: #a0a0aa</div>
+							<div class="ds-type-card__specs">Weight: 400 / Line-height: 1.5 / Color: var(--nicole-secondary)</div>
 						</div>
 						<div class="ds-type-card__render ds-render-sm">
 							補足情報、ボタンテキスト、メタデータ、公開日、執筆者バイラインなどに使用します。
@@ -411,7 +325,6 @@ if (!import.meta.env.DEV) {
 		<section id="spacing" class="ds-section">
 			<div class="ds-container">
 				<div class="ds-section-intro">
-					<span class="ds-section-num">04 / SPACING & RADII</span>
 					<h2 class="ds-section-heading">角丸の役割分担原則と余白スケール</h2>
 					<p class="ds-section-lead">
 						「押せるボタン」と「静的メタ情報」「読むカード」を角丸（Border Radius）の3区分で明確に分離し、アフォーダンスを直感的に伝えます。
@@ -521,116 +434,101 @@ if (!import.meta.env.DEV) {
 		<section id="components" class="ds-section">
 			<div class="ds-container">
 				<div class="ds-section-intro">
-					<span class="ds-section-num">05 / UI COMPONENTS</span>
 					<h2 class="ds-section-heading">共通UIコンポーネント実物展示</h2>
 					<p class="ds-section-lead">実サイトで運用されている完成形コンポーネントの挙動とスタイルです。</p>
 				</div>
 
-				<!-- ボタン -->
+				<!-- CTA -->
 				<div class="ds-comp-block">
-					<h3 class="ds-group-title">ボタン体系（Button Variants）</h3>
-					<div class="ds-buttons-row">
-						<button type="button" class="ds-btn-ui ds-btn-ui--brand">
-							Platinum Primary
-						</button>
-						<button type="button" class="ds-btn-ui ds-btn-ui--secondary">
-							Secondary Fill
-						</button>
-						<button type="button" class="ds-btn-ui ds-btn-ui--accent-b">
-							★ Crimson Chassis (Style B)
-						</button>
-						<button type="button" class="ds-btn-ui ds-btn-ui--accent-c">
-							★ Satin Crimson (Style C)
-						</button>
-						<a href="tel:0445413011" class="ds-btn-ui ds-btn-ui--tel">
-							📞 044-541-3011 (Utility Blue)
-						</a>
-						<a href="https://maps.google.com" target="_blank" rel="noopener noreferrer" class="ds-btn-ui ds-btn-ui--route">
-							📍 ルート案内 (Utility Green)
-						</a>
-						<button type="button" class="ds-btn-ui ds-btn-ui--outline">
-							Outline Minimal
-						</button>
-						<button type="button" class="ds-btn-ui ds-btn-ui--disabled" disabled>
-							Disabled
-						</button>
-					</div>
+					<h3 class="ds-group-title" id="cta-heading">CTAボタンは3種類</h3>
+					<p class="ds-table-lead">記事で使うCTAブロックの実物です。色と影は共通トークンで管理し、ボタンには影を付けません。</p>
+					<table class="ds-button-compare" aria-labelledby="cta-heading">
+						<thead>
+							<tr>{paletteModes.map(({ title }) => <th scope="col">{title}モード</th>)}</tr>
+						</thead>
+						<tbody>
+							{ctaVariants.map(({ style, label, name, usage }) => (
+								<tr>
+									{paletteModes.map(({ mode }) => (
+										<td data-connect-theme data-connect-mode={mode}>
+											<CTABlock node={{ _type: "cta", style, label, url: "#cta-heading", has_arrow: false }} />
+											<p class="ds-sample-note"><strong>{name}</strong>{usage}</p>
+										</td>
+									))}
+								</tr>
+							))}
+						</tbody>
+					</table>
 				</div>
 
-				<!-- 公式採用アクセントレッド 2大スタイル（B & C） -->
-				<div class="ds-comp-block ds-comp-block--highlight" id="red-patterns">
-					<div class="ds-pattern-header">
-						<div class="ds-pattern-badge-wrap">
-							<span class="ds-pattern-badge" style="background: #e11d48;">OFFICIAL SPECIFICATION</span>
-							<span class="ds-pattern-status">公式採用仕様（発光・ボケ感の完全排除）</span>
-						</div>
-						<h3 class="ds-group-title" style="margin: 0.5rem 0 0.25rem 0; font-size: 1.15rem;">アクセントレッド公式仕様：Style B ＆ Style C</h3>
-						<p class="ds-pattern-desc">「光る赤・ボケ感」を完全に廃止し、Nicoleグループの品格あるモノトーン世界観に調和する公式赤色ボタンです。目的や配置箇所に応じて使い分けられます。</p>
-					</div>
+				<!-- 影 -->
+				<div class="ds-comp-block">
+					<h3 class="ds-group-title" id="shadow-heading">影は3段階</h3>
+					<p class="ds-table-lead">通常は枠線と面の色で区別し、影は「押せる」「浮いている」を伝える時だけ使います。</p>
+					<table class="ds-button-compare" aria-labelledby="shadow-heading">
+						<thead>
+							<tr>{paletteModes.map(({ title }) => <th scope="col">{title}モード</th>)}</tr>
+						</thead>
+						<tbody>
+							{shadowLevels.map(({ level, name, usage }) => (
+								<tr>
+									{paletteModes.map(({ mode }) => (
+										<td data-connect-theme data-connect-mode={mode}>
+											<div class={`ds-shadow-sample ds-shadow-sample--${level}`}><strong>{name}</strong>{usage}</div>
+										</td>
+									))}
+								</tr>
+							))}
+						</tbody>
+					</table>
+				</div>
 
-					<div class="ds-pattern-grid" style="grid-template-columns: repeat(2, 1fr);">
-						<!-- スタイルB -->
-						<div class="ds-pattern-card">
-							<div class="ds-pattern-card__head">
-								<span class="ds-pattern-num">STYLE B（公式採用・推奨）</span>
-								<h4 class="ds-pattern-name">ダークシャシー＆クリムゾン枠</h4>
-								<span class="ds-pattern-tag">漆黒ベース ＆ 鮮明な1.5px真紅枠</span>
-							</div>
-							<div class="ds-pattern-preview">
-								<button type="button" class="ds-btn-ui ds-btn-ui--accent-b">
-									<span>Web商談予約をする</span>
-									<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
-								</button>
-							</div>
-							<div class="ds-pattern-details">
-								<p class="ds-pattern-summary"><strong>【用途】</strong> 記事末尾の相談予約・重要導線。ドット（・）のないクリーンな先頭揃えと1.5pxソリッド真紅枠。</p>
-								<ul class="ds-pattern-points">
-									<li>黒・白・グレーのモノトーン空間に100%馴染み、ストイックで知的な佇まい</li>
-									<li>ホバー時に深紅（#881326）へと滑らかに反転する心地よいインタラクション</li>
-									<li>発光・拡散影を一切排除し、文字の視認性が極限まで高い</li>
-								</ul>
-								<div class="ds-pattern-specs">
-									<code>CMS識別子: border-red | BG: #14151a | Border: 1.5px #e11d48</code>
-								</div>
-							</div>
-						</div>
+				<!-- ボタン -->
+				<div class="ds-comp-block">
+					<h3 class="ds-group-title" id="button-variants-heading">操作・連絡ボタン</h3>
+					<table class="ds-button-compare" aria-labelledby="button-variants-heading">
+						<thead>
+							<tr>
+								{paletteModes.map(({ title }) => <th scope="col">{title}モード</th>)}
+							</tr>
+						</thead>
+						<tbody>
+							{buttonVariants.map(({ variant, label, href, external }) => (
+								<tr>
+									{paletteModes.map(({ mode }) => (
+										<td data-connect-theme data-connect-mode={mode}>
+											{href ? (
+												<a class={`ds-btn-ui ds-btn-ui--${variant}`} href={href} target={external ? "_blank" : undefined} rel={external ? "noopener noreferrer" : undefined}>
+													{label}
+												</a>
+											) : (
+												<button type="button" class={`ds-btn-ui ds-btn-ui--${variant}`} disabled={variant === "disabled"}>
+													{label}
+												</button>
+											)}
+										</td>
+									))}
+								</tr>
+							))}
+						</tbody>
+					</table>
+				</div>
 
-						<!-- スタイルC -->
-						<div class="ds-pattern-card">
-							<div class="ds-pattern-card__head">
-								<span class="ds-pattern-num">STYLE C（公式採用・推奨）</span>
-								<h4 class="ds-pattern-name">サテンマット・クリムゾン</h4>
-								<span class="ds-pattern-tag">立体感を極限まで薄めた上質マット真紅</span>
-							</div>
-							<div class="ds-pattern-preview">
-								<button type="button" class="ds-btn-ui ds-btn-ui--accent-c">
-									<span>Web商談予約をする</span>
-									<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
-								</button>
-							</div>
-							<div class="ds-pattern-details">
-								<p class="ds-pattern-summary"><strong>【用途】</strong> 勝負所の強いアイキャッチCTA。厚い3D押し出し感を削ぎ落とし、上品に引き締めたマット仕上げ。</p>
-								<ul class="ds-pattern-points">
-									<li>過度な立体感を排除し、ほぼフラットに近づけた深みのある真紅（#ad1428）</li>
-									<li>上端に0.5px相当の極薄ハイラインのみを微細に残し、ベタ塗り感を防止</li>
-									<li>外側へのボケ光彩ゼロで、ソリッドな存在感を発揮</li>
-								</ul>
-								<div class="ds-pattern-specs">
-									<code>CMS識別子: bezel | BG: #ad1428 | Inset Top: 0.5px subtle</code>
-								</div>
-							</div>
-						</div>
-					</div>
+				<!-- 昼夜比較 -->
+				<div class="ds-comp-block" id="connect-compare" style="scroll-margin-top: calc(var(--nav-height) + var(--spacing-4));">
+					<h3 class="ds-group-title">サイト共通UIの昼夜比較</h3>
+					<ConnectThemeComparison />
 				</div>
 
 				<!-- バッジ・タグ -->
 				<div class="ds-comp-block">
-					<h3 class="ds-group-title">タグ＆バッジ（Chips & Status Badges）</h3>
+					<h3 class="ds-group-title">絞り込みボタンとバッジ</h3>
+					<p class="ds-table-lead">押せる絞り込みボタンは丸型、押せないバッジは四角で区別します。</p>
 					<div class="ds-chips-row">
-						<span class="ds-chip-ui">BMW ALPINA</span>
-						<span class="ds-chip-ui">Rolls-Royce Motor Cars</span>
-						<span class="ds-chip-ui ds-chip-ui--active">Active Filter</span>
-						<span class="ds-badge-mono">OFFICIAL SPECIFICATION</span>
+						<button type="button" class="ds-chip-ui ds-chip-ui--active">すべて</button>
+						<button type="button" class="ds-chip-ui">BMW</button>
+						<span class="ds-badge-mono">BMW ALPINA</span>
+						<span class="ds-badge-mono">Rolls-Royce</span>
 						<span class="ds-badge-mono ds-badge-mono--blue">TEL CONNECTED</span>
 						<span class="ds-badge-mono ds-badge-mono--green">OPEN TODAY</span>
 					</div>
@@ -639,51 +537,9 @@ if (!import.meta.env.DEV) {
 				<!-- ラグジュアリーテーブル -->
 				<div class="ds-comp-block">
 					<h3 class="ds-group-title">ラグジュアリー・モノトーンテーブル（Tables）</h3>
-					<p class="ds-table-lead">白背景を完全撤廃し、漆黒背景と均等な極細ボーダー、視認性の高いゼブラストライプを施した公式仕様（1列目は左揃え、他列は中央揃え）。</p>
+					<p class="ds-table-lead">記事で使う表ブロックの実物です。昼夜の背景に合わせて配色が変わり、1024px以下ではカード表示に切り替わります。</p>
 					
-					<div class="table-wrapper">
-						<table class="cms-table">
-							<thead>
-								<tr>
-									<th>拠点正式名称（マスタ準拠）</th>
-									<th>取り扱いブランド</th>
-									<th>所在地エリア</th>
-									<th>営業時間</th>
-									<th>施設種別</th>
-								</tr>
-							</thead>
-							<tbody>
-								<tr>
-									<td>Nicole BMW 本社（川崎）</td>
-									<td>BMW</td>
-									<td>神奈川県川崎市幸区</td>
-									<td>10:00 ～ 18:00</td>
-									<td>新車ショールーム</td>
-								</tr>
-								<tr>
-									<td>Nicole BMW Service Centre</td>
-									<td>BMW</td>
-									<td>神奈川県川崎市幸区</td>
-									<td>09:30 ～ 18:00</td>
-									<td>指定サービス工場</td>
-								</tr>
-								<tr>
-									<td>MINI 新百合ヶ丘</td>
-									<td>MINI</td>
-									<td>神奈川県川崎市麻生区</td>
-									<td>10:00 ～ 18:00</td>
-									<td>新車ショールーム</td>
-								</tr>
-								<tr>
-									<td>ニコル・レーシング・ジャパン 川崎本社</td>
-									<td>Nicole</td>
-									<td>神奈川県川崎市幸区</td>
-									<td>09:00 ～ 18:00</td>
-									<td>本社・統括オフィス</td>
-								</tr>
-							</tbody>
-						</table>
-					</div>
+					<div id="table-sample"><TableBlock node={tableSample} /></div>
 				</div>
 			</div>
 		</section>
@@ -692,20 +548,19 @@ if (!import.meta.env.DEV) {
 		<section id="rules" class="ds-section">
 			<div class="ds-container">
 				<div class="ds-section-intro">
-					<span class="ds-section-num">06 / RULES</span>
 					<h2 class="ds-section-heading">設計・実装ルール（Good vs Bad）</h2>
-					<p class="ds-section-lead">品格を損なわないための厳格な制作ガイドラインです。</p>
+					<p class="ds-section-lead">デザイン面の判断基準です。社名・拠点名・文章の表記は、文章規約（editorial-rules.md）を参照してください。</p>
 				</div>
 
 				<div class="ds-rules-list">
-					<!-- 対比1: 見出し表現 -->
+					<!-- 対比: 見出し表現 -->
 					<div class="ds-rule-item">
 						<div class="ds-rule-box ds-rule-box--good">
 							<div class="ds-rule-label ds-rule-label--good">✔ RECOMMENDED (推奨)</div>
 							<h4 class="ds-rule-title">品格のある自然な日本語見出し</h4>
 							<div class="ds-rule-mock">
-								<h3>妥協なきクラフトマンシップ</h3>
-								<p>厳選された素材と熟練の職人技による至高の仕立て。</p>
+								<h3>正規ディーラーの整備体制</h3>
+								<p>専用診断機を備えた認定工場で、点検から車検まで承ります。</p>
 							</div>
 							<p class="ds-rule-explanation">飾り立てず、日本語テキスト本来の美しさと重厚感のみで端正に構成する。</p>
 						</div>
@@ -714,39 +569,19 @@ if (!import.meta.env.DEV) {
 							<h4 class="ds-rule-title">安易な英字アイブロウの装飾</h4>
 							<div class="ds-rule-mock">
 								<span class="ds-mock-eyebrow-bad">EXCLUSIVE CRAFTSMANSHIP / 01</span>
-								<h3>妥協なきクラフトマンシップ</h3>
+								<h3>正規ディーラーの整備体制</h3>
 							</div>
 							<p class="ds-rule-explanation">「SPECIAL HIGHLIGHTS」「01 / 02」といったAI特有のわざとらしい英字添えは禁止。</p>
 						</div>
 					</div>
 
-					<!-- 対比2: 拠点表記 -->
-					<div class="ds-rule-item">
-						<div class="ds-rule-box ds-rule-box--good">
-							<div class="ds-rule-label ds-rule-label--good">✔ RECOMMENDED (推奨)</div>
-							<h4 class="ds-rule-title">公式マスタ準拠の正式英語表記</h4>
-							<div class="ds-rule-mock">
-								<code class="ds-mock-code-good">Nicole BMW Service Centre</code>
-							</div>
-							<p class="ds-rule-explanation">拠点名はデータベース・マスタに登録された公式の英語表記を厳格に使用。</p>
-						</div>
-						<div class="ds-rule-box ds-rule-box--bad">
-							<div class="ds-rule-label ds-rule-label--bad">✖ NOT RECOMMENDED (禁止)</div>
-							<h4 class="ds-rule-title">略称やカタカナの独自表記</h4>
-							<div class="ds-rule-mock">
-								<code class="ds-mock-code-bad">ニコル川崎サービスセンター / Nicole SC</code>
-							</div>
-							<p class="ds-rule-explanation">表記揺れや直打ちの略称表記はブランド統一感を損なうため禁止。</p>
-						</div>
-					</div>
-
-					<!-- 対比3: 色使いと機能色の分離 -->
+					<!-- 対比: 色使いと機能色の分離 -->
 					<div class="ds-rule-item">
 						<div class="ds-rule-box ds-rule-box--good">
 							<div class="ds-rule-label ds-rule-label--good">✔ RECOMMENDED (推奨)</div>
 							<h4 class="ds-rule-title">勝負所の赤 ＆ 機能色（青・緑）の限定運用</h4>
 							<div class="ds-rule-mock" style="display: flex; gap: var(--spacing-3); flex-wrap: wrap;">
-								<span class="ds-btn-ui ds-btn-ui--accent-b" style="padding: var(--spacing-2) var(--spacing-4); font-size: var(--font-size-xs);">
+								<span class="ds-btn-ui ds-btn-ui--accent" style="padding: var(--spacing-2) var(--spacing-4); font-size: var(--font-size-xs);">
 									Web商談予約 (最重要CTA)
 								</span>
 								<span class="ds-btn-ui ds-btn-ui--tel" style="padding: var(--spacing-2) var(--spacing-4); font-size: var(--font-size-xs);">
@@ -759,20 +594,20 @@ if (!import.meta.env.DEV) {
 							<div class="ds-rule-label ds-rule-label--bad">✖ NOT RECOMMENDED (禁止)</div>
 							<h4 class="ds-rule-title">日常テキストや汎用装飾での多色乱用</h4>
 							<div class="ds-rule-mock">
-								<p style="color: #ef4444; font-size: var(--font-size-sm); margin: 0 0 var(--spacing-2);">※赤文字で強調された通常テキストや赤ボーダー</p>
-								<p style="color: #3b82f6; font-size: var(--font-size-sm); margin: 0;">※電話以外の通常のリンクテキストを青文字にするなど</p>
+								<p style="color: var(--nicole-current); font-size: var(--font-size-sm); margin: 0 0 var(--spacing-2);">※赤文字で強調された通常テキストや赤ボーダー</p>
+								<p style="color: var(--nicole-link); font-size: var(--font-size-sm); margin: 0;">※電話以外の通常のリンクテキストを青文字にするなど</p>
 							</div>
 							<p class="ds-rule-explanation">多色が画面に散らばると品格が損なわれ、視線誘導の優先度が崩壊する。</p>
 						</div>
 					</div>
 
-					<!-- 対比4: TEL / FAX 併記とスラッシュ前後半角スペース -->
+					<!-- 対比: TEL / FAX 併記とスラッシュ前後半角スペース -->
 					<div class="ds-rule-item">
 						<div class="ds-rule-box ds-rule-box--good">
 							<div class="ds-rule-label ds-rule-label--good">✔ RECOMMENDED (推奨)</div>
 							<h4 class="ds-rule-title">TEL / FAX 併記の同色統一 ＆ スラッシュ前後半角スペース</h4>
 							<div class="ds-rule-mock">
-								<p style="color: #ffffff; font-size: var(--font-size-sm); margin: 0;">TEL：044-541-3011 / FAX：044-541-3036</p>
+								<p style="color: var(--color-text); font-size: var(--font-size-sm); margin: 0;">TEL：044-541-3011 / FAX：044-541-3036</p>
 							</div>
 							<p class="ds-rule-explanation"><code>format-detection: telephone=no</code> を常設し、TELとFAXのみ記載時は片方だけリンク（白文字と青文字混在）にせず同色で統一。<code>/</code> の前後は必ず半角スペースを設ける。</p>
 						</div>
@@ -781,20 +616,20 @@ if (!import.meta.env.DEV) {
 							<h4 class="ds-rule-title">片方だけリンク色 ＆ スラッシュ前後のスペース詰め</h4>
 							<div class="ds-rule-mock">
 								<p style="font-size: var(--font-size-sm); margin: 0;">
-									<span style="color: #60a5fa; text-decoration: underline;">TEL：044-541-3011</span><span style="color: #ffffff;">/FAX：044-541-3036</span>
+									<span style="color: var(--nicole-link); text-decoration: underline;">TEL：044-541-3011</span><span style="color: var(--color-text);">/FAX：044-541-3036</span>
 								</p>
 							</div>
 							<p class="ds-rule-explanation">スマホの自動検出や片方のみの <code>&lt;a&gt;</code> タグによる色不統一、および <code>/</code> 前後のスペース省略は禁止。</p>
 						</div>
 					</div>
 
-					<!-- 対比5: 脱AI装飾（注記の左縦線・箱囲み禁止） -->
+					<!-- 対比: 脱AI装飾（注記の左縦線・箱囲み禁止） -->
 					<div class="ds-rule-item">
 						<div class="ds-rule-box ds-rule-box--good">
 							<div class="ds-rule-label ds-rule-label--good">✔ RECOMMENDED (推奨)</div>
 							<h4 class="ds-rule-title">明度差のみで整えるミニマルな注記表現</h4>
 							<div class="ds-rule-mock">
-								<p style="color: #a0a0aa; font-size: 12.5px; line-height: 1.5; margin: 0;">※ 掲載車両の仕様・価格は予告なく変更される場合があります。詳しくは各正規ディーラー拠点までお問い合わせください。</p>
+								<p style="color: var(--color-text-secondary); font-size: 12.5px; line-height: 1.5; margin: 0;">※ 掲載車両の仕様・価格は予告なく変更される場合があります。詳しくは各正規ディーラー拠点までお問い合わせください。</p>
 							</div>
 							<p class="ds-rule-explanation">注記・補足は文字サイズとテキストカラーの明度差のみでシンプルに表現する。</p>
 						</div>
@@ -802,31 +637,12 @@ if (!import.meta.env.DEV) {
 							<div class="ds-rule-label ds-rule-label--bad">✖ NOT RECOMMENDED (禁止)</div>
 							<h4 class="ds-rule-title">注記やリード文への安易な左縦線・箱囲み</h4>
 							<div class="ds-rule-mock">
-								<p style="border-left: 3px solid #e11d48; background: rgba(255,255,255,0.06); padding: 10px 14px; color: #e5e5e5; font-size: 12.5px; margin: 0;">※ 掲載車両の仕様・価格は予告なく変更される場合があります。</p>
+								<p style="border-left: 3px solid #e11d48; background: var(--color-fill); padding: 10px 14px; color: var(--color-text); font-size: 12.5px; margin: 0;">※ 掲載車両の仕様・価格は予告なく変更される場合があります。</p>
 							</div>
 							<p class="ds-rule-explanation">フロントページでの <code>border-left</code> 縦線や安易な背景色付き箱囲みはAIテンプレート感が出るため禁止。</p>
 						</div>
 					</div>
 
-					<!-- 対比6: 正式社名表記（中黒・合同会社の使い分け） -->
-					<div class="ds-rule-item">
-						<div class="ds-rule-box ds-rule-box--good">
-							<div class="ds-rule-label ds-rule-label--good">✔ RECOMMENDED (推奨)</div>
-							<h4 class="ds-rule-title">会社概要準拠の正式社名表記（中黒必須）</h4>
-							<div class="ds-rule-mock">
-								<code class="ds-mock-code-good">ニコル・グループ / ニコル・レーシング・ジャパン合同会社 / ニコル・レーシング・ジャパン 川崎本社</code>
-							</div>
-							<p class="ds-rule-explanation">中黒（・）を厳守。正式表記が必要な場面では「合同会社」まで記載し、拠点名や本文では文脈に応じて省略可。</p>
-						</div>
-						<div class="ds-rule-box ds-rule-box--bad">
-							<div class="ds-rule-label ds-rule-label--bad">✖ NOT RECOMMENDED (禁止)</div>
-							<h4 class="ds-rule-title">中黒抜きの略記・表記揺れ</h4>
-							<div class="ds-rule-mock">
-								<code class="ds-mock-code-bad">ニコルグループ / ニコルレーシングジャパン川崎本社</code>
-							</div>
-							<p class="ds-rule-explanation">社名の中黒省略や独自略記は公式ブランド表記ルール違反。</p>
-						</div>
-					</div>
 				</div>
 			</div>
 		</section>
@@ -849,7 +665,7 @@ if (!import.meta.env.DEV) {
 
 	<script>
 		// クリップボードコピー
-		const swatches = document.querySelectorAll<HTMLElement>(".ds-swatch");
+		const swatches = document.querySelectorAll<HTMLButtonElement>(".ds-palette-swatch");
 		const toast = document.getElementById("ds-toast");
 
 		swatches.forEach((swatch) => {
@@ -871,6 +687,65 @@ if (!import.meta.env.DEV) {
 </body>
 </html>
 
+<script>
+	for (const swatch of document.querySelectorAll(".ds-palette-swatch")) {
+		const color = swatch.querySelector(".ds-palette-swatch__color");
+		const value = swatch.querySelector(".ds-palette-swatch__value");
+		if (!color || !value) continue;
+		const rgb = getComputedStyle(color).backgroundColor.match(/\d+/g);
+		if (rgb?.length === 3) {
+			value.textContent = "#" + rgb.map((channel) => Number(channel).toString(16).padStart(2, "0")).join("").toUpperCase();
+		}
+	}
+</script>
+
+<style>
+	.ds-palette-compare {
+		width: 100%;
+		table-layout: fixed;
+		border-collapse: collapse;
+		text-align: left;
+		font-size: var(--font-size-sm);
+	}
+	.ds-palette-compare th, .ds-palette-compare td {
+		padding: var(--spacing-2);
+		border-bottom: 1px solid var(--color-border);
+	}
+	.ds-palette-compare thead th {
+		color: var(--color-text-secondary);
+	}
+	.ds-palette-compare tbody td {
+		background: var(--nicole-background);
+	}
+	.ds-palette-swatch {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: var(--spacing-2);
+		width: 100%;
+		padding: var(--spacing-2);
+		border: 1px solid var(--nicole-border);
+		border-radius: var(--radius-card);
+		background: var(--nicole-surface);
+		color: var(--nicole-text);
+		text-align: left;
+		font: inherit;
+		cursor: pointer;
+	}
+	.ds-palette-swatch__color {
+		width: var(--spacing-8);
+		height: var(--spacing-6);
+		border: 1px solid var(--nicole-border-hover);
+		border-radius: var(--radius-card);
+	}
+	.ds-palette-swatch__value { font-variant-numeric: tabular-nums; }
+	@media (max-width: 480px) {
+		.ds-palette-compare { font-size: var(--font-size-label); }
+		.ds-palette-compare th, .ds-palette-compare td { padding: var(--spacing-1); }
+		.ds-palette-swatch { min-width: 0; padding: var(--spacing-1); }
+	}
+</style>
+
 <style is:global>
 	/* ==============================================================
 	   Independent Luxury Minimal Master Styles
@@ -879,13 +754,30 @@ if (!import.meta.env.DEV) {
 	html {
 		box-sizing: border-box;
 		scroll-behavior: smooth;
-		background-color: var(--color-bg);
+		background-color: var(--nicole-background);
 	}
 
 	*, *:before, *:after {
 		box-sizing: inherit;
 		margin: 0;
 		padding: 0;
+	}
+
+	body.ds-body,
+	.ds-palette-compare td,
+	.ds-button-compare td {
+		--color-brand: var(--nicole-text);
+		--color-brand-hover: var(--nicole-secondary);
+		--color-on-brand: var(--nicole-background);
+		--color-bg: var(--nicole-background);
+		--color-surface: var(--nicole-surface);
+		--color-fill: var(--nicole-fill);
+		--color-fill-strong: var(--nicole-surface);
+		--color-text: var(--nicole-text);
+		--color-text-secondary: var(--nicole-secondary);
+		--color-muted: var(--nicole-secondary);
+		--color-border: var(--nicole-border);
+		--color-border-strong: var(--nicole-border-hover);
 	}
 
 	body.ds-body {
@@ -912,12 +804,17 @@ if (!import.meta.env.DEV) {
 		}
 	}
 
+	/* コード表記もサイト共通の書体に揃える */
+	.ds-body code {
+		font-family: var(--font-body);
+	}
+
 	/* Navigation */
 	.ds-nav {
 		position: sticky;
 		top: 0;
 		z-index: 1000;
-		background: rgba(10, 10, 12, 0.85);
+		background: var(--nicole-bar);
 		backdrop-filter: blur(20px);
 		-webkit-backdrop-filter: blur(20px);
 		border-bottom: 1px solid var(--color-border);
@@ -939,18 +836,19 @@ if (!import.meta.env.DEV) {
 		display: flex;
 		align-items: center;
 		gap: var(--spacing-4);
-		flex-shrink: 0;
+		min-width: 0;
 	}
 
 	.ds-logo-link {
 		display: flex;
 		align-items: center;
-		flex-shrink: 0;
+		min-width: 0;
 	}
 
 	.ds-logo-img {
 		height: 28px;
 		width: auto;
+		max-width: 100%;
 		object-fit: contain;
 	}
 
@@ -977,7 +875,7 @@ if (!import.meta.env.DEV) {
 		flex-shrink: 0;
 	}
 
-	@media (max-width: 1080px) {
+	@media (max-width: 1200px) {
 		.ds-nav__menu {
 			display: none;
 		}
@@ -994,31 +892,23 @@ if (!import.meta.env.DEV) {
 	}
 
 	.ds-menu-item:hover {
-		color: #ffffff;
+		color: var(--color-text);
 	}
 
-	.ds-nav__status {
-		display: flex;
-		align-items: center;
-		gap: var(--spacing-2);
-		flex-shrink: 0;
+	.ds-root[data-connect-mode="light"] .ds-logo-img {
+		filter: brightness(0);
 	}
 
-	.ds-status-dot {
-		width: 6px;
-		height: 6px;
-		border-radius: var(--radius-full);
-		background: var(--color-utility-green);
-		box-shadow: 0 0 10px var(--color-utility-green);
-		flex-shrink: 0;
-	}
+	@media (max-width: 600px) {
+		.ds-nav__inner {
+			gap: var(--spacing-2);
+			padding-inline: var(--spacing-3);
+		}
 
-	.ds-status-text {
-		font-family: var(--font-mono);
-		font-size: var(--font-size-label);
-		letter-spacing: var(--tracking-wider);
-		white-space: nowrap;
-		color: var(--color-muted);
+		.ds-brand-divider,
+		.ds-badge-spec {
+			display: none;
+		}
 	}
 
 	/* Hero */
@@ -1028,20 +918,11 @@ if (!import.meta.env.DEV) {
 		background: radial-gradient(circle at 50% 0%, rgba(255, 255, 255, 0.04) 0%, transparent 60%);
 	}
 
-	.ds-hero__eyebrow {
-		font-family: var(--font-mono);
-		font-size: var(--font-size-label);
-		font-weight: 500;
-		letter-spacing: var(--tracking-wider);
-		color: var(--color-muted);
-		margin-bottom: var(--spacing-5);
-	}
-
 	.ds-hero__title {
 		font-size: var(--font-size-display);
 		font-weight: 700;
 		letter-spacing: var(--tracking-tight);
-		color: #ffffff;
+		color: var(--color-text);
 		line-height: var(--leading-tight);
 		margin-bottom: var(--spacing-6);
 	}
@@ -1063,20 +944,11 @@ if (!import.meta.env.DEV) {
 		margin-bottom: var(--spacing-12);
 	}
 
-	.ds-section-num {
-		font-family: var(--font-mono);
-		font-size: var(--font-size-label);
-		letter-spacing: var(--tracking-wider);
-		color: var(--color-muted);
-		display: block;
-		margin-bottom: var(--spacing-2);
-	}
-
 	.ds-section-heading {
 		font-size: var(--font-size-3xl);
 		font-weight: var(--font-weight-heading);
 		letter-spacing: var(--tracking-snug);
-		color: #ffffff;
+		color: var(--color-text);
 		margin-bottom: var(--spacing-3);
 	}
 
@@ -1089,14 +961,8 @@ if (!import.meta.env.DEV) {
 	.ds-group-title {
 		font-size: var(--font-size-base);
 		font-weight: 600;
-		color: #ffffff;
+		color: var(--color-text);
 		letter-spacing: -0.01em;
-		margin-bottom: var(--spacing-4);
-	}
-
-	.ds-group-caption {
-		font-size: var(--font-size-xs);
-		color: var(--color-text-secondary);
 		margin-bottom: var(--spacing-4);
 	}
 
@@ -1120,19 +986,10 @@ if (!import.meta.env.DEV) {
 		border-color: var(--color-border-strong);
 	}
 
-	.ds-principle-index {
-		font-family: var(--font-mono);
-		font-size: var(--font-size-xs);
-		font-weight: 600;
-		color: var(--color-muted);
-		display: block;
-		margin-bottom: var(--spacing-6);
-	}
-
 	.ds-principle-title {
 		font-size: var(--font-size-lg);
 		font-weight: 600;
-		color: #ffffff;
+		color: var(--color-text);
 		margin-bottom: var(--spacing-3);
 		letter-spacing: -0.01em;
 	}
@@ -1145,93 +1002,11 @@ if (!import.meta.env.DEV) {
 
 	.ds-principle-body code {
 		font-family: var(--font-mono);
-		color: #ffffff;
+		color: var(--color-text);
 		background: var(--color-fill);
 		padding: 2px 6px;
 		border-radius: var(--radius-sm);
 		font-size: var(--font-size-label);
-	}
-
-	/* 02 Swatches */
-	.ds-color-group {
-		margin-bottom: var(--spacing-12);
-	}
-
-	.ds-color-group:last-child {
-		margin-bottom: 0;
-	}
-
-	.ds-swatches-grid {
-		display: grid;
-		grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-		gap: var(--spacing-4);
-	}
-
-	.ds-swatch {
-		background: var(--color-surface);
-		border: 1px solid var(--color-border);
-		border-radius: var(--radius-lg);
-		padding: var(--card-padding);
-		cursor: pointer;
-		transition: all var(--transition-fast);
-	}
-
-	.ds-swatch:hover {
-		border-color: rgba(255, 255, 255, 0.3);
-		transform: translateY(-2px);
-		box-shadow: 0 12px 30px rgba(0, 0, 0, 0.6);
-	}
-
-	.ds-swatch--accent {
-		border-color: rgba(225, 29, 72, 0.4);
-	}
-
-	.ds-swatch--utility-blue {
-		border-color: var(--color-utility-blue-border);
-	}
-
-	.ds-swatch--utility-green {
-		border-color: var(--color-utility-green-border);
-	}
-
-	.ds-swatch__preview {
-		height: 96px;
-		border-radius: calc(var(--radius-lg) - var(--card-padding));
-		margin-bottom: var(--spacing-3);
-		display: flex;
-		align-items: center;
-		justify-content: center;
-	}
-
-	.ds-swatch-center-icon {
-		font-family: var(--font-mono);
-		font-size: var(--font-size-xs);
-		font-weight: 600;
-		letter-spacing: 0.04em;
-	}
-
-	.ds-swatch__meta {
-		padding: var(--spacing-1) var(--spacing-2) var(--spacing-2);
-	}
-
-	.ds-swatch__name {
-		font-size: var(--font-size-xs);
-		font-weight: 600;
-		color: #ffffff;
-		margin-bottom: 4px;
-	}
-
-	.ds-swatch__token {
-		font-family: var(--font-mono);
-		font-size: 0.6875rem;
-		color: var(--color-text-secondary);
-		margin-bottom: 2px;
-	}
-
-	.ds-swatch__hex {
-		font-family: var(--font-mono);
-		font-size: 0.6875rem;
-		color: var(--color-muted);
 	}
 
 	/* 03 Typography Rules Banner */
@@ -1248,27 +1023,26 @@ if (!import.meta.env.DEV) {
 		}
 	}
 	.ds-type-rule-item {
-		background: #111216;
-		border: 1px solid rgba(255, 255, 255, 0.08);
+		background: var(--color-surface);
+		border: 1px solid var(--color-border);
 		border-radius: var(--radius-lg);
 		padding: var(--spacing-5);
 		display: flex;
 		flex-direction: column;
 		gap: var(--spacing-2);
-		box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
 	}
 	.ds-type-rule-tag {
 		font-family: var(--font-mono);
 		font-size: 0.6875rem;
 		letter-spacing: 0.08em;
 		text-transform: uppercase;
-		color: #e11d48;
+		color: var(--color-text-secondary);
 		font-weight: 600;
 	}
 	.ds-type-rule-val {
 		font-size: 1.05rem;
 		font-weight: 600;
-		color: #ffffff;
+		color: var(--color-text);
 		line-height: 1.35;
 	}
 	.ds-type-rule-note {
@@ -1321,7 +1095,7 @@ if (!import.meta.env.DEV) {
 	.ds-type-card__val {
 		font-size: var(--font-size-base);
 		font-weight: 600;
-		color: #ffffff;
+		color: var(--color-text);
 	}
 
 	.ds-type-card__token {
@@ -1337,7 +1111,7 @@ if (!import.meta.env.DEV) {
 	}
 
 	.ds-type-card__render {
-		color: #ffffff;
+		color: var(--color-text);
 		word-break: break-word;
 	}
 
@@ -1389,20 +1163,20 @@ if (!import.meta.env.DEV) {
 		font-family: var(--font-mono);
 		font-size: var(--font-size-label);
 		letter-spacing: var(--tracking-wider);
-		color: #ffffff;
+		color: var(--color-text);
 	}
 
 	/* 04 Geometry & Spacing */
 	.ds-geometry-grid {
 		display: grid;
-		grid-template-columns: 1fr 1fr;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
 		gap: var(--spacing-8);
 		margin-bottom: var(--spacing-8);
 	}
 
 	@media (max-width: 860px) {
 		.ds-geometry-grid {
-			grid-template-columns: 1fr;
+			grid-template-columns: minmax(0, 1fr);
 		}
 	}
 
@@ -1411,61 +1185,6 @@ if (!import.meta.env.DEV) {
 		border: 1px solid var(--color-border);
 		border-radius: var(--radius-xl);
 		padding: var(--spacing-8);
-	}
-
-	.ds-concentric-outer {
-		background: var(--color-fill);
-		border: 2px dashed rgba(255, 255, 255, 0.25);
-		border-radius: var(--radius-xl); /* 外枠18px */
-		padding: var(--card-padding); /* パディング6px */
-		position: relative;
-		margin-bottom: var(--spacing-6);
-	}
-
-	.ds-concentric-media {
-		background: var(--color-bg);
-		border: 1px solid var(--color-border-strong);
-		border-radius: var(--radius-lg); /* 画像12px */
-		height: 180px;
-		display: flex;
-		flex-direction: column;
-		align-items: center;
-		justify-content: center;
-		gap: var(--spacing-2);
-	}
-
-	.ds-concentric-center-label {
-		font-family: var(--font-mono);
-		font-size: var(--font-size-xs);
-		letter-spacing: var(--tracking-wide);
-		color: #ffffff;
-		font-weight: 600;
-	}
-
-	.ds-concentric-measure-card,
-	.ds-concentric-measure-media,
-	.ds-concentric-measure-pad {
-		font-family: var(--font-mono);
-		font-size: var(--font-size-label);
-		color: var(--color-text-secondary);
-	}
-
-	.ds-concentric-measure-pad {
-		text-align: right;
-		padding: var(--spacing-1) var(--spacing-2) 0;
-	}
-
-	.ds-concentric-caption h4 {
-		font-size: var(--font-size-base);
-		font-weight: 600;
-		color: #ffffff;
-		margin-bottom: var(--spacing-2);
-	}
-
-	.ds-concentric-caption p {
-		font-size: var(--font-size-sm);
-		color: var(--color-text-secondary);
-		line-height: var(--leading-normal);
 	}
 
 	/* Spacing Bars */
@@ -1510,7 +1229,7 @@ if (!import.meta.env.DEV) {
 
 	.ds-spacing-indicator div {
 		height: 100%;
-		background: #ffffff;
+		background: var(--color-text);
 		border-radius: 3px;
 	}
 
@@ -1540,7 +1259,7 @@ if (!import.meta.env.DEV) {
 	.ds-lcard__num {
 		font-size: var(--font-size-3xl);
 		font-weight: 700;
-		color: #ffffff;
+		color: var(--color-text);
 		display: block;
 		margin-bottom: var(--spacing-2);
 		letter-spacing: var(--tracking-snug);
@@ -1561,7 +1280,40 @@ if (!import.meta.env.DEV) {
 		margin-bottom: var(--spacing-6);
 	}
 
-	.ds-buttons-row,
+	.ds-button-compare {
+		width: 100%;
+		table-layout: fixed;
+		border-collapse: collapse;
+		text-align: center;
+	}
+
+	.ds-button-compare :is(th, td) {
+		padding: var(--spacing-3);
+		border: 1px solid var(--nicole-border);
+	}
+
+	.ds-button-compare td {
+		background: var(--nicole-background);
+	}
+
+	.ds-button-compare .ds-btn-ui {
+		max-inline-size: 100%;
+		line-height: 1.4;
+		text-align: center;
+		overflow-wrap: anywhere;
+	}
+
+	@media (max-width: 480px) {
+		.ds-button-compare :is(th, td),
+		.ds-button-compare .ds-btn-ui {
+			padding-inline: var(--spacing-2);
+		}
+
+		.ds-button-compare .ds-btn-ui {
+			font-size: var(--font-size-xs);
+		}
+	}
+
 	.ds-chips-row {
 		display: flex;
 		flex-wrap: wrap;
@@ -1594,7 +1346,7 @@ if (!import.meta.env.DEV) {
 
 	.ds-btn-ui--secondary {
 		background: var(--color-fill);
-		color: #ffffff;
+		color: var(--color-text);
 		border-color: var(--color-border);
 	}
 	.ds-btn-ui--secondary:hover {
@@ -1603,191 +1355,54 @@ if (!import.meta.env.DEV) {
 	}
 
 	.ds-btn-ui--accent {
-		background: #b81424;
-		color: #ffffff;
-		border: 1px solid rgba(255, 255, 255, 0.2);
-		box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+		background: var(--color-accent-red);
+		color: var(--color-on-accent-red);
 	}
 	.ds-btn-ui--accent:hover {
-		background: #cf1b2d;
-		border-color: rgba(255, 255, 255, 0.35);
-		box-shadow: 0 4px 12px rgba(0, 0, 0, 0.55);
-		transform: translateY(-1px);
+		background: var(--color-accent-red-hover);
 	}
 
-	/* Pattern A: クリスプ・ソリッド（Crisp Solid） */
-	.ds-btn-ui--accent-a {
-		background: #b81424;
-		color: #ffffff;
-		border: 1px solid rgba(255, 255, 255, 0.2);
-		box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
-		display: inline-flex;
-		align-items: center;
-		justify-content: center;
-		gap: 8px;
+	/* CTAと影の見本 */
+	.ds-button-compare .cms-cta-wrapper {
+		margin: 0 !important;
 	}
-	.ds-btn-ui--accent-a:hover {
-		background: #cf1b2d;
-		border-color: rgba(255, 255, 255, 0.35);
-		transform: translateY(-1px);
-		box-shadow: 0 4px 12px rgba(0, 0, 0, 0.55);
+	.ds-button-compare .cms-cta-btn {
+		min-width: 0;
+		max-width: 100%;
 	}
-
-	/* Pattern B: ダークシャシー＆クリムゾンボーダー（ドットなし・すっきり精密版） */
-	.ds-btn-ui--accent-b {
-		background: #14151a;
-		color: #ffffff;
-		border: 1.5px solid #e11d48;
-		box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
-		display: inline-flex;
-		align-items: center;
-		justify-content: center;
-		gap: 8px;
-	}
-	.ds-btn-ui--accent-b:hover {
-		background: #881326;
-		border-color: #ff3366;
-		transform: translateY(-1px);
-		box-shadow: 0 4px 12px rgba(0, 0, 0, 0.55);
-	}
-
-	/* Pattern C: サテンマット・クリムゾン（立体感オフ・薄型仕様） */
-	.ds-btn-ui--accent-c {
-		background: #ad1428;
-		color: #ffffff;
-		border: 1px solid rgba(255, 255, 255, 0.14);
-		box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 2px 5px rgba(0, 0, 0, 0.35);
-		display: inline-flex;
-		align-items: center;
-		justify-content: center;
-		gap: 8px;
-	}
-	.ds-btn-ui--accent-c:hover {
-		background: #be1830;
-		border-color: rgba(255, 255, 255, 0.25);
-		transform: translateY(-1px);
-		box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 4px 10px rgba(0, 0, 0, 0.45);
-	}
-
-	/* 3パターン選定ブロック用スタイル */
-	.ds-comp-block--highlight {
-		background: #111216;
-		border: 1px solid rgba(255, 255, 255, 0.12);
-		border-radius: var(--radius-lg);
-		padding: var(--spacing-6);
-		margin-top: var(--spacing-6);
-	}
-	.ds-pattern-header {
-		margin-bottom: var(--spacing-6);
-	}
-	.ds-pattern-badge-wrap {
-		display: flex;
-		align-items: center;
-		gap: 8px;
-	}
-	.ds-pattern-badge {
-		font-family: var(--font-mono);
-		font-size: 10px;
-		letter-spacing: 0.1em;
-		padding: 2px 8px;
-		background: #b81424;
-		color: #ffffff;
-		border-radius: var(--radius-xs);
-		font-weight: 600;
-	}
-	.ds-pattern-status {
-		font-family: var(--font-mono);
-		font-size: 11px;
-		color: var(--color-muted);
-	}
-	.ds-pattern-desc {
-		font-size: var(--font-size-sm);
-		color: var(--color-text-secondary);
-		margin: var(--spacing-2) 0 0 0;
-		line-height: 1.6;
-	}
-	.ds-pattern-grid {
-		display: grid;
-		grid-template-columns: repeat(3, 1fr);
-		gap: var(--spacing-4);
-	}
-	@media (max-width: 1024px) {
-		.ds-pattern-grid {
-			grid-template-columns: 1fr;
+	@media (max-width: 480px) {
+		.ds-button-compare .cms-cta-btn {
+			padding-inline: var(--spacing-2);
+			font-size: var(--font-size-sm);
 		}
 	}
-	.ds-pattern-card {
-		background: #18191f;
-		border: 1px solid rgba(255, 255, 255, 0.08);
-		border-radius: var(--radius-md);
-		padding: var(--spacing-5);
-		display: flex;
-		flex-direction: column;
-		transition: border-color 0.2s ease;
+	.ds-sample-note {
+		margin-top: var(--spacing-2);
+		font-size: var(--font-size-label);
+		color: var(--nicole-secondary);
 	}
-	.ds-pattern-card:hover {
-		border-color: rgba(255, 255, 255, 0.2);
-	}
-	.ds-pattern-card__head {
-		margin-bottom: var(--spacing-4);
-		border-bottom: 1px solid rgba(255, 255, 255, 0.06);
-		padding-bottom: var(--spacing-3);
-	}
-	.ds-pattern-num {
-		font-family: var(--font-mono);
-		font-size: 10px;
-		color: #a0a0aa;
-		letter-spacing: 0.08em;
+	.ds-sample-note strong,
+	.ds-shadow-sample strong {
 		display: block;
-		margin-bottom: 2px;
+		color: var(--nicole-text);
 	}
-	.ds-pattern-name {
-		font-size: 1rem;
-		font-weight: 600;
-		color: #ffffff;
-		margin: 0 0 4px 0;
+	.ds-shadow-sample {
+		max-width: 280px;
+		margin: var(--spacing-5) auto;
+		padding: var(--spacing-4);
+		background: var(--nicole-surface);
+		border: 1px solid var(--nicole-border);
+		border-radius: var(--radius-card);
+		font-size: var(--font-size-label);
+		color: var(--nicole-secondary);
 	}
-	.ds-pattern-tag {
-		font-size: 11px;
-		color: #e52d27;
-		display: inline-block;
+	.ds-shadow-sample--hover {
+		box-shadow: var(--shadow-hover);
+		border-color: var(--nicole-border-hover);
 	}
-	.ds-pattern-preview {
-		padding: var(--spacing-5) 0;
-		display: flex;
-		justify-content: center;
-		align-items: center;
-		background: #0f1014;
-		border-radius: var(--radius-sm);
-		margin-bottom: var(--spacing-4);
-	}
-	.ds-pattern-details {
-		flex: 1;
-		display: flex;
-		flex-direction: column;
-	}
-	.ds-pattern-summary {
-		font-size: 12px;
-		color: var(--color-text-secondary);
-		line-height: 1.55;
-		margin: 0 0 var(--spacing-3) 0;
-	}
-	.ds-pattern-points {
-		margin: 0 0 var(--spacing-4) 0;
-		padding-left: 1.2rem;
-		font-size: 11.5px;
-		color: #a0a0aa;
-		line-height: 1.6;
-	}
-	.ds-pattern-specs {
-		margin-top: auto;
-		background: #0d0e12;
-		border-radius: 4px;
-		padding: 6px 8px;
-		font-family: var(--font-mono);
-		font-size: 10px;
-		color: #71717a;
-		word-break: break-all;
+	.ds-shadow-sample--overlay {
+		box-shadow: var(--shadow-overlay);
+		border-color: var(--nicole-border-hover);
 	}
 
 	/* 機能色ボタン（青・緑） */
@@ -1795,7 +1410,6 @@ if (!import.meta.env.DEV) {
 		background: var(--color-utility-blue-bg);
 		color: var(--color-utility-blue);
 		border-color: var(--color-utility-blue-border);
-		box-shadow: 0 4px 14px rgba(59, 130, 246, 0.15);
 	}
 	.ds-btn-ui--tel:hover {
 		background: rgba(59, 130, 246, 0.18);
@@ -1808,23 +1422,12 @@ if (!import.meta.env.DEV) {
 		background: var(--color-utility-green-bg);
 		color: var(--color-utility-green);
 		border-color: var(--color-utility-green-border);
-		box-shadow: 0 4px 14px rgba(16, 185, 129, 0.15);
 	}
 	.ds-btn-ui--route:hover {
 		background: rgba(16, 185, 129, 0.18);
 		color: var(--color-utility-green-hover);
 		border-color: rgba(16, 185, 129, 0.55);
 		transform: translateY(-1px);
-	}
-
-	.ds-btn-ui--outline {
-		background: transparent;
-		color: #ffffff;
-		border-color: rgba(255, 255, 255, 0.25);
-	}
-	.ds-btn-ui--outline:hover {
-		border-color: #ffffff;
-		background: rgba(255, 255, 255, 0.05);
 	}
 
 	.ds-btn-ui--disabled {
@@ -1835,6 +1438,8 @@ if (!import.meta.env.DEV) {
 
 	/* Chips */
 	.ds-chip-ui {
+		font-family: inherit;
+		cursor: pointer;
 		font-size: var(--font-size-xs);
 		padding: 6px var(--spacing-4);
 		background: var(--color-fill);
@@ -1844,10 +1449,10 @@ if (!import.meta.env.DEV) {
 	}
 
 	.ds-chip-ui--active {
-		background: #ffffff;
-		color: #0a0a0c;
+		background: var(--color-brand);
+		color: var(--color-on-brand);
 		font-weight: 600;
-		border-color: #ffffff;
+		border-color: var(--color-text);
 	}
 
 	.ds-badge-mono {
@@ -1856,8 +1461,8 @@ if (!import.meta.env.DEV) {
 		letter-spacing: var(--tracking-wider);
 		padding: 4px 8px;
 		background: var(--color-fill);
-		color: #ffffff;
-		border-radius: var(--radius-sm);
+		color: var(--color-text);
+		border-radius: var(--radius-meta);
 	}
 
 	.ds-badge-mono--blue {
@@ -1876,6 +1481,32 @@ if (!import.meta.env.DEV) {
 		font-size: var(--font-size-xs);
 		color: var(--color-text-secondary);
 		margin-bottom: var(--spacing-4);
+	}
+
+	/* 表ブロックの昼夜配色 */
+	#table-sample .cms-table-widget {
+		margin: 0;
+	}
+	#table-sample :is(.cms-table-desktop-container, .cms-spec-card) {
+		background: var(--nicole-background);
+		border-color: var(--nicole-border);
+		box-shadow: none;
+	}
+	#table-sample :is(th, td, tr, .cms-spec-card__title, .cms-spec-card__row) {
+		border-color: var(--nicole-border) !important;
+	}
+	#table-sample th {
+		background: var(--nicole-fill) !important;
+		color: var(--nicole-text) !important;
+	}
+	#table-sample tbody tr:is(:nth-child(even), :hover) {
+		background: var(--nicole-surface) !important;
+	}
+	#table-sample :is(td, .cms-spec-card__title, .cms-spec-card__value) {
+		color: var(--nicole-text) !important;
+	}
+	#table-sample .cms-spec-card__label {
+		color: var(--nicole-secondary);
 	}
 
 	/* 06 Rules (Good vs Bad) */
@@ -1924,17 +1555,17 @@ if (!import.meta.env.DEV) {
 	}
 
 	.ds-rule-label--good {
-		color: #22c55e;
+		color: var(--nicole-route-text);
 	}
 
 	.ds-rule-label--bad {
-		color: #ef4444;
+		color: var(--nicole-current);
 	}
 
 	.ds-rule-title {
 		font-size: var(--font-size-base);
 		font-weight: 600;
-		color: #ffffff;
+		color: var(--color-text);
 	}
 
 	.ds-rule-mock {
@@ -1947,7 +1578,7 @@ if (!import.meta.env.DEV) {
 	.ds-rule-mock h3 {
 		font-size: var(--font-size-lg);
 		font-weight: 600;
-		color: #ffffff;
+		color: var(--color-text);
 		margin-bottom: 6px;
 	}
 
@@ -1960,21 +1591,9 @@ if (!import.meta.env.DEV) {
 		font-family: var(--font-mono);
 		font-size: var(--font-size-label);
 		letter-spacing: 0.1em;
-		color: var(--color-accent-red);
+		color: var(--nicole-current);
 		display: block;
 		margin-bottom: 6px;
-	}
-
-	.ds-mock-code-good {
-		font-family: var(--font-mono);
-		font-size: var(--font-size-sm);
-		color: #ffffff;
-	}
-
-	.ds-mock-code-bad {
-		font-family: var(--font-mono);
-		font-size: var(--font-size-sm);
-		color: #ef4444;
 	}
 
 	.ds-rule-explanation {
@@ -2018,7 +1637,7 @@ if (!import.meta.env.DEV) {
 	}
 
 	.ds-footer__link:hover {
-		color: #ffffff;
+		color: var(--color-text);
 	}
 
 	/* Toast */
@@ -2026,13 +1645,13 @@ if (!import.meta.env.DEV) {
 		position: fixed;
 		bottom: var(--spacing-8);
 		right: var(--spacing-8);
-		background: #ffffff;
-		color: #0a0a0c;
+		background: var(--color-brand);
+		color: var(--color-on-brand);
 		padding: var(--spacing-3) var(--spacing-6);
 		font-size: var(--font-size-xs);
 		font-weight: 600;
 		border-radius: var(--radius-full);
-		box-shadow: 0 16px 36px rgba(0, 0, 0, 0.6);
+		box-shadow: var(--shadow-overlay);
 		opacity: 0;
 		transform: translateY(12px);
 		transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
@@ -2069,16 +1688,16 @@ if (!import.meta.env.DEV) {
 		text-align: center;
 		font-size: 12px;
 		font-weight: 600;
-		color: #ffffff;
+		color: var(--color-text);
 		background: var(--color-fill);
 		border: 1px solid var(--color-border-strong);
 	}
 
 	.ds-radii-sample--action {
 		border-radius: var(--radius-action, 9999px);
-		background: #ffffff;
-		color: #09090b;
-		border-color: #ffffff;
+		background: var(--color-brand);
+		color: var(--color-on-brand);
+		border-color: var(--color-text);
 	}
 
 	.ds-radii-sample--meta {
@@ -2100,7 +1719,7 @@ if (!import.meta.env.DEV) {
 	}
 
 	.ds-radii-meta strong {
-		color: #ffffff;
+		color: var(--color-text);
 		font-size: var(--font-size-sm);
 	}
 

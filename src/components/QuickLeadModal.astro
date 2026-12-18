@@ -480,7 +480,7 @@ const brandLabels: Record<string, string> = {
 		padding: 1.5rem 1.6rem 1.45rem;
 		color: #f4f4f6;
 		font-family: "Helvetica Neue", Helvetica, "Hiragino Kaku Gothic ProN", "Yu Gothic", "Noto Sans JP", sans-serif;
-		box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7);
+		box-shadow: var(--shadow-overlay);
 		transform: translateY(10px);
 		transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
 		outline: none;
@@ -603,7 +603,7 @@ const brandLabels: Record<string, string> = {
 	.qlm-req {
 		font-size: 0.66rem;
 		font-weight: 600;
-		color: #e11d48;
+		color: var(--color-accent-red-bright);
 		letter-spacing: 0.04em;
 	}
 
@@ -651,7 +651,7 @@ const brandLabels: Record<string, string> = {
 	}
 
 	.qlm-interest-option input[type="radio"]:checked + .qlm-interest-card {
-		border-color: #e11d48;
+		border-color: var(--color-accent-red-bright);
 		background: rgba(225, 29, 72, 0.08);
 	}
 
@@ -671,7 +671,7 @@ const brandLabels: Record<string, string> = {
 	}
 
 	.qlm-interest-option input[type="radio"]:checked + .qlm-interest-card .qlm-radio-dot {
-		border-color: #e11d48;
+		border-color: var(--color-accent-red-bright);
 	}
 
 	.qlm-interest-option input[type="radio"]:checked + .qlm-interest-card .qlm-radio-dot::after {
@@ -679,7 +679,7 @@ const brandLabels: Record<string, string> = {
 		position: absolute;
 		inset: 3px;
 		border-radius: 50%;
-		background: #e11d48;
+		background: var(--color-accent-red-bright);
 	}
 
 	.qlm-interest-text {
@@ -775,7 +775,7 @@ const brandLabels: Record<string, string> = {
 	.qlm-consent input[type="checkbox"] {
 		width: 15px;
 		height: 15px;
-		accent-color: #e11d48;
+		accent-color: var(--color-accent-red);
 		flex-shrink: 0;
 		cursor: pointer;
 	}
@@ -831,8 +831,8 @@ const brandLabels: Record<string, string> = {
 
 	.qlm-submit {
 		color: #ffffff;
-		background: #b81424;
-		border: 1px solid #b81424;
+		background: var(--color-accent-red);
+		border: 1px solid var(--color-accent-red);
 	}
 
 	.qlm-submit:hover:not(:disabled) {

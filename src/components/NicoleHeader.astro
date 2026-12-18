@@ -494,7 +494,7 @@ const corporateLinks = [
 		backdrop-filter: blur(12px);
 		-webkit-backdrop-filter: blur(12px);
 		border-bottom: none;
-		box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+		box-shadow: var(--shadow-overlay);
 	}
 
 	.nicole-header.is-scrolled::before {
@@ -504,6 +504,7 @@ const corporateLinks = [
 	/* スマートハイド（下スクロール時の一時退避） */
 	.nicole-header.is-hidden {
 		transform: translateY(-100%);
+		box-shadow: none; /* 退避中に影だけが画面上端へ残るのを防ぐ */
 	}
 
 	.header-container {
@@ -638,7 +639,7 @@ const corporateLinks = [
 		border: 1px solid #ffffff;
 		border-radius: var(--radius-action, 9999px);
 		text-decoration: none;
-		box-shadow: 0 2px 10px rgba(0, 0, 0, 0.28);
+		box-shadow: none;
 		transition: background 0.25s ease, transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s ease;
 	}
 
@@ -693,7 +694,7 @@ const corporateLinks = [
 	.nav-50th-btn:hover {
 		background: #f4f4f6;
 		transform: translateY(-1px);
-		box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+		box-shadow: none;
 	}
 
 	.nav-50th-btn:hover .nav-50th-btn__logo {
@@ -729,7 +730,7 @@ const corporateLinks = [
 		background: #ffffff;
 		border-color: #ffffff;
 		color: #000000;
-		box-shadow: 0 4px 16px rgba(255, 255, 255, 0.25);
+		box-shadow: none;
 	}
 
 
@@ -751,7 +752,7 @@ const corporateLinks = [
 		border: 1px solid rgba(255, 255, 255, 0.15);
 		border-radius: var(--radius-card, 4px);
 		padding: 32px;
-		box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7);
+		box-shadow: var(--shadow-overlay);
 		opacity: 0;
 		visibility: hidden;
 		pointer-events: none;
@@ -858,7 +859,7 @@ const corporateLinks = [
 		background: rgba(255, 255, 255, 0.1);
 		border-color: rgba(255, 255, 255, 0.45);
 		transform: translateY(-2px);
-		box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+		box-shadow: var(--shadow-hover);
 	}
 
 	.brand-dropdown-card__top {

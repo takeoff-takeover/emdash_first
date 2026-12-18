@@ -1,8 +1,9 @@
 ---
 // src/pages/contact-thanks.astro
 // ニコル・グループ お問い合わせ完了
-// 会社案内（corporate.astro）準拠：黒ベース（#000000）＆チャコールグレー帯（#08090b）・1440pxワイド1カラム構成
+// 会社案内（corporate.astro）準拠：昼夜対応の背景と帯・1440pxワイド1カラム構成
 import NicoleLayout from "../layouts/NicoleLayout.astro";
+import "../styles/page-base.css";
 import PageHero from "../components/PageHero.astro";
 
 const pageTitle = "お問い合わせ完了 | Nicole Group 公式";
@@ -15,14 +16,14 @@ const referenceId = /^NC-\d{8}-[A-Z0-9]{4}$/.test(rawRef) ? rawRef : "";
 <NicoleLayout title={pageTitle} description={pageDescription} noindex={true}>
 	<Fragment slot="head">
 		<style is:global>
-			body:has(.thanks-dark-main),
-			body:has(.thanks-dark-main) #page,
-			body:has(.thanks-dark-main) #content,
-			body:has(.thanks-dark-main) .site-content,
-			body:has(.thanks-dark-main) #primary,
-			body:has(.thanks-dark-main) .content-area,
-			body:has(.thanks-dark-main) .ast-container {
-				background-color: #000000 !important;
+			body:has(.thanks-main),
+			body:has(.thanks-main) #page,
+			body:has(.thanks-main) #content,
+			body:has(.thanks-main) .site-content,
+			body:has(.thanks-main) #primary,
+			body:has(.thanks-main) .content-area,
+			body:has(.thanks-main) .ast-container {
+				background-color: var(--nicole-background) !important;
 				background-image: none !important;
 				padding: 0 !important;
 				margin: 0 !important;
@@ -33,7 +34,7 @@ const referenceId = /^NC-\d{8}-[A-Z0-9]{4}$/.test(rawRef) ? rawRef : "";
 		</style>
 	</Fragment>
 
-	<main class="thanks-dark-main">
+	<main class="thanks-main corp-theme">
 		<!-- 1. ヒーローヘッダー（会社案内準拠・写真背景＋ダークグラデーション） -->
 		<PageHero
 			imageSrc="/uploads/2026/02/DSC3504.jpg"
@@ -101,170 +102,20 @@ const referenceId = /^NC-\d{8}-[A-Z0-9]{4}$/.test(rawRef) ? rawRef : "";
 	/* ============================================================== */
 	/* お問い合わせ完了ページ：黒ベース＆チャコールグレー帯・1440pxワイド */
 	/* ============================================================== */
-	.thanks-dark-main {
+	.thanks-main {
 		--spacing-4: 1rem;
 		--spacing-6: 1.5rem;
 		--spacing-10: 2.5rem;
 		--spacing-12: 3rem;
 		--spacing-20: 5rem;
 
-		--color-bg: #000000;
-		--color-border: rgba(255, 255, 255, 0.1);
-		--color-text: #ffffff;
-
-		background-color: var(--color-bg);
-		color: var(--color-text);
+		background-color: var(--nicole-background);
+		color: var(--nicole-text);
 		font-family: "Helvetica Neue", Helvetica, "Hiragino Kaku Gothic ProN", "Yu Gothic", "Noto Sans JP", sans-serif;
 		min-height: 100vh;
 		position: relative;
 		overflow-x: hidden;
 		line-height: 1.85;
-	}
-
-	.corp-container {
-		width: 100%;
-		max-width: 1440px;
-		margin: 0 auto;
-		padding: 0 var(--spacing-10);
-		box-sizing: border-box;
-	}
-
-	@media (max-width: 1024px) {
-		.corp-container {
-			padding: 0 var(--spacing-6);
-		}
-	}
-
-	@media (max-width: 480px) {
-		.corp-container {
-			padding: 0 var(--spacing-4);
-		}
-	}
-
-	/* --- ヒーローヘッダー（corporate.astro 準拠） --- */
-	.corp-hero {
-		position: relative;
-		min-height: 380px;
-		display: flex;
-		align-items: flex-end;
-		padding: 130px 0 56px 0;
-		border-bottom: 1px solid var(--color-border);
-		overflow: hidden;
-		background: #000000;
-	}
-
-	@media (max-width: 768px) {
-		.corp-hero {
-			min-height: 300px;
-			padding: 100px 0 36px 0;
-		}
-	}
-
-	.corp-hero__media {
-		position: absolute;
-		inset: 0;
-		z-index: 1;
-		overflow: hidden;
-	}
-
-	.corp-hero__img {
-		width: 100%;
-		height: 100%;
-		object-fit: cover;
-		object-position: center 36%;
-		filter: brightness(0.62) contrast(1.06);
-		transform: scale(1.02);
-	}
-
-	.corp-hero__gradient {
-		position: absolute;
-		inset: 0;
-		background: linear-gradient(
-			180deg,
-			rgba(0, 0, 0, 0.86) 0%,
-			rgba(0, 0, 0, 0.42) 40%,
-			rgba(0, 0, 0, 0.85) 80%,
-			#000000 100%
-		);
-	}
-
-	.corp-hero__side-vignette {
-		position: absolute;
-		inset: 0;
-		background: linear-gradient(
-			90deg,
-			rgba(0, 0, 0, 0.82) 0%,
-			rgba(0, 0, 0, 0.28) 55%,
-			rgba(0, 0, 0, 0.62) 100%
-		);
-	}
-
-	.corp-hero__inner {
-		position: relative;
-		z-index: 5;
-		width: 100%;
-	}
-
-	.corp-breadcrumbs {
-		margin-bottom: 20px;
-	}
-
-	.corp-breadcrumbs__list {
-		display: flex;
-		align-items: center;
-		flex-wrap: wrap;
-		gap: 8px;
-		list-style: none;
-		padding: 0;
-		margin: 0;
-		font-size: 12px;
-		color: rgba(255, 255, 255, 0.55);
-	}
-
-	.corp-breadcrumbs__link {
-		color: rgba(255, 255, 255, 0.72);
-		text-decoration: none;
-		transition: color 0.2s ease;
-	}
-
-	.corp-breadcrumbs__link:hover {
-		color: #ffffff;
-	}
-
-	.corp-breadcrumbs__separator {
-		color: rgba(255, 255, 255, 0.35);
-	}
-
-	.corp-hero__title {
-		font-size: clamp(30px, 4.2vw, 52px);
-		font-weight: 800;
-		color: #ffffff;
-		letter-spacing: -0.02em;
-		margin: 0;
-		line-height: 1.18;
-		text-shadow: 0 2px 10px rgba(0, 0, 0, 0.6);
-		word-break: auto-phrase !important;
-		line-break: strict !important;
-	}
-
-	/* --- セクション設定（チャコールグレー帯） --- */
-	.corp-section {
-		padding: var(--spacing-20) 0;
-		position: relative;
-		background-color: #000000;
-	}
-
-	.corp-section--alt {
-		background-color: #08090b;
-		background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.01) 0%, rgba(255, 255, 255, 0) 100%);
-		border-top: 1px solid rgba(255, 255, 255, 0.1);
-		border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-	}
-
-	@media (max-width: 768px) {
-		.corp-section {
-			padding: var(--spacing-12) 0;
-		}
 	}
 
 	/* --- 完了メッセージ（箱入れ子なし・セクション面に直接配置） --- */
@@ -280,9 +131,9 @@ const referenceId = /^NC-\d{8}-[A-Z0-9]{4}$/.test(rawRef) ? rawRef : "";
 		width: 56px;
 		height: 56px;
 		border-radius: 50%;
-		background-color: rgba(255, 255, 255, 0.08);
-		border: 1px solid rgba(255, 255, 255, 0.22);
-		color: #ffffff;
+		background-color: var(--nicole-fill);
+		border: 1px solid var(--nicole-border-hover);
+		color: var(--nicole-text);
 		margin-bottom: 24px;
 	}
 
@@ -294,7 +145,7 @@ const referenceId = /^NC-\d{8}-[A-Z0-9]{4}$/.test(rawRef) ? rawRef : "";
 	.thanks-heading {
 		font-size: clamp(22px, 2.8vw, 32px);
 		font-weight: 700;
-		color: #ffffff;
+		color: var(--nicole-text);
 		margin: 0 0 18px;
 		letter-spacing: 0.01em;
 		word-break: auto-phrase !important;
@@ -304,40 +155,40 @@ const referenceId = /^NC-\d{8}-[A-Z0-9]{4}$/.test(rawRef) ? rawRef : "";
 	.thanks-ref {
 		font-family: "Helvetica Neue", Helvetica, "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
 		font-size: 14px;
-		color: rgba(255, 255, 255, 0.65);
+		color: var(--nicole-secondary);
 		letter-spacing: 0.06em;
 		margin: 0 0 20px;
 	}
 
 	.thanks-ref span {
-		color: #ffffff;
+		color: var(--nicole-text);
 		font-weight: 600;
 	}
 
 	.thanks-lead {
 		font-size: 15.5px;
 		line-height: 1.9;
-		color: rgba(255, 255, 255, 0.84);
+		color: var(--nicole-text);
 		margin: 0 0 32px;
 	}
 
 	.thanks-info-box {
 		margin: 0 0 40px;
 		padding-top: 24px;
-		border-top: 1px solid rgba(255, 255, 255, 0.12);
+		border-top: 1px solid var(--nicole-border);
 		text-align: left;
 	}
 
 	.thanks-info-main {
 		font-size: 15px;
 		font-weight: 600;
-		color: #ffffff;
+		color: var(--nicole-text);
 		margin: 0 0 10px;
 	}
 
 	.thanks-note {
 		font-size: 13.5px;
-		color: rgba(255, 255, 255, 0.58);
+		color: var(--nicole-secondary);
 		line-height: 1.85;
 		margin: 0;
 	}
@@ -364,25 +215,25 @@ const referenceId = /^NC-\d{8}-[A-Z0-9]{4}$/.test(rawRef) ? rawRef : "";
 	}
 
 	.thanks-btn--primary {
-		background-color: #ffffff;
-		border: 1px solid #ffffff;
-		color: #000000;
+		background-color: var(--nicole-text);
+		border: 1px solid var(--nicole-text);
+		color: var(--nicole-background);
 	}
 
 	.thanks-btn--primary:hover {
-		background-color: rgba(255, 255, 255, 0.88);
+		opacity: 0.88;
 		transform: translateY(-1px);
 	}
 
 	.thanks-btn--secondary {
 		background-color: transparent;
-		border: 1px solid rgba(255, 255, 255, 0.25);
-		color: #ffffff;
+		border: 1px solid var(--nicole-border-hover);
+		color: var(--nicole-text);
 	}
 
 	.thanks-btn--secondary:hover {
-		background-color: rgba(255, 255, 255, 0.08);
-		border-color: rgba(255, 255, 255, 0.45);
+		background-color: var(--nicole-fill);
+		border-color: var(--nicole-border-hover);
 		transform: translateY(-1px);
 	}
 

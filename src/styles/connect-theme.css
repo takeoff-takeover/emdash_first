@@ -1,0 +1,315 @@
+[data-connect-theme]:where(:not([data-connect-follow]:not([data-connect-mode]))) {
+	--nicole-background: #000;
+	--nicole-surface: #090b0e;
+	--nicole-text: #fff;
+	--nicole-secondary: #b8b8bf;
+	--nicole-border: #303036;
+	--nicole-fill: #1d1d23;
+	--nicole-red-outline-fill: #14151a;
+	--nicole-red-outline-text: #fff;
+	--nicole-red-outline-border: var(--color-accent-red-bright);
+	--nicole-red-outline-hover: #881326;
+	--nicole-red-outline-hover-text: #fff;
+	--nicole-bar: rgb(0 0 0 / 0.96);
+	--nicole-link: #60a5fa;
+	--nicole-current: #ff6073;
+	--nicole-rating: #fbbf24;
+	--nicole-border-hover: #72727a;
+	--shadow-hover: 0 8px 24px rgb(0 0 0 / 0.4);
+	--shadow-overlay: 0 12px 32px rgb(0 0 0 / 0.5);
+	--nicole-on-photo-text-shadow: 0 1px 3px rgb(0 0 0 / 0.32);
+	--nicole-phone-text: var(--color-utility-blue);
+	--nicole-route-text: var(--color-utility-green);
+	color-scheme: dark;
+}
+
+[data-connect-theme][data-connect-mode="light"] {
+	--nicole-background: #fff;
+	--nicole-surface: #f7f7f8;
+	--nicole-text: #171717;
+	--nicole-secondary: #52525b;
+	--nicole-border: #dedee2;
+	--nicole-fill: #ededf0;
+	--nicole-red-outline-fill: var(--nicole-surface);
+	--nicole-red-outline-text: var(--nicole-text);
+	--nicole-red-outline-border: var(--color-accent-red);
+	--nicole-red-outline-hover: var(--nicole-fill);
+	--nicole-red-outline-hover-text: var(--nicole-text);
+	--nicole-bar: rgb(255 255 255 / 0.96);
+	--nicole-link: #1757a6;
+	--nicole-current: var(--color-accent-red);
+	--nicole-rating: #b45309;
+	--nicole-border-hover: #a0a0aa;
+	--shadow-hover: 0 8px 24px rgb(0 0 0 / 0.08);
+	--shadow-overlay: 0 12px 32px rgb(0 0 0 / 0.14);
+	--nicole-phone-text: #17477e;
+	--nicole-phone-fill: #edf5ff;
+	--nicole-phone-hover: #deedff;
+	--nicole-phone-border: #648bb9;
+	--nicole-route-text: #14563d;
+	--nicole-route-fill: #eaf7ef;
+	--nicole-route-hover: #daf0e3;
+	--nicole-route-border: #62967c;
+	color-scheme: light;
+}
+
+.corporate-magazine-main {
+	/* 会社案内ページ（帯の上でカード面が反転する）の色を昼夜共通トークンへつなぐ */
+	--corp-bg: var(--nicole-background);
+	--corp-band: var(--nicole-surface);
+	--corp-surface: var(--nicole-surface);
+	--corp-fill: var(--nicole-fill);
+	--corp-text: var(--nicole-text);
+	--corp-text-secondary: var(--nicole-secondary);
+	--corp-border: var(--nicole-border);
+	--corp-border-hover: var(--nicole-border-hover);
+	--mag-color-heading: var(--nicole-text);
+	--mag-color-hover: var(--nicole-text);
+	--mag-color-lead: var(--nicole-secondary);
+	--mag-color-meta: var(--nicole-secondary);
+	--mag-color-border: var(--nicole-border);
+	--mag-color-border-hover: var(--nicole-border-hover);
+	--mag-card-surface: var(--corp-surface);
+}
+
+.is-magazine-page .nicole-floating-dock .nicole-floating-dock__pill {
+	box-shadow: var(--shadow-overlay);
+}
+
+.connect-mode-row {
+	display: flex;
+	justify-content: flex-end;
+	margin-bottom: var(--spacing-4);
+}
+
+/* テーマ切り替えの描画では、文字色と背景色を同時に更新する。 */
+[data-connect-switching] *,
+[data-connect-switching] *::before,
+[data-connect-switching] *::after {
+	transition: none !important;
+}
+
+html[data-connect-theme] #content[data-connect-theme],
+html[data-connect-theme] #content[data-connect-theme] > .ast-container,
+html[data-connect-theme] #content[data-connect-theme] #primary {
+	background-color: var(--nicole-background) !important;
+	color: var(--nicole-text);
+}
+
+.site-color-mode-row {
+	display: flex;
+	justify-content: center;
+	padding: var(--spacing-4);
+}
+
+/* 無彩色のボタンとバッジは、背景と文字をセットで切り替える。 */
+html[data-connect-theme] :is(
+	.corp-badge--subtle,
+	.corp-badge--outline,
+	.form-badge--optional,
+	.cmp-badge--brand,
+	.cmp-badge--cat,
+	.nicole-search-item-badge,
+	.nicole-archive-badge,
+	.cmp-filter-btn:not(.is-active),
+	.cmp-pill-btn:not(.is-active),
+	.locs-pill-btn:not(.is-active),
+	.locs-map-toggle-btn,
+	.cmp-btn-cta--outline,
+	.locs-btn-large--outline,
+	.loc-btn--detail:not(.is-disabled),
+	.nicole-search-btn-outline,
+	.btn-esg-more
+):not([style]) {
+	background: var(--nicole-fill);
+	border-color: var(--nicole-border-hover);
+	color: var(--nicole-text);
+}
+
+html[data-connect-theme] :is(
+	.cmp-filter-btn:not(.is-active),
+	.cmp-pill-btn:not(.is-active),
+	.locs-pill-btn:not(.is-active),
+	.locs-map-toggle-btn,
+	.cmp-btn-cta--outline,
+	.locs-btn-large--outline,
+	.loc-btn--detail:not(.is-disabled),
+	.nicole-search-btn-outline,
+	.btn-esg-more
+):not([style]):is(:hover, :focus-visible) {
+	background: var(--nicole-surface);
+	border-color: var(--nicole-border-hover);
+	color: var(--nicole-text);
+}
+
+[data-connect-theme][data-connect-mode] .cms-cta-btn--secondary:not(.cms-bg-band:not([data-connect-day-band]) *, [style]) {
+	background: var(--nicole-fill);
+	border-color: var(--nicole-border-hover);
+	color: var(--nicole-text) !important;
+}
+
+[data-connect-theme][data-connect-mode] .cms-cta-btn--secondary:not(.cms-bg-band:not([data-connect-day-band]) *, [style]):is(:hover, :focus-visible) {
+	background: var(--nicole-surface);
+}
+
+
+/* 赤枠は共通にし、ボタンの面と文字を昼夜の背景に合わせる。 */
+[data-connect-theme] .cms-cta-btn--border-red:not(.cms-bg-band:not([data-connect-day-band]) *, [style]) {
+	background: var(--nicole-red-outline-fill);
+	border-color: var(--nicole-red-outline-border);
+	color: var(--nicole-red-outline-text) !important;
+}
+
+[data-connect-theme] .cms-cta-btn--border-red:not(.cms-bg-band:not([data-connect-day-band]) *, [style]):is(:hover, :focus-visible) {
+	background: var(--nicole-red-outline-hover);
+	color: var(--nicole-red-outline-hover-text) !important;
+}
+
+/* 機能色は白い背景に合わせ、淡い面と濃い文字を使う。 */
+html[data-connect-mode="light"] :is(.btn-dept-call, .btn-sidebar-tel, .ds-btn-ui--tel, .ds-badge-mono--blue):not(.ds-button-compare *),
+.ds-button-compare [data-connect-mode="light"] .ds-btn-ui--tel {
+	--utility-fill: var(--nicole-phone-fill);
+	--utility-hover: var(--nicole-phone-hover);
+	--utility-text: var(--nicole-phone-text);
+	--utility-border: var(--nicole-phone-border);
+}
+
+html[data-connect-mode="light"] :is(.btn-sidebar-route, .ds-btn-ui--route, .ds-badge-mono--green):not(.ds-button-compare *),
+.ds-button-compare [data-connect-mode="light"] .ds-btn-ui--route {
+	--utility-fill: var(--nicole-route-fill);
+	--utility-hover: var(--nicole-route-hover);
+	--utility-text: var(--nicole-route-text);
+	--utility-border: var(--nicole-route-border);
+}
+
+html[data-connect-mode="light"] :is(.btn-dept-call, .btn-sidebar-tel, .btn-sidebar-route, .ds-btn-ui--tel, .ds-btn-ui--route, .ds-badge-mono--blue, .ds-badge-mono--green):not(.ds-button-compare *),
+.ds-button-compare [data-connect-mode="light"] :is(.ds-btn-ui--tel, .ds-btn-ui--route) {
+	background: var(--utility-fill) !important;
+	border-color: var(--utility-border) !important;
+	color: var(--utility-text) !important;
+}
+
+html[data-connect-mode="light"] :is(.btn-dept-call, .btn-sidebar-tel, .btn-sidebar-route, .ds-btn-ui--tel, .ds-btn-ui--route):not(.ds-button-compare *):is(:hover, :focus-visible),
+.ds-button-compare [data-connect-mode="light"] :is(.ds-btn-ui--tel, .ds-btn-ui--route):is(:hover, :focus-visible) {
+	background: var(--utility-hover) !important;
+}
+
+html[data-connect-mode="light"] :is(.btn-dept-call .act-icon, .btn-sidebar-tel .btn-icon, .btn-sidebar-tel__name, .btn-sidebar-tel__number, .btn-sidebar-route .btn-icon) {
+	color: inherit !important;
+}
+
+/* ブランドロゴは白い図柄なので、昼も暗い台座に載せて元の色のまま見せる。 */
+html[data-connect-mode="light"] :is(.feat-brand-logo, .dealer-brand-logo, .hub-brand-logo, .sidebar-related-hub__logo, .loc-slim-row__brand) {
+	background: #171717;
+	border-radius: var(--radius-card);
+}
+
+html[data-connect-mode="light"] :is(.feat-brand-logo, .dealer-brand-logo, .hub-brand-logo, .sidebar-related-hub__logo) {
+	box-sizing: content-box;
+	padding: 3px;
+}
+
+/* ページの下地。トップページと50周年特設ページは専用の背景を使うため対象外。 */
+html[data-connect-theme] body:is(.is-magazine-page, :has(.locs-page, .showroom-page, .cmp-page, .cmp-lp-page, .philosophy-page, .news-editorial-page, .news-detail-page, .nicole-404-main, .nicole-search-main, .nicole-archive-main, .cms-page-wrapper)),
+html[data-connect-theme] body:is(.is-magazine-page, :has(.locs-page, .showroom-page, .cmp-page, .cmp-lp-page, .philosophy-page, .news-editorial-page, .news-detail-page, .nicole-404-main, .nicole-search-main, .nicole-archive-main, .cms-page-wrapper)) :is(#page, #content) {
+	background-color: var(--nicole-background) !important;
+}
+
+/* 上部に写真がないページは、昼もヘッダーの白い文字が読めるよう帯を敷く。 */
+html[data-connect-mode="light"] body:has(.nicole-404-main, .nicole-search-main, .nicole-archive-main, .cms-page-wrapper) .nicole-header {
+	background: rgb(7 8 10 / 0.96);
+}
+
+html[data-connect-mode="light"] body:has(.nicole-404-main, .nicole-search-main, .nicole-archive-main, .cms-page-wrapper) .nicole-header::before {
+	display: none;
+}
+
+/* 管理画面で追加する本文ブロックの昼の配色（マガジン以外の全ページ共通）。背景帯の中は帯の配色を使う。 */
+html[data-connect-mode="light"] .connect-blocks,
+html[data-connect-mode="light"] .connect-blocks .cms-bg-band[data-connect-day-band] {
+	--magazine-text-title: var(--nicole-text);
+	--magazine-text-body: #3f3f46;
+	--magazine-text-muted: var(--nicole-secondary);
+	--color-bg: var(--nicole-background);
+	--color-text: var(--nicole-text);
+	--color-text-secondary: var(--nicole-secondary);
+	--color-muted: var(--nicole-secondary);
+	--color-fill: var(--nicole-surface);
+	--color-fill-strong: var(--nicole-fill);
+	--color-border: var(--nicole-border);
+	--color-surface: var(--nicole-surface);
+}
+
+html[data-connect-mode="light"] .connect-blocks .cms-bg-band[data-connect-day-band] {
+	background: var(--cms-band-day-background);
+	--cms-band-text: var(--magazine-text-body);
+	--cms-card-bg: var(--nicole-background);
+	--cms-card-border: var(--nicole-border);
+	--cms-card-heading: var(--nicole-text);
+	--cms-card-text: var(--magazine-text-body);
+	--cms-step-bg: var(--nicole-fill);
+}
+
+html[data-connect-mode="light"] .connect-blocks :is(.cms-col-card, .cms-split-card):not(.cms-bg-band *) {
+	--cms-card-bg: var(--corp-surface, var(--nicole-surface));
+	--cms-card-border: var(--nicole-border);
+	--cms-card-heading: var(--nicole-text);
+	--cms-card-text: var(--magazine-text-body);
+	--cms-step-bg: var(--nicole-fill);
+}
+
+html[data-connect-mode="light"] .connect-blocks .cms-col-card__btn:not(.cms-bg-band:not([data-connect-day-band]) *) {
+	border-color: var(--nicole-border-hover);
+	color: var(--nicole-text) !important;
+}
+
+html[data-connect-mode="light"] .connect-blocks .cms-col-card__btn:not(.cms-bg-band:not([data-connect-day-band]) *):hover {
+	background: var(--nicole-text);
+	color: var(--nicole-background) !important;
+}
+
+html[data-connect-mode="light"] .connect-blocks :is(.cmp-band-block, .cmp-band2-block) {
+	background: var(--nicole-fill);
+	border-color: var(--nicole-border);
+	color: var(--magazine-text-body);
+}
+
+html[data-connect-mode="light"] .connect-blocks :is(.cmp-band-card, .cmp-band2-card, .cmp-block-benefit-card) {
+	background: var(--nicole-background);
+	border-color: var(--nicole-border);
+}
+
+html[data-connect-mode="light"] .connect-blocks :is(.emdash-table-wrapper, .table-wrapper, .cms-table-desktop-container, .cms-spec-card, table, tr, thead):not(.cms-bg-band:not([data-connect-day-band]) *) {
+	background: var(--corp-surface, var(--nicole-surface)) !important;
+	border-color: var(--nicole-border) !important;
+}
+
+html[data-connect-mode="light"] .connect-blocks :is(th, td):not(.cms-bg-band:not([data-connect-day-band]) *) {
+	border-color: var(--nicole-border) !important;
+	color: var(--magazine-text-body) !important;
+}
+
+html[data-connect-mode="light"] .connect-blocks th:not(.cms-bg-band:not([data-connect-day-band]) *) {
+	background: var(--nicole-fill) !important;
+	color: var(--nicole-text) !important;
+}
+
+html[data-connect-mode="light"] .connect-blocks :is(th p, td p):not(.cms-bg-band:not([data-connect-day-band]) *) {
+	color: inherit !important;
+}
+
+html[data-connect-mode="light"] .connect-blocks :is(.summary-title, .cms-qa-label--q, .cms-qa-question-text, .icon-minus, .cms-table-title, .cms-spec-card__title, .cms-spec-card__value, .cms-kv-val, .cms-cta-lead-text, .cmp-block-heading__title, .cmp-block-benefit-card__title):not(.cms-bg-band:not([data-connect-day-band]) *) {
+	color: var(--nicole-text) !important;
+}
+
+html[data-connect-mode="light"] .connect-blocks :is(.cms-qa-answer-text, .cms-acc-text p, .cmp-block-benefit-card__text):not(.cms-bg-band:not([data-connect-day-band]) *) {
+	color: var(--magazine-text-body);
+}
+
+html[data-connect-mode="light"] .connect-blocks :is(.acc-toggle-icon, .cms-qa-label--a, .notes-line, .article-image-caption, .filmstrip-caption, .cms-photo-grid__caption, .cms-spec-card__label, .cms-kv-key, .cms-table-caption, .cms-cta-subtitle):not(.cms-bg-band:not([data-connect-day-band]) *) {
+	color: var(--nicole-secondary) !important;
+}
+
+html[data-connect-mode="light"] .connect-blocks :is(.faq-item, .cms-accordion-block, .cms-qa-item, .article-notes-block, .cms-spec-card__row, .cms-spec-card__title, .cms-kv-list, .cms-kv-row, .article-image-img):not(.cms-bg-band:not([data-connect-day-band]) *) {
+	border-color: var(--nicole-border);
+}

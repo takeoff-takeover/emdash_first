@@ -51,8 +51,8 @@ import NicoleLayout from "../layouts/NicoleLayout.astro";
 
 <style>
 	.nicole-404-main {
-		background: #0f1115;
-		color: #ffffff;
+		background: var(--nicole-background);
+		color: var(--nicole-text);
 		min-height: 70vh;
 		display: flex;
 		align-items: center;
@@ -74,8 +74,8 @@ import NicoleLayout from "../layouts/NicoleLayout.astro";
 		font-size: 0.8125rem;
 		font-weight: 700;
 		letter-spacing: 0.15em;
-		color: rgba(255, 255, 255, 0.45);
-		border: 1px solid rgba(255, 255, 255, 0.12);
+		color: var(--nicole-secondary);
+		border: 1px solid var(--nicole-border);
 		padding: 0.35rem 0.85rem;
 		border-radius: 9999px;
 		margin-bottom: 1.5rem;
@@ -86,13 +86,13 @@ import NicoleLayout from "../layouts/NicoleLayout.astro";
 		font-weight: 700;
 		letter-spacing: -0.02em;
 		margin: 0 0 1rem;
-		color: #ffffff;
+		color: var(--nicole-text);
 	}
 
 	.nicole-404-lead {
 		font-size: 1rem;
 		line-height: 1.8;
-		color: rgba(255, 255, 255, 0.65);
+		color: var(--nicole-secondary);
 		margin: 0 0 3rem;
 	}
 
@@ -112,8 +112,8 @@ import NicoleLayout from "../layouts/NicoleLayout.astro";
 
 	.nicole-404-card {
 		display: block;
-		background: rgba(255, 255, 255, 0.03);
-		border: 1px solid rgba(255, 255, 255, 0.08);
+		background: var(--nicole-surface);
+		border: 1px solid var(--nicole-border);
 		border-radius: var(--radius-card, 4px);
 		padding: 1.25rem 1.5rem;
 		text-decoration: none;
@@ -122,8 +122,8 @@ import NicoleLayout from "../layouts/NicoleLayout.astro";
 	}
 
 	.nicole-404-card:hover {
-		background: rgba(255, 255, 255, 0.07);
-		border-color: rgba(255, 255, 255, 0.2);
+		background: var(--nicole-fill);
+		border-color: var(--nicole-border-hover);
 		transform: translateY(-2px);
 	}
 
@@ -131,14 +131,14 @@ import NicoleLayout from "../layouts/NicoleLayout.astro";
 		display: block;
 		font-size: 1rem;
 		font-weight: 600;
-		color: #ffffff;
+		color: var(--nicole-text);
 		margin-bottom: 0.25rem;
 	}
 
 	.nicole-404-card__desc {
 		display: block;
 		font-size: 0.8125rem;
-		color: rgba(255, 255, 255, 0.5);
+		color: var(--nicole-secondary);
 	}
 
 	.nicole-404-card__arrow {
@@ -147,13 +147,13 @@ import NicoleLayout from "../layouts/NicoleLayout.astro";
 		top: 50%;
 		transform: translateY(-50%);
 		font-size: 1.125rem;
-		color: rgba(255, 255, 255, 0.3);
+		color: var(--nicole-secondary);
 		transition: transform 0.2s ease, color 0.2s ease;
 	}
 
 	.nicole-404-card:hover .nicole-404-card__arrow {
 		transform: translate(3px, -50%);
-		color: #ffffff;
+		color: var(--nicole-text);
 	}
 
 	.nicole-404-cta {
@@ -168,8 +168,8 @@ import NicoleLayout from "../layouts/NicoleLayout.astro";
 		align-items: center;
 		justify-content: center;
 		padding: 0.875rem 2rem;
-		background: #ffffff;
-		color: #000000;
+		background: var(--nicole-text);
+		color: var(--nicole-background);
 		font-size: 0.9375rem;
 		font-weight: 600;
 		border-radius: 4px;
@@ -187,8 +187,8 @@ import NicoleLayout from "../layouts/NicoleLayout.astro";
 		justify-content: center;
 		padding: 0.875rem 2rem;
 		background: transparent;
-		color: #ffffff;
-		border: 1px solid rgba(255, 255, 255, 0.25);
+		color: var(--nicole-text);
+		border: 1px solid var(--nicole-border-hover);
 		font-size: 0.9375rem;
 		font-weight: 600;
 		border-radius: 4px;
@@ -197,8 +197,8 @@ import NicoleLayout from "../layouts/NicoleLayout.astro";
 	}
 
 	.nicole-404-btn-sub:hover {
-		border-color: #ffffff;
-		background: rgba(255, 255, 255, 0.05);
+		border-color: var(--nicole-text);
+		background: var(--nicole-surface);
 	}
 
 	@media (max-width: 768px) {

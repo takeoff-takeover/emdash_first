@@ -120,12 +120,19 @@ const philosophyJsonLd = [
 				<!-- 中段：VALUES ダイアグラム（円の切れ目にVALUESが収まる構造） -->
 				<div class="ph-diagram-container js-reveal" style="--reveal-delay: 300ms;">
 					<div class="ph-diagram-stage">
-						<img 
-							src="/uploads/2026/01/MVV-dark.svg?v=20261121b" 
-							alt="NICOLE GROUP VALUES 円弧ダイアグラム" 
-							class="ph-diagram-img" 
-							loading="lazy" 
-							decoding="async" 
+						<img
+							src="/uploads/2026/01/MVV-dark.svg?v=20261121b"
+							alt="NICOLE GROUP VALUES 円弧ダイアグラム"
+							class="ph-diagram-img ph-diagram-img--night"
+							loading="lazy"
+							decoding="async"
+						/>
+						<img
+							src="/uploads/2026/01/MVV-original.svg"
+							alt="NICOLE GROUP VALUES 円弧ダイアグラム"
+							class="ph-diagram-img ph-diagram-img--day"
+							loading="lazy"
+							decoding="async"
 						/>
 						<h2 class="ph-diagram-title">VALUES</h2>
 					</div>
@@ -226,8 +233,8 @@ const philosophyJsonLd = [
 	/* 0. 基本変数・レイアウト共通設計（左右最大幅 1440px / センター幅狭め） */
 	/* ============================================================== */
 	.philosophy-page {
-		background-color: #000000;
-		color: #ffffff;
+		background-color: var(--nicole-background);
+		color: var(--nicole-text);
 		overflow-x: clip;
 		position: relative;
 	}
@@ -358,7 +365,7 @@ const philosophyJsonLd = [
 		font-weight: 500;
 		line-height: 1.95;
 		letter-spacing: 0.02em;
-		color: #ffffff;
+		color: var(--nicole-text);
 		margin: 0;
 		text-wrap: balance !important;
 		word-break: auto-phrase !important;
@@ -371,7 +378,7 @@ const philosophyJsonLd = [
 	.ph-mvv-section {
 		/* 上部リード文からしっかり離して「ひとつの塊」として配置 */
 		padding: clamp(90px, 11vw, 160px) 0 clamp(90px, 10vw, 150px);
-		border-top: 1px solid rgba(255, 255, 255, 0.06);
+		border-top: 1px solid var(--nicole-border);
 	}
 
 	/* 上段：MISSION & VISION 2カラム（配置は今のまま、センター揃え） */
@@ -397,7 +404,7 @@ const philosophyJsonLd = [
 		font-size: clamp(26px, 3.4vw, 44px);
 		font-weight: 800;
 		letter-spacing: 0.12em;
-		color: #ffffff;
+		color: var(--nicole-text);
 		margin: 0 0 clamp(16px, 2vw, 24px);
 		line-height: 1.1;
 		text-align: center;
@@ -406,7 +413,7 @@ const philosophyJsonLd = [
 	.ph-mv-text {
 		font-size: clamp(15.5px, 1.25vw, 18px);
 		line-height: 1.95;
-		color: rgba(255, 255, 255, 0.88);
+		color: var(--nicole-text);
 		margin: 0 auto;
 		max-width: 480px;
 		text-align: center;
@@ -451,7 +458,7 @@ const philosophyJsonLd = [
 		font-size: clamp(26px, 3.4vw, 44px);
 		font-weight: 800;
 		letter-spacing: 0.12em;
-		color: #ffffff;
+		color: var(--nicole-text);
 		line-height: 1;
 		text-align: center;
 		pointer-events: none;
@@ -550,7 +557,7 @@ const philosophyJsonLd = [
 	.ph-closing__text {
 		font-size: clamp(14.5px, 1.1vw, 16px);
 		line-height: 2.1;
-		color: rgba(255, 255, 255, 0.88);
+		color: var(--nicole-text);
 		margin: 0;
 		text-align: justify;
 		text-justify: inter-ideograph;
@@ -648,5 +655,16 @@ const philosophyJsonLd = [
 		.ph-closing__text {
 			text-align: left;
 		}
+	}
+
+	/* 図は中央の文字色が違う2種類を昼夜で出し分ける */
+	.ph-diagram-img--day,
+	:global(html[data-connect-mode="light"]) .ph-diagram-img--night {
+		display: none;
+	}
+
+	:global(html[data-connect-mode="light"]) .ph-diagram-img--day {
+		display: block;
+		filter: none;
 	}
 </style>

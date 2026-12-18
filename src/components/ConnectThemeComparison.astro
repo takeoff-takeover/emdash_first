@@ -1,0 +1,142 @@
+---
+import ColumnCardsBlock from "./blocks/ColumnCardsBlock.astro";
+import "../styles/connect-theme.css";
+
+const modes = [{ mode: "light", title: "昼間モード" }, { mode: "dark", title: "ナイトモード" }];
+const sample = {
+	columns: "1",
+	items: [{
+		image: "/uploads/bmw-alpina-b8-46/b8-46-front.webp",
+		title: "BMW ALPINA B8 4.6の物語",
+		text: "3シリーズにV8を積んだ、アルピナの開発ストーリー。",
+	}],
+};
+---
+
+<div class="comparison-grid">
+	{modes.map(({ mode, title }) => (
+		<section class="comparison-panel" data-connect-theme data-connect-mode={mode} aria-label={title}>
+			<h3>{title}</h3>
+			<nav class="comparison-navigation" aria-label={`${title}のナビゲーション見本`}>
+				<a href="#connect-compare" aria-current="page">ホーム</a>
+				<a href="#components">コンポーネント</a>
+			</nav>
+			<div class="comparison-actions" aria-label="ボタンとバッジの見本">
+				<button type="button">詳細を見る</button>
+				<button type="button" disabled>選択不可</button>
+				<span class="comparison-badge">BMW</span>
+				<span class="comparison-badge comparison-badge--status">受付中</span>
+			</div>
+			<div class="comparison-filter">
+				<h4>記事を絞り込む</h4>
+				<div class="comparison-filter__options" aria-label="ブランドの表示見本">
+					<span class="comparison-filter__selected">ALL</span>
+					<span>BMW</span>
+					<span>MINI</span>
+				</div>
+			</div>
+			<div class="comparison-card"><ColumnCardsBlock node={sample} /></div>
+			<label class="comparison-field">キーワード<input type="search" placeholder="キーワードを入力" /></label>
+			<table class="comparison-table">
+				<caption>比較表の見本</caption>
+				<thead><tr><th scope="col">項目</th><th scope="col">表示例</th></tr></thead>
+				<tbody><tr><th scope="row">営業時間</th><td>10:00〜18:00</td></tr></tbody>
+			</table>
+			<details class="comparison-details"><summary>補足情報を見る</summary><p>昼夜の背景に合わせて文字と区切り線が変わります。</p></details>
+		</section>
+	))}
+</div>
+
+<style>
+	.comparison-grid {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: var(--spacing-6);
+	}
+	.comparison-panel {
+		display: grid;
+		align-content: start;
+		gap: var(--spacing-4);
+		padding: var(--spacing-6);
+		background: var(--nicole-background);
+		border: 1px solid var(--nicole-border);
+		border-radius: var(--radius-card);
+		color: var(--nicole-text);
+	}
+	.comparison-panel h3 { font-size: var(--font-size-xl); }
+	.comparison-panel h4 { font-size: var(--font-size-sm); }
+	.comparison-navigation {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--spacing-3);
+		border-bottom: 1px solid var(--nicole-border);
+		padding-bottom: var(--spacing-2);
+	}
+	.comparison-navigation a { color: var(--nicole-secondary); }
+	.comparison-navigation [aria-current] { color: var(--nicole-text); font-weight: 700; }
+	.comparison-actions { align-items: center; }
+	.comparison-actions button, .comparison-field input {
+		font: inherit;
+		font-size: var(--font-size-sm);
+		color: var(--nicole-text);
+		background: var(--nicole-surface);
+		border: 1px solid var(--nicole-border-hover);
+		border-radius: var(--radius-action);
+		padding: var(--spacing-2) var(--spacing-3);
+	}
+	.comparison-actions button:disabled { color: var(--nicole-secondary); border-color: var(--nicole-border); }
+	.comparison-badge {
+		padding: var(--spacing-1) var(--spacing-2);
+		border-radius: var(--radius-meta);
+		background: var(--nicole-fill);
+		color: var(--nicole-text);
+		font-size: var(--font-size-label);
+	}
+	.comparison-badge--status { background: transparent; border: 1px solid var(--nicole-border-hover); }
+	.comparison-field { display: grid; gap: var(--spacing-1); font-size: var(--font-size-sm); }
+	.comparison-field input { min-width: 0; border-radius: var(--radius-card); }
+	.comparison-field input::placeholder { color: var(--nicole-secondary); opacity: 1; }
+	.comparison-table { width: 100%; border-collapse: collapse; font-size: var(--font-size-sm); }
+	.comparison-table caption { text-align: left; margin-bottom: var(--spacing-2); }
+	.comparison-table :is(th, td) { text-align: left; padding: var(--spacing-2); border: 1px solid var(--nicole-border); }
+	.comparison-table thead { background: var(--nicole-fill); }
+	.comparison-details { padding-block: var(--spacing-2); border-block: 1px solid var(--nicole-border); }
+	.comparison-details p { color: var(--nicole-secondary); margin-top: var(--spacing-2); }
+	.comparison-filter {
+		display: grid;
+		gap: var(--spacing-2);
+		padding-block-end: var(--spacing-3);
+		border-bottom: 1px solid var(--nicole-border);
+	}
+	.comparison-filter__options, .comparison-actions {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--spacing-2);
+	}
+	.comparison-filter__options span {
+		padding: var(--spacing-1) var(--spacing-3);
+		border: 1px solid var(--nicole-border);
+		border-radius: var(--radius-action);
+		background: var(--nicole-surface);
+		color: var(--nicole-secondary);
+		font-size: var(--font-size-label);
+	}
+	.comparison-filter__options .comparison-filter__selected {
+		background: var(--color-accent-red);
+		border-color: var(--color-accent-red);
+		color: #fff;
+	}
+	.comparison-card {
+		--cms-card-bg: var(--nicole-surface);
+		--cms-card-border: var(--nicole-border);
+		--cms-card-heading: var(--nicole-text);
+		--cms-card-text: var(--nicole-secondary);
+	}
+	.comparison-card :global(.cms-col-cards) {
+		margin: 0 !important;
+	}
+	@media (max-width: 768px) {
+		.comparison-grid { grid-template-columns: minmax(0, 1fr); }
+		.comparison-panel { padding: var(--spacing-4); }
+	}
+</style>

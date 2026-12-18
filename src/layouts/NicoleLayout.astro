@@ -79,6 +79,8 @@ const websiteSchema = {
 };
 
 import NicoleHeader from "../components/NicoleHeader.astro";
+import SiteColorMode from "../components/SiteColorMode.astro";
+import ConnectModeToggle from "../components/ConnectModeToggle.astro";
 import NicoleFooter from "../components/NicoleFooter.astro";
 import NicoleConnectSubnav from "../components/NicoleConnectSubnav.astro";
 import NicoleFloatingDock from "../components/NicoleFloatingDock.astro";
@@ -88,8 +90,9 @@ import "../styles/entrance-motion.css";
 ---
 
 <!DOCTYPE html>
-<html lang="ja">
+<html lang="ja" data-connect-theme>
 <head>
+	<SiteColorMode />
 	{isProdAnalytics && (
 		<>
 			<!-- Google tag (GTM-PVQ7MTNS) -->
@@ -231,7 +234,7 @@ import "../styles/entrance-motion.css";
 		<NicoleHeader />
 		{isMagazine && <NicoleConnectSubnav currentSlug={currentSlug} />}
 
-		<div id="content" class="site-content">
+		<div id="content" class="site-content" data-connect-theme={isMagazine || undefined} data-connect-follow={isMagazine || undefined}>
 			<div class="ast-container">
 				<div id="primary" class="content-area primary">
 					<slot />
@@ -239,6 +242,7 @@ import "../styles/entrance-motion.css";
 			</div>
 		</div>
 
+		<div class="site-color-mode-row"><ConnectModeToggle /></div>
 		<NicoleFooter />
 	</div>
 

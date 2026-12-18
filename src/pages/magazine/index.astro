@@ -5,6 +5,7 @@ import { getEmDashCollection, getTermsForEntries } from "emdash";
 import { env } from "cloudflare:workers";
 import { DatabaseSync } from "node:sqlite";
 import fs from "node:fs";
+import ConnectModeToggle from "../../components/ConnectModeToggle.astro";
 import NicoleLayout from "../../layouts/NicoleLayout.astro";
 import "../../styles/magazine-text.css";
 import { isNoticeArticle, isESGArticle } from "../../lib/magazinePolicy";
@@ -411,6 +412,7 @@ const magazineJsonLd = [
 		<section class="toc-section latest-carousel-section" id="table-of-contents">
 			<div class="mag-container">
 				<div class="toc-header">
+					<div class="connect-mode-row"><ConnectModeToggle /></div>
 					<h2 class="toc-heading">LATEST STORIES</h2>
 					<p class="toc-sub">ニコル・グループが厳選した最新の特集ストーリーをお届けします。</p>
 				</div>
@@ -509,7 +511,7 @@ const magazineJsonLd = [
 		<!-- ============================================================== -->
 		<!-- 3. 人気の記事ランキング（アクセス数の多い上位ストーリー） -->
 		<!-- ============================================================== -->
-		<section class="popular-section is-dark-text" id="popular-stories">
+		<section class="popular-section" id="popular-stories">
 			<div class="mag-container">
 				<div class="popular-header">
 					<h2 class="popular-heading">人気の記事</h2>
@@ -684,7 +686,7 @@ const magazineJsonLd = [
 		<!-- ============================================================== -->
 		<!-- 5. ESG / SDGs 専用ブロック（SUSTAINABILITY & COMMUNITY） -->
 		<!-- ============================================================== -->
-		<section class="magazine-esg-section is-dark-text" id="esg-section">
+		<section class="magazine-esg-section" id="esg-section">
 			<div class="mag-container">
 				<div class="esg-section__header">
 					<div class="esg-section__titles">
@@ -1366,13 +1368,12 @@ const magazineJsonLd = [
 	/* Nicole Connect - 大判写真エディトリアルマガジン */
 	/* ============================================================== */
 	.nicole-magazine-main {
-		/* 4色のエディトリアル・タイポグラフィ体系（ダークテーマ） */
-		--mag-color-heading: #f2f3f6;     /* 1. 見出し・タイトル（白に近い上品なソフトホワイト） */
-		--mag-color-lead: #9ea3ae;        /* 2. リード文・本文（圧迫感を減らし読みやすいミディアムグレー） */
-		--mag-color-meta: #6b707d;        /* 3. 日付・タグ・閲覧数（補助的なシックグレー） */
-		--mag-color-border: rgba(255, 255, 255, 0.1); /* 4. 境界線・区切り */
+		--mag-color-heading: var(--magazine-text-title);
+		--mag-color-lead: var(--magazine-text-secondary);
+		--mag-color-meta: var(--magazine-text-muted);
+		--mag-color-border: var(--nicole-border);
 
-		background-color: #000000;
+		background-color: var(--nicole-background);
 		color: var(--mag-color-lead);
 		font-family: "Helvetica Neue", Helvetica, Arial, -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
 		min-height: 100vh;
@@ -1391,6 +1392,10 @@ const magazineJsonLd = [
 	/* 1. 特大マガジンカバー・HERO */
 	/* ============================================================== */
 	.magazine-hero {
+		--mag-color-heading: #f2f3f6;
+		--mag-color-lead: #b8bdc6;
+		--mag-color-meta: #a1a1aa;
+
 		position: relative;
 		min-height: 94vh;
 		display: flex;
@@ -1482,7 +1487,7 @@ const magazineJsonLd = [
 		line-height: 0.96;
 		color: var(--magazine-text-color);
 		margin: 0 0 16px 0;
-		text-shadow: 0 6px 32px rgba(0, 0, 0, 0.95);
+		text-shadow: var(--nicole-on-photo-text-shadow);
 	}
 
 	.hero-masthead__tagline {
@@ -1494,7 +1499,7 @@ const magazineJsonLd = [
 		color: var(--magazine-text-color);
 		max-width: 720px;
 		margin: 0;
-		text-shadow: 0 2px 12px rgba(0, 0, 0, 0.95);
+		text-shadow: var(--nicole-on-photo-text-shadow);
 	}
 
 	/* 2. 画面左側に並ぶ最新記事情報（文字サイズ縮小・左揃え） */
@@ -1514,7 +1519,7 @@ const magazineJsonLd = [
 		color: var(--mag-color-meta);
 		text-transform: uppercase;
 		margin-bottom: 10px;
-		text-shadow: 0 2px 8px rgba(0, 0, 0, 0.9);
+		text-shadow: var(--nicole-on-photo-text-shadow);
 	}
 
 	.hero-story-meta {
@@ -1527,7 +1532,7 @@ const magazineJsonLd = [
 		font-size: 11.5px;
 		letter-spacing: 0.02em;
 		color: rgba(255, 255, 255, 0.7);
-		text-shadow: 0 2px 10px rgba(0, 0, 0, 0.9);
+		text-shadow: var(--nicole-on-photo-text-shadow);
 	}
 
 	.hero-story-brand {
@@ -1577,7 +1582,7 @@ const magazineJsonLd = [
 		line-height: 1.35;
 		color: var(--mag-color-heading) !important;
 		margin: 0 0 22px 0;
-		text-shadow: 0 4px 20px rgba(0, 0, 0, 0.95);
+		text-shadow: var(--nicole-on-photo-text-shadow);
 	}
 
 	.hero-story-lead {
@@ -1591,7 +1596,7 @@ const magazineJsonLd = [
 		-webkit-line-clamp: 3;
 		-webkit-box-orient: vertical;
 		overflow: hidden;
-		text-shadow: 0 2px 10px rgba(0, 0, 0, 0.95);
+		text-shadow: var(--nicole-on-photo-text-shadow);
 	}
 
 	.hero-story-actions {
@@ -1623,13 +1628,11 @@ const magazineJsonLd = [
 	.magazine-cta-btn--primary {
 		background: #ffffff;
 		color: #000000;
-		box-shadow: 0 4px 20px rgba(255, 255, 255, 0.25);
 	}
 
 	.magazine-cta-btn--primary:hover {
 		background: #e4e4e7;
 		transform: translateY(-2px);
-		box-shadow: 0 8px 30px rgba(255, 255, 255, 0.4);
 	}
 
 	.magazine-cta-btn--primary:hover svg {
@@ -1642,14 +1645,12 @@ const magazineJsonLd = [
 		border: 1px solid rgba(255, 255, 255, 0.3);
 		backdrop-filter: blur(16px);
 		-webkit-backdrop-filter: blur(16px);
-		box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
 	}
 
 	.magazine-cta-btn--secondary:hover {
 		background: rgba(255, 255, 255, 0.22);
 		border-color: rgba(255, 255, 255, 0.6);
 		transform: translateY(-2px);
-		box-shadow: 0 8px 30px rgba(0, 0, 0, 0.55);
 	}
 
 	.magazine-cta-btn--secondary:hover svg {
@@ -1701,8 +1702,8 @@ const magazineJsonLd = [
 	/* ============================================================== */
 	.latest-carousel-section {
 		padding: 90px 0 80px 0;
-		background: #000000;
-		border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+		background: var(--nicole-background);
+		border-bottom: 1px solid var(--nicole-border);
 		overflow: hidden;
 	}
 
@@ -1725,7 +1726,7 @@ const magazineJsonLd = [
 		width: 6px;
 		height: 6px;
 		border-radius: 50%;
-		background: #ffffff;
+		background: var(--nicole-text);
 	}
 
 	.toc-heading {
@@ -1888,13 +1889,11 @@ const magazineJsonLd = [
 		overflow: hidden;
 		background: #0a0c10;
 		border: 1px solid rgba(255, 255, 255, 0.12);
-		box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
-		transition: border-color 0.35s ease, box-shadow 0.35s ease;
+		transition: border-color 0.35s ease;
 	}
 
 	.latest-carousel__slide.is-active .latest-card:hover {
-		border-color: rgba(255, 255, 255, 0.3);
-		box-shadow: 0 24px 60px rgba(0, 0, 0, 0.8);
+		border-color: var(--nicole-border-hover);
 	}
 
 	.latest-card__media-link {
@@ -2051,7 +2050,7 @@ const magazineJsonLd = [
 		align-items: center;
 		gap: 10px;
 		padding: 13px 30px;
-		background: #b81424;
+		background: var(--color-accent-red);
 		color: #ffffff;
 		border: 1px solid rgba(255, 255, 255, 0.18);
 		border-radius: var(--radius-action, 9999px);
@@ -2061,15 +2060,13 @@ const magazineJsonLd = [
 		text-decoration: none;
 		width: fit-content;
 		transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
-		box-shadow: 0 4px 18px rgba(0, 0, 0, 0.45);
 	}
 
 	.latest-card__cta-btn:hover {
-		background: #9f111f;
+		background: var(--color-accent-red-hover);
 		color: #ffffff;
 		border-color: rgba(255, 255, 255, 0.35);
 		transform: translateY(-2px);
-		box-shadow: 0 8px 26px rgba(0, 0, 0, 0.6);
 	}
 
 	.latest-card__cta-btn:active {
@@ -2104,7 +2101,7 @@ const magazineJsonLd = [
 		-webkit-backdrop-filter: blur(16px) saturate(160%) !important;
 		border: 1px solid rgba(255, 255, 255, 0.32) !important;
 		color: #ffffff !important;
-		box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.25) !important;
+		box-shadow: var(--shadow-overlay) !important;
 		cursor: pointer;
 		display: flex !important;
 		align-items: center;
@@ -2128,7 +2125,6 @@ const magazineJsonLd = [
 		transform: translateY(-50%) scale(1.08) !important;
 		background: rgba(255, 255, 255, 0.28) !important;
 		border-color: rgba(255, 255, 255, 0.6) !important;
-		box-shadow: 0 12px 36px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.45) !important;
 	}
 
 	.latest-carousel__arrow:active {
@@ -2164,18 +2160,18 @@ const magazineJsonLd = [
 		height: 6px;
 		width: 6px;
 		border-radius: 50%;
-		background: rgba(255, 255, 255, 0.4);
+		background: var(--nicole-border-hover);
 		transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
 	}
 
 	.latest-carousel__dot:hover {
-		background: rgba(255, 255, 255, 0.7);
+		background: var(--nicole-secondary);
 	}
 
 	.latest-carousel__dot.is-active {
 		width: 24px;
 		border-radius: 9999px;
-		background: #ffffff;
+		background: var(--nicole-text);
 	}
 
 	/* レスポンシブ最適化 */
@@ -2385,10 +2381,10 @@ const magazineJsonLd = [
 	/* ============================================================== */
 	.popular-section {
 		padding: 76px 0 68px 0;
-		background: #f4f5f8;
-		color: #111114;
-		border-top: 1px solid rgba(255, 255, 255, 0.08);
-		border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+		background: var(--nicole-background);
+		color: var(--magazine-text-title);
+		border-top: 1px solid var(--nicole-border);
+		border-bottom: 1px solid var(--nicole-border);
 	}
 
 	.popular-header {
@@ -2400,14 +2396,14 @@ const magazineJsonLd = [
 		font-size: clamp(26px, 2.8vw, 34px);
 		font-weight: 700;
 		letter-spacing: -0.01em;
-		color: #111114 !important;
+		color: var(--magazine-text-title) !important;
 		line-height: 1.25;
 		margin: 0 0 8px 0;
 	}
 
 	.popular-sub {
 		font-size: 14px;
-		color: #55555c !important;
+		color: var(--nicole-secondary) !important;
 		margin: 0;
 	}
 
@@ -2418,16 +2414,16 @@ const magazineJsonLd = [
 	}
 
 	.popular-card {
-		background: #ffffff;
-		border: 1px solid rgba(0, 0, 0, 0.08);
+		background: var(--nicole-surface);
+		border: 1px solid var(--nicole-border);
 		border-radius: var(--radius-card, 4px);
 		overflow: hidden;
-		box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04);
+		box-shadow: none;
 	}
 
 	.popular-card:hover {
-		border-color: rgba(0, 0, 0, 0.18);
-		box-shadow: 0 12px 28px rgba(0, 0, 0, 0.08);
+		border-color: var(--nicole-border);
+		box-shadow: var(--shadow-hover);
 	}
 
 	.popular-card__link {
@@ -2435,7 +2431,7 @@ const magazineJsonLd = [
 		flex-direction: column;
 		height: 100%;
 		text-decoration: none;
-		color: #111114;
+		color: var(--magazine-text-title);
 	}
 
 	.popular-card__media {
@@ -2482,10 +2478,9 @@ const magazineJsonLd = [
 	}
 
 	.popular-rank-badge.is-top {
-		background: #b81424;
+		background: var(--color-accent-red);
 		color: #ffffff !important;
-		border-color: #b81424;
-		box-shadow: 0 2px 8px rgba(184, 20, 36, 0.35);
+		border-color: var(--color-accent-red);
 	}
 
 	.popular-card__body {
@@ -2500,25 +2495,24 @@ const magazineJsonLd = [
 		align-items: center;
 		gap: 6px;
 		font-size: 11px;
-		color: #666672 !important;
+		color: var(--nicole-secondary) !important;
 		margin-bottom: 8px;
 	}
 
 	.popular-meta-brand {
 		font-weight: 700;
-		color: #111114 !important;
+		color: var(--magazine-text-title) !important;
 	}
 
 	.popular-meta-sep {
-		opacity: 0.4;
-		color: #9999a4 !important;
+		color: var(--nicole-secondary) !important;
 	}
 
 	.popular-meta-views {
 		display: inline-flex;
 		align-items: center;
 		gap: 4px;
-		color: #666672 !important;
+		color: var(--nicole-secondary) !important;
 	}
 
 	.popular-meta-views svg {
@@ -2529,7 +2523,7 @@ const magazineJsonLd = [
 		font-size: 13.5px;
 		font-weight: 600;
 		line-height: 1.45;
-		color: #111114 !important;
+		color: var(--magazine-text-title) !important;
 		margin: 0;
 		display: -webkit-box;
 		-webkit-line-clamp: 2;
@@ -2539,7 +2533,7 @@ const magazineJsonLd = [
 	}
 
 	.popular-card:hover .popular-card__title {
-		color: #000000 !important;
+		color: var(--magazine-text-title) !important;
 	}
 
 	@media (max-width: 1024px) {
@@ -2575,13 +2569,12 @@ const magazineJsonLd = [
 		position: sticky;
 		top: 60px;
 		z-index: 500;
-		background: rgba(0, 0, 0, 0.96);
+		background: var(--nicole-bar);
 		backdrop-filter: blur(20px);
 		-webkit-backdrop-filter: blur(20px);
 		padding: 16px 0 20px 0;
 		margin-bottom: 32px;
 		border-bottom: 1px solid var(--mag-color-border);
-		box-shadow: 0 10px 24px rgba(0, 0, 0, 0.4);
 	}
 
 	.filter-wrap {
@@ -2634,8 +2627,9 @@ const magazineJsonLd = [
 	}
 
 	.filter-pill {
-		background: rgba(255, 255, 255, 0.06);
+		background: var(--nicole-surface);
 		border: 1px solid var(--mag-color-border);
+		box-shadow: none;
 		color: var(--mag-color-lead);
 		padding: 5px 13px;
 		border-radius: var(--radius-action, 9999px);
@@ -2648,18 +2642,22 @@ const magazineJsonLd = [
 	}
 
 	.filter-pill:hover {
-		background: rgba(255, 255, 255, 0.14);
+		background: var(--nicole-fill);
 		color: var(--mag-color-heading);
-		border-color: rgba(255, 255, 255, 0.35);
+		border-color: var(--nicole-border-hover);
+	}
+
+	.filter-pill:focus-visible {
+		outline: 2px solid currentColor;
+		outline-offset: -3px;
 	}
 
 	/* ブランドを選択するボタン：今押されている（アクティブ）ボタンは赤地に白文字 */
 	.filter-pill.is-active {
-		background: #e50012;
-		border-color: #e50012;
+		background: var(--color-accent-red);
+		border-color: var(--color-accent-red);
 		color: #ffffff;
 		font-weight: 700;
-		box-shadow: 0 2px 14px rgba(229, 0, 18, 0.45);
 	}
 
 	.filter-controls-right {
@@ -2678,18 +2676,19 @@ const magazineJsonLd = [
 		gap: 8px;
 		height: 34px;
 		box-sizing: border-box;
-		background: rgba(255, 255, 255, 0.06);
+		background: var(--nicole-surface);
 		border: 1px solid var(--mag-color-border);
 		border-radius: var(--radius-action, 9999px);
 		padding: 0 14px;
 		width: 210px;
 		flex-shrink: 0;
-		transition: border-color 0.25s ease, box-shadow 0.25s ease, width 0.3s ease;
+		transition: border-color 0.25s ease, width 0.3s ease;
 	}
 
 	.filter-search-box:focus-within {
-		border-color: rgba(255, 255, 255, 0.5);
-		box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.25);
+		border-color: var(--nicole-border-hover);
+		outline: 2px solid var(--nicole-link);
+		outline-offset: 1px;
 		width: 250px;
 	}
 
@@ -2766,7 +2765,7 @@ const magazineJsonLd = [
 	}
 
 	.article-item {
-		background: #08090b;
+		background: var(--nicole-surface);
 		border: 1px solid var(--mag-color-border);
 		border-radius: var(--radius-card, 4px);
 		overflow: hidden;
@@ -2776,8 +2775,7 @@ const magazineJsonLd = [
 	}
 
 	.article-item:hover {
-		border-color: rgba(255, 255, 255, 0.35);
-		box-shadow: 0 16px 36px rgba(0, 0, 0, 0.6);
+		border-color: var(--nicole-border-hover);
 	}
 
 	.article-item__link {
@@ -2826,7 +2824,7 @@ const magazineJsonLd = [
 		font-size: 10.5px;
 		font-weight: 700;
 		letter-spacing: 0.1em;
-		color: var(--mag-color-heading);
+		color: #ffffff;
 		backdrop-filter: blur(8px);
 	}
 
@@ -2848,7 +2846,7 @@ const magazineJsonLd = [
 	}
 
 	.meta-divider {
-		opacity: 0.4;
+		color: inherit;
 	}
 
 	.meta-topic {
@@ -2867,12 +2865,12 @@ const magazineJsonLd = [
 		-webkit-box-orient: vertical;
 		overflow: hidden;
 		min-height: 2.9em;
-		transition: color 0.3s cubic-bezier(0.16, 1, 0.3, 1), text-shadow 0.3s ease;
+		transition: color 0.3s cubic-bezier(0.16, 1, 0.3, 1);
 	}
 
 	.article-item:hover .article-item__title {
-		color: #ffffff !important;
-		text-shadow: 0 0 14px rgba(255, 255, 255, 0.3);
+		text-decoration: underline;
+		text-underline-offset: 0.18em;
 	}
 
 	.article-item__lead {
@@ -2916,7 +2914,7 @@ const magazineJsonLd = [
 	}
 
 	.article-item:hover .article-item__more {
-		color: #ffffff;
+		color: var(--magazine-text-title);
 	}
 
 	.article-item__views {
@@ -2943,9 +2941,8 @@ const magazineJsonLd = [
 		.article-item.is-featured-lead,
 		.article-item.is-featured-reverse {
 			grid-column: span 2;
-			background: #0c0f14;
-			border-color: rgba(255, 255, 255, 0.18);
-			box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+			background: var(--nicole-surface);
+			border-color: var(--nicole-border);
 		}
 
 		/* 0番目（左ワイド）：テキスト幅を上下カード（2列目）と完全一致させ、写真を大きく広げて箱パディング（22px）と揃える */
@@ -3083,7 +3080,7 @@ const magazineJsonLd = [
 		justify-content: center;
 		margin-top: 48px;
 		padding-top: 36px;
-		border-top: 1px solid rgba(255, 255, 255, 0.08);
+		border-top: 1px solid var(--nicole-border);
 	}
 
 	.btn-articles-load-more {
@@ -3093,8 +3090,8 @@ const magazineJsonLd = [
 		font-size: 13.5px;
 		font-weight: 600;
 		color: var(--magazine-text-color);
-		background: rgba(255, 255, 255, 0.06);
-		border: 1px solid rgba(255, 255, 255, 0.18);
+		background: var(--nicole-surface);
+		border: 1px solid var(--nicole-border);
 		border-radius: 9999px;
 		padding: 12px 34px;
 		cursor: pointer;
@@ -3103,10 +3100,9 @@ const magazineJsonLd = [
 	}
 
 	.btn-articles-load-more:hover {
-		background: rgba(255, 255, 255, 0.14);
-		border-color: rgba(255, 255, 255, 0.35);
+		background: var(--nicole-fill);
+		border-color: var(--nicole-border-hover);
 		transform: translateY(-2px);
-		box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
 	}
 
 	.btn-articles-load-more__icon {
@@ -3123,8 +3119,8 @@ const magazineJsonLd = [
 	.no-articles-state {
 		text-align: center;
 		padding: 80px 20px;
-		background: #08090b;
-		border: 1px solid rgba(255, 255, 255, 0.08);
+		background: var(--nicole-surface);
+		border: 1px solid var(--nicole-border);
 		border-radius: var(--radius-card, 4px);
 		margin-top: 20px;
 	}
@@ -3155,8 +3151,8 @@ const magazineJsonLd = [
 	}
 
 	.btn-reset-filters {
-		background: #ffffff;
-		color: #000000;
+		background: var(--nicole-text);
+		color: var(--nicole-background);
 		border: none;
 		padding: 10px 24px;
 		border-radius: var(--radius-action, 9999px);
@@ -3167,7 +3163,7 @@ const magazineJsonLd = [
 	}
 
 	.btn-reset-filters:hover {
-		background: #e4e4e7;
+		background: var(--nicole-secondary);
 		transform: translateY(-2px);
 	}
 
@@ -3202,6 +3198,10 @@ const magazineJsonLd = [
 		}
 
 		.magazine-hero {
+		--mag-color-heading: #f2f3f6;
+		--mag-color-lead: #b8bdc6;
+		--mag-color-meta: #a1a1aa;
+
 			min-height: 85vh;
 			padding-top: 60px;
 		}
@@ -3430,10 +3430,10 @@ const magazineJsonLd = [
 	/* ============================================================== */
 	.magazine-esg-section {
 		padding: 88px 0 110px;
-		background: #f4f5f8;
-		color: #111114;
-		border-top: 1px solid rgba(0, 0, 0, 0.08);
-		border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+		background: var(--nicole-background);
+		color: var(--magazine-text-title);
+		border-top: 1px solid var(--nicole-border);
+		border-bottom: 1px solid var(--nicole-border);
 	}
 
 	.esg-section__header {
@@ -3454,7 +3454,7 @@ const magazineJsonLd = [
 		font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
 		font-size: 11px;
 		letter-spacing: 0.16em;
-		color: #777782 !important;
+		color: var(--nicole-secondary) !important;
 		text-transform: uppercase;
 		margin-bottom: 8px;
 	}
@@ -3464,7 +3464,7 @@ const magazineJsonLd = [
 		font-size: clamp(30px, 3.2vw, 40px);
 		font-weight: 700;
 		letter-spacing: -0.01em;
-		color: #111114 !important;
+		color: var(--magazine-text-title) !important;
 		margin: 0 0 12px;
 		line-height: 1.2;
 		display: flex;
@@ -3476,13 +3476,13 @@ const magazineJsonLd = [
 	.esg-section__heading-sub {
 		font-size: 15px;
 		font-weight: 500;
-		color: #666672 !important;
+		color: var(--nicole-secondary) !important;
 		letter-spacing: 0.02em;
 	}
 
 	.esg-section__desc {
 		font-size: 13.5px;
-		color: #44444c !important;
+		color: var(--nicole-secondary) !important;
 		line-height: 1.6;
 		margin: 0;
 		word-break: keep-all;
@@ -3503,13 +3503,13 @@ const magazineJsonLd = [
 		gap: 8px;
 		font-size: 13px;
 		font-weight: 600;
-		color: #111114 !important;
+		color: var(--magazine-text-title) !important;
 		text-decoration: none;
 		padding: 10px 22px;
 		border-radius: 9999px;
-		background: #ffffff;
-		border: 1px solid rgba(0, 0, 0, 0.15);
-		box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+		background: var(--nicole-surface);
+		border: 1px solid var(--nicole-border);
+		box-shadow: none;
 		transition: all 0.25s ease;
 	}
 
@@ -3517,12 +3517,12 @@ const magazineJsonLd = [
 		width: 14px;
 		height: 14px;
 		transition: transform 0.2s ease;
-		stroke: #111114;
+		stroke: currentColor;
 	}
 
 	.esg-section__portal-link:hover {
-		background: #f0f0f3;
-		border-color: rgba(0, 0, 0, 0.28);
+		background: var(--nicole-fill);
+		border-color: var(--nicole-border-hover);
 	}
 
 	.esg-section__portal-link:hover svg {
@@ -3538,10 +3538,10 @@ const magazineJsonLd = [
 
 	.esg-card {
 		border-radius: var(--radius-card, 4px);
-		background: #ffffff;
-		border: 1px solid rgba(0, 0, 0, 0.08);
+		background: var(--nicole-surface);
+		border: 1px solid var(--nicole-border);
 		overflow: hidden;
-		box-shadow: 0 4px 14px rgba(0, 0, 0, 0.04);
+		box-shadow: none;
 	}
 
 	.esg-card.is-collapsed {
@@ -3549,8 +3549,8 @@ const magazineJsonLd = [
 	}
 
 	.esg-card:hover {
-		border-color: rgba(0, 0, 0, 0.18);
-		box-shadow: 0 12px 28px rgba(0, 0, 0, 0.08);
+		border-color: var(--nicole-border);
+		box-shadow: var(--shadow-hover);
 	}
 
 	.esg-card__link {
@@ -3558,7 +3558,7 @@ const magazineJsonLd = [
 		flex-direction: column;
 		height: 100%;
 		text-decoration: none;
-		color: #111114;
+		color: var(--magazine-text-title);
 	}
 
 	.esg-card__media {
@@ -3607,20 +3607,19 @@ const magazineJsonLd = [
 		align-items: center;
 		gap: 6px;
 		font-size: 11px;
-		color: #777782 !important;
+		color: var(--nicole-secondary) !important;
 		margin-bottom: 6px;
 	}
 
 	.esg-meta-sep {
-		opacity: 0.4;
-		color: #9999a4 !important;
+		color: var(--nicole-secondary) !important;
 	}
 
 	.esg-meta-views {
 		display: inline-flex;
 		align-items: center;
 		gap: 4px;
-		color: #777782 !important;
+		color: var(--nicole-secondary) !important;
 	}
 
 	.esg-meta-views svg {
@@ -3635,14 +3634,14 @@ const magazineJsonLd = [
 	.esg-card__date {
 		font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
 		font-size: 11px;
-		color: #777782 !important;
+		color: var(--nicole-secondary) !important;
 	}
 
 	.esg-card__title {
 		font-size: 13.5px;
 		font-weight: 600;
 		line-height: 1.48;
-		color: #111114 !important;
+		color: var(--magazine-text-title) !important;
 		margin: 0;
 		display: -webkit-box;
 		-webkit-line-clamp: 2;
@@ -3652,7 +3651,7 @@ const magazineJsonLd = [
 	}
 
 	.esg-card:hover .esg-card__title {
-		color: #000000 !important;
+		color: var(--magazine-text-title) !important;
 	}
 
 	/* もっと見るボタン */
@@ -3668,28 +3667,28 @@ const magazineJsonLd = [
 		gap: 8px;
 		font-size: 13px;
 		font-weight: 700;
-		color: #111114 !important;
-		background: #ffffff;
-		border: 1px solid rgba(0, 0, 0, 0.15);
+		color: var(--magazine-text-title) !important;
+		background: var(--nicole-surface);
+		border: 1px solid var(--nicole-border);
 		border-radius: 9999px;
 		padding: 11px 28px;
 		cursor: pointer;
-		box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+		box-shadow: none;
 		transition: all 0.25s ease;
 	}
 
 	.btn-esg-more:hover {
-		background: #f0f0f3;
-		border-color: rgba(0, 0, 0, 0.28);
+		background: var(--nicole-fill);
+		border-color: var(--nicole-border-hover);
 		transform: translateY(-2px);
-		box-shadow: 0 6px 16px rgba(0, 0, 0, 0.08);
+		box-shadow: none;
 	}
 
 	.btn-esg-more__icon {
 		width: 14px;
 		height: 14px;
 		transition: transform 0.25s ease;
-		stroke: #111114;
+		stroke: currentColor;
 	}
 
 	@media (max-width: 1024px) {

@@ -3,6 +3,7 @@
 // ニコル・グループ公式 トップページ（洗練されたラグジュアリー・ミニマル新デザイン）
 
 import fs from "node:fs";
+import ConnectModeToggle from "./ConnectModeToggle.astro";
 import { getNoticeCategory } from "../utils/noticeCategory";
 import { getNoticeUrl, getNoticeDestLabel } from "../utils/noticeLink";
 import { DatabaseSync } from "node:sqlite";
@@ -623,8 +624,9 @@ const allInsights = [
 	...fallbackInsights.filter(fb => !formattedCmsArticles.some(c => c.id === fb.id || c.slug === fb.slug))
 ];
 
-// 最新の1件を特集枠に、続く4件を一覧に表示する。
-const [featuredInsight, ...recentInsights] = allInsights.slice(0, 5);
+// 上段（大）2件 ＋ 下段（小）3件 の合計5件
+const featuredInsights = allInsights.slice(0, 2);
+const subInsights = allInsights.slice(2, 5);
 
 // 最新インフォメーション（CMS "posts" コレクションからお知らせを取得）
 function formatNoticeDate(raw: any, fallbackStr: string = "2026.10.20"): string {
@@ -811,66 +813,119 @@ const newsList = liveNewsList.length > 0 ? liveNewsList : fallbackNewsList;
 	<!-- ============================================================== -->
 	<!-- 2. 特集マガジン：The latest from Nicole Connect.（抜粋） -->
 	<!-- ============================================================== -->
-	<section class="connect-section" id="magazine-section" aria-labelledby="connect-title">
-		<div class="editorial-container">
-			<div class="connect-header">
-				<div>
-					<h2 id="connect-title" class="connect-title">The latest from Nicole Connect.</h2>
-					<p class="connect-subtitle">
-						公式Webマガジン『Nicole Connect』の最新エピソードより抜粋。試乗インプレッションから職人のクラフトマンシップまで。
-					</p>
+	<section class="bmw-insights-section" id="magazine-section" data-connect-theme data-connect-follow aria-label="The latest from Nicole Connect">
+			<div class="editorial-container">
+				<div class="bmw-insights-header">
+					<div class="bmw-insights-header__title-group motion-reveal--slide-left">
+						<h2 class="bmw-insights-title">
+							<span class="bmw-insights-title__text">The latest from Nicole Connect.</span>
+							<span class="bmw-insights-title__line" aria-hidden="true"></span>
+						</h2>
+						<p class="bmw-insights-subtitle">
+							<span class="phrase">公式Webマガジン『Nicole Connect』の最新エピソードより抜粋。</span><span class="phrase">試乗インプレッションから職人のクラフトマンシップまで。</span>
+						</p>
+					</div>
+					<ConnectModeToggle />
 				</div>
-				<a href="/magazine/" class="connect-all-link">
-					記事一覧を見る <span aria-hidden="true">→</span>
-				</a>
-			</div>
 
-			<div class="connect-grid">
-				{featuredInsight && (
-					<article class="connect-feature">
-						<a href={featuredInsight.url} class="connect-feature__link">
-							<img
-								src={featuredInsight.image}
-								alt=""
-								loading="lazy"
-								decoding="async"
-								class="connect-feature__image"
-							/>
-							<div class="connect-meta">
-								<span>{featuredInsight.brand}</span>
-								<span>{featuredInsight.category}</span>
-								<time datetime={featuredInsight.date.replaceAll(".", "-")}>{featuredInsight.date}</time>
-							</div>
-							<h3 class="connect-feature__title">{featuredInsight.title}</h3>
-							{featuredInsight.lead && <p class="connect-feature__lead">{featuredInsight.lead}</p>}
-							<div class="connect-feature__footer">
-								<span>記事を読む <span aria-hidden="true">→</span></span>
-								{SHOW_ARTICLE_VIEWS && <span class="connect-views">{featuredInsight.views}</span>}
-							</div>
-						</a>
-					</article>
-				)}
+				<!-- グリッドコンテナ：上段2件（大）＋下段3件（小） -->
+				<div class="insights-grid-wrapper">
+					<!-- 上段：大きく2つ並べる（スタッガー波形） -->
+					<div class="insights-featured-grid motion-stagger-wave">
+						{featuredInsights.map((item, idx) => (
+							<article class="insight-featured-card motion-reveal--scale" data-delay={idx * 120}>
+							<a href={item.url} class="insight-featured-card__link">
+								<div class="insight-featured-card__media">
+									<img
+										src={item.image}
+										alt={item.title}
+										loading="eager"
+										decoding="async"
+										class="insight-featured-card__img"
+									/>
+									<div class="insight-featured-card__overlay"></div>
+									<span class="article-brand-pill">{item.brand}</span>
+								</div>
 
-				{recentInsights.length > 0 && (
-					<ul class="connect-list">
-						{recentInsights.map((item) => (
-							<li>
-								<a href={item.url} class="connect-list__link">
-									<img src={item.image} alt="" loading="lazy" decoding="async" class="connect-list__image" />
-									<div class="connect-list__body">
-										<div class="connect-meta">
-											<span>{item.brand}</span>
-											<span>{item.category}</span>
-											<time datetime={item.date.replaceAll(".", "-")}>{item.date}</time>
-										</div>
-										<h3 class="connect-list__title">{item.title}</h3>
-										{SHOW_ARTICLE_VIEWS && <span class="connect-views">{item.views}</span>}
+								<div class="insight-featured-card__body">
+									<div class="article-item__meta">
+										<time class="meta-date">{item.date}</time>
+										<span class="meta-divider">/</span>
+										<span class="meta-topic">{item.category}</span>
 									</div>
-								</a>
-							</li>
-						))}
-					</ul>
-				)}
+
+									<h3 class="insight-featured-card__title">{item.title}</h3>
+
+									{item.lead && (
+										<p class="insight-featured-card__lead">{item.lead}</p>
+									)}
+
+									<div class="article-item__footer">
+										<span class="article-item__more">記事を読む</span>
+										{SHOW_ARTICLE_VIEWS && (
+											<span class="article-item__views" title="閲覧数">
+												<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="card-views-icon" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+												<span>{item.views}</span>
+											</span>
+										)}
+									</div>
+								</div>
+							</a>
+						</article>
+					))}
+				</div>
+
+				<!-- 下段：小さく3つ並べる（スタッガー波形） -->
+				<div class="insights-sub-grid motion-stagger-wave">
+					{subInsights.map((item, idx) => (
+						<article class="insight-sub-card motion-reveal--scale" data-delay={200 + idx * 80}>
+							<a href={item.url} class="insight-sub-card__link">
+								<div class="insight-sub-card__media">
+									<img
+										src={item.image}
+										alt={item.title}
+										loading="lazy"
+										decoding="async"
+										class="insight-sub-card__img"
+									/>
+									<div class="insight-sub-card__overlay"></div>
+									<span class="article-brand-pill">{item.brand}</span>
+								</div>
+
+								<div class="insight-sub-card__body">
+									<div class="article-item__meta">
+										<time class="meta-date">{item.date}</time>
+										<span class="meta-divider">/</span>
+										<span class="meta-topic">{item.category}</span>
+									</div>
+
+									<h3 class="insight-sub-card__title">{item.title}</h3>
+
+									{item.lead && (
+										<p class="insight-sub-card__lead">{item.lead}</p>
+									)}
+
+									<div class="article-item__footer">
+										<span class="article-item__more">記事を読む</span>
+										{SHOW_ARTICLE_VIEWS && (
+											<span class="article-item__views" title="閲覧数">
+												<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="card-views-icon" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+												<span>{item.views}</span>
+											</span>
+										)}
+									</div>
+								</div>
+							</a>
+						</article>
+					))}
+				</div>
+
+				<!-- 最下部：マガジンの記事をもっと読むボタン -->
+				<div class="insights-bottom-action editorial-reveal" data-delay="200">
+					<a href="/magazine/" class="btn-magazine-more">
+						<span>Nicole Connect - Web Magazineを見る</span>
+					</a>
+				</div>
 			</div>
 		</div>
 	</section>
@@ -2031,171 +2086,465 @@ const newsList = liveNewsList.length > 0 ? liveNewsList : fallbackNewsList;
 	}
 
 	/* ============================================================== */
-	/* 2. 特集マガジン：Nicole Connect */
+	/* 2. 特集マガジン：The latest Nicole Group Insights. */
 	/* ============================================================== */
-	.connect-section {
-		padding-block: clamp(var(--spacing-16), 8vw, var(--spacing-24));
-		scroll-margin-block-start: var(--spacing-4);
-		background: var(--color-bg);
+	.bmw-insights-section {
+		padding: 110px 0 100px 0;
+		background-color: var(--nicole-background);
+		color: var(--nicole-text);
+		position: relative;
+		overflow: hidden;
 	}
 
-	.connect-header {
+	.bmw-insights-header {
 		display: flex;
-		align-items: flex-end;
 		justify-content: space-between;
-		gap: var(--spacing-6);
-		margin-bottom: var(--spacing-8);
+		align-items: flex-end;
+		gap: 32px;
+		margin-bottom: 48px;
+		width: 100%;
 	}
 
-	.connect-title {
-		margin: 0;
-		color: var(--color-text);
-		font-family: var(--font-heading);
-		font-size: clamp(var(--font-size-2xl), 3.6vw, 2.75rem);
+	.bmw-insights-header__title-group {
+		flex: 1;
+		min-width: 0;
+		max-width: 100%;
+	}
+
+	.bmw-insights-header__meta {
+		display: flex;
+		align-items: center;
+		gap: 12px;
+		margin-bottom: 12px;
+	}
+
+	.bmw-insights-eyebrow {
+		font-size: 11px;
+		font-weight: 700;
+		letter-spacing: 0.18em;
+		color: var(--color-nicole-red);
+		text-transform: uppercase;
+	}
+
+	.bmw-insights-title {
+		display: flex;
+		align-items: center;
+		gap: 24px;
+		width: 100%;
+		font-size: clamp(30px, 3.8vw, 44px);
 		font-weight: 800;
 		letter-spacing: -0.02em;
+		color: var(--nicole-text);
 		line-height: 1.15;
-		text-wrap: wrap;
+		margin: 0 0 14px 0;
 	}
 
-	.connect-subtitle {
-		margin: var(--spacing-3) 0 0;
-		color: var(--color-text-secondary);
-		font-size: var(--font-size-sm);
-		line-height: 1.7;
-		line-break: strict;
+	.bmw-insights-title__text {
+		flex-shrink: 0;
+		white-space: nowrap;
 	}
 
-	.connect-all-link {
+	.bmw-insights-title__line {
+		flex: 1;
+		height: 2px;
+		background: var(--color-nicole-red, #E60012);
+		border-radius: 2px;
+		transform: scaleX(0);
+		transform-origin: left center;
+		transition: transform 0.9s cubic-bezier(0.16, 1, 0.3, 1) 0.25s;
+		will-change: transform;
+	}
+
+	.editorial-reveal.is-visible .bmw-insights-title__line {
+		transform: scaleX(1);
+	}
+
+	.bmw-insights-subtitle {
+		font-size: 15px;
+		line-height: 1.75;
+		color: var(--nicole-secondary);
+		margin: 0;
+		word-break: auto-phrase !important;
+		line-break: strict !important;
+	}
+
+	.bmw-insights-subtitle .phrase {
+		display: inline-block;
+	}
+
+	.bmw-insights-header__actions {
+		display: flex;
+		align-items: center;
+		gap: 24px;
+		flex-shrink: 0;
+	}
+
+	.bmw-insights-cta {
 		display: inline-flex;
 		align-items: center;
-		gap: var(--spacing-2);
-		padding-block: var(--spacing-2);
-		color: var(--color-text);
-		font-size: var(--font-size-sm);
-		font-weight: 600;
+		gap: 12px;
+		font-size: 13.5px;
+		font-weight: 700;
+		color: #ffffff;
 		text-decoration: none;
-		white-space: nowrap;
+		letter-spacing: 0.04em;
+		padding: 12px 22px;
+		border-radius: var(--radius-action, 9999px);
+		background: rgba(255, 255, 255, 0.08);
+		border: 1px solid rgba(255, 255, 255, 0.18);
+		transition: all 0.3s ease;
 	}
 
-	.connect-grid {
+	.bmw-insights-cta:hover {
+		background: #ffffff;
+		color: #000000;
+		border-color: #ffffff;
+		transform: translateY(-2px);
+	}
+
+	.bmw-insights-cta__icon {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		width: 22px;
+		height: 22px;
+		border-radius: 50%;
+		background: #ffffff;
+		color: #000000;
+		transition: transform 0.3s ease;
+	}
+
+	.cta-arrow-svg {
+		width: 12px;
+		height: 12px;
+		stroke: #000000;
+	}
+
+	.bmw-insights-cta:hover .bmw-insights-cta__icon {
+		background: #000000;
+	}
+
+	.bmw-insights-cta:hover .cta-arrow-svg {
+		stroke: #ffffff;
+		transform: translateX(2px);
+	}
+
+	/* ============================================================== */
+	/* 2. Insights グリッド（上段2件：大 ＋ 下段3件：小 ＋ マガジンボタン） */
+	/* ============================================================== */
+	.insights-grid-wrapper {
+		display: flex;
+		flex-direction: column;
+		gap: 48px;
+		width: 100%;
+	}
+
+	/* 上段：大きく2つ並べるフィーチャーグリッド（マガジン共通仕様） */
+	.insights-featured-grid {
 		display: grid;
-		gap: var(--spacing-8);
-		align-items: start;
+		grid-template-columns: repeat(2, 1fr);
+		gap: 32px;
+		width: 100%;
 	}
 
-	.connect-grid:has(.connect-list) {
-		grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+	.insight-featured-card {
+		position: relative;
+		background: var(--nicole-surface);
+		border: 1px solid var(--nicole-border);
+		border-radius: var(--radius-card, 4px);
+		overflow: hidden;
+		transition: transform 0.35s ease, border-color 0.35s ease;
+		display: flex;
+		flex-direction: column;
+		height: 100%;
 	}
 
-	.connect-feature__link {
-		display: block;
-		color: inherit;
+	.insight-featured-card:hover {
+		transform: translateY(-5px);
+		border-color: var(--nicole-border-hover);
+	}
+
+	.insight-featured-card__link {
+		display: flex;
+		flex-direction: column;
+		height: 100%;
 		text-decoration: none;
+		color: inherit;
 	}
 
-	.connect-feature__image,
-	.connect-list__image {
-		display: block;
+	.insight-featured-card__media {
+		position: relative;
 		width: 100%;
 		aspect-ratio: 16 / 10;
-		object-fit: contain;
-		background: var(--color-surface);
-		border-radius: var(--radius-card);
+		overflow: hidden;
+		background: var(--nicole-background);
 	}
 
-	.connect-feature__image {
-		margin-bottom: var(--spacing-4);
+	.insight-featured-card__img {
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+		transition: transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+		will-change: transform;
 	}
 
-	.connect-meta {
+	.insight-featured-card:hover .insight-featured-card__img {
+		transform: scale(1.05);
+	}
+
+	.insight-featured-card__overlay {
+		position: absolute;
+		top: 0;
+		left: 0;
+		width: 100%;
+		height: 100%;
+		background: linear-gradient(180deg, transparent 55%, rgba(0, 0, 0, 0.5) 100%);
+		pointer-events: none;
+	}
+
+	.insight-featured-card__body {
+		padding: 24px;
 		display: flex;
-		flex-wrap: wrap;
-		column-gap: var(--spacing-2);
-		color: var(--color-text-secondary);
-		font-size: var(--font-size-label);
-		line-height: 1.5;
+		flex-direction: column;
+		flex-grow: 1;
+		box-sizing: border-box;
 	}
 
-	.connect-meta time {
-		white-space: nowrap;
-	}
-
-	.connect-feature__title,
-	.connect-list__title {
-		color: var(--color-text);
-		font-family: var(--font-heading);
+	.insight-featured-card__title {
+		font-size: 20px;
 		font-weight: 700;
 		line-height: 1.45;
-		line-break: strict;
-		overflow-wrap: anywhere;
-		text-wrap: wrap;
-	}
-
-	.connect-feature__title {
-		margin: var(--spacing-2) 0 0;
-		font-size: var(--font-size-xl);
-	}
-
-	.connect-feature__lead {
+		color: var(--nicole-text);
+		margin: 0 0 10px 0;
 		display: -webkit-box;
-		margin: var(--spacing-2) 0 0;
-		overflow: hidden;
-		color: var(--color-text-secondary);
-		font-size: var(--font-size-sm);
-		line-height: 1.7;
-		-webkit-box-orient: vertical;
 		-webkit-line-clamp: 2;
+		-webkit-box-orient: vertical;
+		overflow: hidden;
+		transition: color 0.3s ease;
 	}
 
-	.connect-feature__footer {
+	.insight-featured-card:hover .insight-featured-card__title {
+		text-decoration: underline;
+		text-underline-offset: 4px;
+	}
+
+	.insight-featured-card__lead {
+		font-size: 13.5px;
+		line-height: 1.65;
+		color: var(--nicole-secondary);
+		margin: 0 0 18px 0;
+		display: -webkit-box;
+		-webkit-line-clamp: 2;
+		-webkit-box-orient: vertical;
+		overflow: hidden;
+	}
+
+	/* 下段：小さく3つ並べるサブグリッド（マガジン共通仕様） */
+	.insights-sub-grid {
+		display: grid;
+		grid-template-columns: repeat(3, 1fr);
+		gap: 28px;
+		width: 100%;
+	}
+
+	.insight-sub-card {
+		position: relative;
+		background: var(--nicole-surface);
+		border: 1px solid var(--nicole-border);
+		border-radius: var(--radius-card, 4px);
+		overflow: hidden;
+		transition: transform 0.35s ease, border-color 0.35s ease;
 		display: flex;
-		flex-wrap: wrap;
-		justify-content: space-between;
-		gap: var(--spacing-2);
-		margin-top: var(--spacing-4);
-		color: var(--color-text);
-		font-size: var(--font-size-sm);
+		flex-direction: column;
+		height: 100%;
+	}
+
+	.insight-sub-card:hover {
+		transform: translateY(-5px);
+		border-color: var(--nicole-border-hover);
+	}
+
+	.insight-sub-card__link {
+		display: flex;
+		flex-direction: column;
+		height: 100%;
+		text-decoration: none;
+		color: inherit;
+	}
+
+	.insight-sub-card__media {
+		position: relative;
+		width: 100%;
+		aspect-ratio: 16 / 10;
+		overflow: hidden;
+		background: var(--nicole-background);
+	}
+
+	.insight-sub-card__img {
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+		transition: transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+		will-change: transform;
+	}
+
+	.insight-sub-card:hover .insight-sub-card__img {
+		transform: scale(1.05);
+	}
+
+	.insight-sub-card__overlay {
+		position: absolute;
+		top: 0;
+		left: 0;
+		width: 100%;
+		height: 100%;
+		background: linear-gradient(180deg, transparent 60%, rgba(0, 0, 0, 0.45) 100%);
+		pointer-events: none;
+	}
+
+	.insight-sub-card__body {
+		padding: 20px;
+		display: flex;
+		flex-direction: column;
+		flex-grow: 1;
+		box-sizing: border-box;
+	}
+
+	.insight-sub-card__title {
+		font-size: 16px;
+		font-weight: 700;
+		line-height: 1.45;
+		color: var(--nicole-text);
+		margin: 0 0 8px 0;
+		display: -webkit-box;
+		-webkit-line-clamp: 2;
+		-webkit-box-orient: vertical;
+		overflow: hidden;
+		transition: color 0.3s ease;
+	}
+
+	.insight-sub-card:hover .insight-sub-card__title {
+		text-decoration: underline;
+		text-underline-offset: 4px;
+	}
+
+	.insight-sub-card__lead {
+		font-size: 12.5px;
+		line-height: 1.6;
+		color: var(--nicole-secondary);
+		margin: 0 0 16px 0;
+		display: -webkit-box;
+		-webkit-line-clamp: 2;
+		-webkit-box-orient: vertical;
+		overflow: hidden;
+	}
+
+	/* マガジン共通ブランドピルバッジ */
+	.article-brand-pill {
+		position: absolute;
+		top: 14px;
+		left: 14px;
+		padding: 3px 10px;
+		background: rgba(7, 8, 10, 0.85);
+		border: 1px solid rgba(255, 255, 255, 0.15);
+		border-radius: var(--radius-meta, 0);
+		font-size: 10.5px;
+		font-weight: 700;
+		letter-spacing: 0.1em;
+		color: #ffffff;
+		backdrop-filter: blur(8px);
+		z-index: 2;
+	}
+
+	/* マガジン共通メタ情報（リードタイムなし） */
+	.article-item__meta {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+		font-size: 11.5px;
+		color: var(--nicole-secondary);
+		margin-bottom: 8px;
+	}
+
+	.meta-date {
+		color: var(--nicole-secondary);
+	}
+
+	.meta-divider {
+		color: var(--nicole-secondary);
+	}
+
+	.meta-topic {
+		color: var(--nicole-text);
 		font-weight: 600;
 	}
 
-	.connect-list {
-		margin: 0;
-		padding: 0;
-		list-style: none;
-		border-top: 1px solid var(--color-border);
-	}
-
-	.connect-list > li {
-		border-bottom: 1px solid var(--color-border);
-	}
-
-	.connect-list__link {
-		display: grid;
-		grid-template-columns: minmax(0, 28%) minmax(0, 1fr);
+	/* マガジン共通フッター（記事を読む ＋ 閲覧数） */
+	.article-item__footer {
+		display: flex;
+		justify-content: space-between;
 		align-items: center;
-		gap: var(--spacing-4);
-		padding-block: var(--spacing-4);
-		color: inherit;
+		font-size: 11.5px;
+		padding-top: 14px;
+		border-top: 1px solid var(--nicole-border);
+		margin-top: auto;
+	}
+
+	.article-item__more {
+		color: var(--nicole-text);
+		font-weight: 600;
+		transition: color 0.25s ease;
+	}
+
+	.article-item__views {
+		display: inline-flex;
+		align-items: center;
+		gap: 4px;
+		color: var(--nicole-secondary);
+		font-size: 11px;
+	}
+
+	.card-views-icon {
+		width: 14px;
+		height: 14px;
+		stroke: currentColor;
+	}
+
+	/* セクション最下部：マガジンもっと見るボタン */
+	.insights-bottom-action {
+		display: flex;
+		justify-content: center;
+		margin-top: 12px;
+		width: 100%;
+	}
+
+	.btn-magazine-more {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		text-align: center;
+		padding: 16px 44px;
+		border-radius: var(--radius-action, 9999px);
+		font-family: var(--font-body);
+		font-size: var(--font-size-sm);
+		font-weight: 600;
+		letter-spacing: 0.04em;
+		color: #ffffff !important;
+		background: var(--color-accent-red);
+		border: 1px solid var(--color-accent-red);
 		text-decoration: none;
+		transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
 	}
 
-	.connect-list__title {
-		margin: var(--spacing-1) 0 0;
-		font-size: var(--font-size-base);
+	.btn-magazine-more > span {
+		text-align: center;
 	}
 
-	.connect-all-link:hover,
-	.connect-all-link:focus-visible,
-	.connect-feature__link:is(:hover, :focus-visible) .connect-feature__title,
-	.connect-list__link:is(:hover, :focus-visible) .connect-list__title {
-		text-decoration: underline;
-		text-underline-offset: var(--spacing-1);
-	}
-
-	.connect-views {
-		color: var(--color-text-secondary);
-		font-size: var(--font-size-label);
+	.btn-magazine-more:hover {
+		background: var(--color-accent-red-hover);
+		border-color: var(--color-accent-red-hover);
+		color: #ffffff !important;
+		transform: translateY(-2px);
 	}
 
 	/* ============================================================== */
@@ -2845,7 +3194,7 @@ const newsList = liveNewsList.length > 0 ? liveNewsList : fallbackNewsList;
 	/* 赤いボタン：影なしフラット */
 	.nicole-red-btn {
 		display: inline-block;
-		background-color: var(--color-nicole-red);
+		background-color: var(--color-accent-red);
 		color: #FFFFFF;
 		font-family: var(--font-helvetica);
 		font-size: 15px;
@@ -2859,7 +3208,7 @@ const newsList = liveNewsList.length > 0 ? liveNewsList : fallbackNewsList;
 	}
 
 	.nicole-red-btn:hover {
-		background-color: var(--color-nicole-red-hover);
+		background-color: var(--color-accent-red-hover);
 		transform: none !important;
 		box-shadow: none !important;
 	}
@@ -2913,7 +3262,7 @@ const newsList = liveNewsList.length > 0 ? liveNewsList : fallbackNewsList;
 		padding: 16px 44px;
 		text-decoration: none;
 		border: 1px solid #FFFFFF;
-		box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3) !important;
+		box-shadow: none !important;
 		transition: background-color 0.25s ease, color 0.25s ease, opacity 0.25s ease;
 		white-space: nowrap;
 	}
@@ -3200,7 +3549,7 @@ const newsList = liveNewsList.length > 0 ? liveNewsList : fallbackNewsList;
 		padding: 16px 48px;
 		text-decoration: none;
 		border: 1px solid rgba(255, 255, 255, 0.3);
-		box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
+		box-shadow: none;
 		transition: background-color 0.25s ease, border-color 0.25s ease, color 0.25s ease, transform 0.2s ease;
 		white-space: nowrap;
 	}
@@ -3210,7 +3559,7 @@ const newsList = liveNewsList.length > 0 ? liveNewsList : fallbackNewsList;
 		color: #000000;
 		border-color: #FFFFFF;
 		transform: translateY(-2px);
-		box-shadow: 0 6px 22px rgba(0, 0, 0, 0.6);
+		box-shadow: none;
 	}
 
 	/* ============================================================== */
@@ -3233,6 +3582,14 @@ const newsList = liveNewsList.length > 0 ? liveNewsList : fallbackNewsList;
 		.nicole-brand-item {
 			flex: 0 0 calc(33.333% - 16px);
 			max-width: 100%;
+		}
+
+		.insights-featured-grid {
+			gap: 24px;
+		}
+
+		.insights-sub-grid {
+			gap: 20px;
 		}
 	}
 
@@ -3427,27 +3784,68 @@ const newsList = liveNewsList.length > 0 ? liveNewsList : fallbackNewsList;
 			display: none;
 		}
 
-		.connect-header {
+		.bmw-insights-section {
+			padding: 64px 0 60px 0;
+		}
+
+		.bmw-insights-header {
 			flex-direction: column;
 			align-items: flex-start;
-			gap: var(--spacing-2);
-			margin-bottom: var(--spacing-6);
+			gap: 20px;
+			margin-bottom: 28px;
 		}
 
-		.connect-grid:has(.connect-list) {
-			grid-template-columns: minmax(0, 1fr);
+		.bmw-insights-title {
+			font-size: 26px;
+			flex-wrap: wrap;
+			gap: 12px;
 		}
 
-		.connect-feature__title {
-			font-size: var(--font-size-lg);
+		.bmw-insights-title__text {
+			white-space: normal;
+			width: 100%;
 		}
 
-		.connect-list__link {
-			gap: var(--spacing-3);
+		.bmw-insights-title__line {
+			width: 100%;
+			flex: none;
+			margin-left: 0;
 		}
 
-		.connect-list__title {
-			font-size: var(--font-size-sm);
+		.bmw-insights-subtitle {
+			font-size: 14px;
+			line-height: 1.7;
+		}
+
+		.bmw-insights-header__actions {
+			width: 100%;
+			justify-content: space-between;
+		}
+
+		.insights-featured-grid {
+			grid-template-columns: 1fr;
+			gap: 24px;
+		}
+
+		.insights-sub-grid {
+			grid-template-columns: 1fr;
+			gap: 20px;
+		}
+
+		.insight-featured-card__title {
+			font-size: 18px;
+		}
+
+		.insight-sub-card__title {
+			font-size: 16px;
+		}
+
+		.btn-magazine-more {
+			width: 100%;
+			max-width: 360px;
+			padding: 13px 20px;
+			justify-content: center;
+			text-align: center;
 		}
 
 		.nicole-philosophy-brand-section {

@@ -1,0 +1,65 @@
+---
+import "../styles/connect-theme.css";
+---
+
+<script is:inline>
+	(() => {
+		const root = document.documentElement;
+		const deviceMode = matchMedia('(prefers-color-scheme: dark)');
+		const storageKey = 'nicole-connect-color-mode';
+
+		function readMode() {
+			try {
+				const saved = localStorage.getItem(storageKey);
+				return saved === 'dark' || saved === 'light' ? saved : null;
+			} catch {
+				return null;
+			}
+		}
+
+		let manualMode = readMode();
+
+		function applyMode() {
+			const mode = manualMode ?? (deviceMode.matches ? 'dark' : 'light');
+			if (root.dataset.connectMode && root.dataset.connectMode !== mode) {
+				root.setAttribute('data-connect-switching', '');
+				requestAnimationFrame(() => requestAnimationFrame(() => {
+					root.removeAttribute('data-connect-switching');
+				}));
+			}
+			root.dataset.connectMode = mode;
+			document.querySelectorAll('[data-connect-follow]').forEach((section) => {
+				section.dataset.connectMode = mode;
+			});
+			document.querySelectorAll('.connect-mode-toggle').forEach((toggle) => {
+				toggle.setAttribute('aria-pressed', String(mode === 'dark'));
+				toggle.hidden = false;
+			});
+		}
+
+		function syncMode() {
+			manualMode = readMode();
+			applyMode();
+		}
+
+		applyMode();
+		document.addEventListener('DOMContentLoaded', applyMode);
+		deviceMode.addEventListener?.('change', applyMode);
+		window.addEventListener('pageshow', (event) => {
+			if (event.persisted) syncMode();
+		});
+		window.addEventListener('storage', (event) => {
+			if (event.key === storageKey || event.key === null) syncMode();
+		});
+		document.addEventListener('click', (event) => {
+			if (!(event.target instanceof Element) || !event.target.closest('.connect-mode-toggle')) return;
+			manualMode = root.dataset.connectMode === 'dark' ? 'light' : 'dark';
+			applyMode();
+			try {
+				localStorage.setItem(storageKey, manualMode);
+			} catch {
+				// 保存できない場合も、現在のページには反映する。
+			}
+		});
+	})();
+</script>

@@ -155,6 +155,10 @@ const blockId = `faq-${node._key || Math.random().toString(36).slice(2, 9)}`;
 
 <style>
 	.cms-faq-widget {
+		--faq-heading: var(--cms-card-heading, var(--magazine-text-title, #fff));
+		--faq-body: var(--cms-card-text, var(--magazine-text-body, #d4d4d8));
+		--faq-meta: var(--cms-card-text, var(--magazine-text-muted, #9696a0));
+		--faq-border: var(--cms-card-border, var(--nicole-border, rgba(255, 255, 255, 0.12)));
 		margin: 3.5rem 0 3rem 0;
 		width: 100%;
 	}
@@ -164,7 +168,7 @@ const blockId = `faq-${node._key || Math.random().toString(36).slice(2, 9)}`;
 		font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif;
 		font-size: clamp(24px, 2.4vw, 30px);
 		font-weight: 700;
-		color: #ffffff;
+		color: var(--faq-heading);
 		margin: 0 0 1.75rem 0;
 		padding: 0;
 		border: none;
@@ -173,12 +177,12 @@ const blockId = `faq-${node._key || Math.random().toString(36).slice(2, 9)}`;
 	}
 
 	.faq-accordion-list {
-		border-top: 1px solid rgba(255, 255, 255, 0.12);
-		border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+		border-top: 1px solid var(--faq-border);
+		border-bottom: 1px solid var(--faq-border);
 	}
 
 	.faq-item {
-		border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+		border-bottom: 1px solid var(--faq-border);
 		background: transparent;
 		transition: background-color 0.2s ease;
 	}
@@ -218,7 +222,7 @@ const blockId = `faq-${node._key || Math.random().toString(36).slice(2, 9)}`;
 		font-family: var(--font-body);
 		font-size: 1.05rem;
 		font-weight: 700;
-		color: #ffffff;
+		color: var(--faq-heading);
 		flex-shrink: 0;
 		letter-spacing: 0.05em;
 	}
@@ -226,7 +230,7 @@ const blockId = `faq-${node._key || Math.random().toString(36).slice(2, 9)}`;
 	.faq-q-text {
 		font-size: 1.025rem;
 		font-weight: 600;
-		color: #ffffff;
+		color: var(--faq-heading);
 		line-height: 1.6;
 		letter-spacing: 0.01em;
 	}
@@ -240,12 +244,12 @@ const blockId = `faq-${node._key || Math.random().toString(36).slice(2, 9)}`;
 		display: flex;
 		align-items: center;
 		justify-content: center;
-		color: #9ca3af;
-		transition: color 0.2s ease, transform 0.2s ease;
+		color: var(--faq-meta);
+		transition: transform 0.2s ease;
 	}
 
 	.faq-item:hover .faq-toggle-icon {
-		color: #ffffff;
+		color: var(--faq-heading);
 	}
 
 	.faq-toggle-icon svg {
@@ -276,7 +280,7 @@ const blockId = `faq-${node._key || Math.random().toString(36).slice(2, 9)}`;
 	}
 
 	.faq-item[open] .faq-toggle-icon {
-		color: #ffffff;
+		color: var(--faq-heading);
 	}
 
 	/* アコーディオン本文（回答A） */
@@ -306,7 +310,7 @@ const blockId = `faq-${node._key || Math.random().toString(36).slice(2, 9)}`;
 		font-family: var(--font-body);
 		font-size: 1.05rem;
 		font-weight: 700;
-		color: #71717a;
+		color: var(--faq-meta);
 		flex-shrink: 0;
 		letter-spacing: 0.05em;
 	}
@@ -315,7 +319,7 @@ const blockId = `faq-${node._key || Math.random().toString(36).slice(2, 9)}`;
 		flex: 1;
 		font-size: 0.95rem;
 		line-height: 1.8;
-		color: #d4d4d8;
+		color: var(--faq-body);
 	}
 
 	.faq-a-content p {

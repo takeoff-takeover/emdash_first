@@ -410,7 +410,7 @@ export const editorialBlocks = [
 				options: [
 					{ label: "標準（グレー・通常誘導）", value: "secondary" },
 					{ label: "真紅（赤塗り・最重要CTA）", value: "primary" },
-					{ label: "赤枠（黒塗り×赤枠・重要導線）", value: "border-red" }
+					{ label: "赤枠（準重要・背景は昼夜で切替）", value: "border-red" }
 				]
 			},
 			{

@@ -1,9 +1,10 @@
 ---
 // src/pages/contact.astro
 // ニコル・グループ お問い合わせフォーム
-// 会社案内（corporate.astro）準拠：黒ベース（#000000）＆チャコールグレー帯（#08090b）・1440pxワイド1カラム構成
+// 会社案内（corporate.astro）準拠：昼夜対応の背景と帯・1440pxワイド1カラム構成
 // formrun API連携対応ネイティブHTMLフォーム
 import NicoleLayout from "../layouts/NicoleLayout.astro";
+import "../styles/page-base.css";
 import PageHero from "../components/PageHero.astro";
 
 const pageTitle = "お問い合わせ | Nicole Group 公式";
@@ -49,14 +50,14 @@ const jsonLd = {
 		<script is:inline src="https://sdk.form.run/js/v2/formrun.js"></script>
 		<script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
 		<style is:global>
-			body:has(.contact-dark-main),
-			body:has(.contact-dark-main) #page,
-			body:has(.contact-dark-main) #content,
-			body:has(.contact-dark-main) .site-content,
-			body:has(.contact-dark-main) #primary,
-			body:has(.contact-dark-main) .content-area,
-			body:has(.contact-dark-main) .ast-container {
-				background-color: #000000 !important;
+			body:has(.contact-main),
+			body:has(.contact-main) #page,
+			body:has(.contact-main) #content,
+			body:has(.contact-main) .site-content,
+			body:has(.contact-main) #primary,
+			body:has(.contact-main) .content-area,
+			body:has(.contact-main) .ast-container {
+				background-color: var(--nicole-background) !important;
 				background-image: none !important;
 				padding: 0 !important;
 				margin: 0 !important;
@@ -67,7 +68,7 @@ const jsonLd = {
 		</style>
 	</Fragment>
 
-	<main class="contact-dark-main">
+	<main class="contact-main corp-theme">
 		<!-- 1. ヒーローヘッダー（会社案内準拠・写真背景＋ダークグラデーション） -->
 		<PageHero
 			imageSrc="/uploads/2026/02/DSC3504.jpg"
@@ -84,7 +85,7 @@ const jsonLd = {
 			</Fragment>
 		</PageHero>
 
-		<!-- 2. ご案内・注意事項セクション（#000000 ベース） -->
+		<!-- 2. ご案内・注意事項セクション -->
 		<section class="corp-section corp-section--compact">
 			<div class="corp-container">
 				<div class="contact-notes">
@@ -368,7 +369,7 @@ const jsonLd = {
 	/* ============================================================== */
 	/* お問い合わせページ：黒ベース＆チャコールグレー帯・1440pxワイド */
 	/* ============================================================== */
-	.contact-dark-main {
+	.contact-main {
 		--spacing-4: 1rem;
 		--spacing-6: 1.5rem;
 		--spacing-8: 2rem;
@@ -377,155 +378,13 @@ const jsonLd = {
 		--spacing-16: 4rem;
 		--spacing-20: 5rem;
 
-		--color-bg: #000000;
-		--color-border: rgba(255, 255, 255, 0.1);
-		--color-text: #ffffff;
-		--color-text-secondary: rgba(255, 255, 255, 0.74);
-		--color-accent: #E60012;
-
-		background-color: var(--color-bg);
-		color: var(--color-text);
+		background-color: var(--nicole-background);
+		color: var(--nicole-text);
 		font-family: "Helvetica Neue", Helvetica, "Hiragino Kaku Gothic ProN", "Yu Gothic", "Noto Sans JP", sans-serif;
 		min-height: 100vh;
 		position: relative;
 		overflow-x: hidden;
 		line-height: 1.8;
-	}
-
-	.corp-container {
-		width: 100%;
-		max-width: 1440px;
-		margin: 0 auto;
-		padding: 0 var(--spacing-10);
-		box-sizing: border-box;
-	}
-
-	@media (max-width: 1024px) {
-		.corp-container {
-			padding: 0 var(--spacing-6);
-		}
-	}
-
-	@media (max-width: 480px) {
-		.corp-container {
-			padding: 0 var(--spacing-4);
-		}
-	}
-
-	/* --- ヒーローヘッダー（corporate.astro 準拠） --- */
-	.corp-hero {
-		position: relative;
-		min-height: 440px;
-		display: flex;
-		align-items: flex-end;
-		padding: 130px 0 56px 0;
-		border-bottom: 1px solid var(--color-border);
-		overflow: hidden;
-		background: #000000;
-	}
-
-	@media (max-width: 768px) {
-		.corp-hero {
-			min-height: 340px;
-			padding: 100px 0 36px 0;
-		}
-	}
-
-	.corp-hero__media {
-		position: absolute;
-		inset: 0;
-		z-index: 1;
-		overflow: hidden;
-	}
-
-	.corp-hero__img {
-		width: 100%;
-		height: 100%;
-		object-fit: cover;
-		object-position: center 36%;
-		filter: brightness(0.62) contrast(1.06);
-		transform: scale(1.02);
-	}
-
-	.corp-hero__gradient {
-		position: absolute;
-		inset: 0;
-		background: linear-gradient(
-			180deg,
-			rgba(0, 0, 0, 0.86) 0%,
-			rgba(0, 0, 0, 0.42) 40%,
-			rgba(0, 0, 0, 0.85) 80%,
-			#000000 100%
-		);
-	}
-
-	.corp-hero__side-vignette {
-		position: absolute;
-		inset: 0;
-		background: linear-gradient(
-			90deg,
-			rgba(0, 0, 0, 0.82) 0%,
-			rgba(0, 0, 0, 0.28) 55%,
-			rgba(0, 0, 0, 0.62) 100%
-		);
-	}
-
-	.corp-hero__inner {
-		position: relative;
-		z-index: 5;
-		width: 100%;
-	}
-
-	.corp-breadcrumbs {
-		margin-bottom: 20px;
-	}
-
-	.corp-breadcrumbs__list {
-		display: flex;
-		align-items: center;
-		flex-wrap: wrap;
-		gap: 8px;
-		list-style: none;
-		padding: 0;
-		margin: 0;
-		font-size: 12px;
-		color: rgba(255, 255, 255, 0.55);
-	}
-
-	.corp-breadcrumbs__link {
-		color: rgba(255, 255, 255, 0.72);
-		text-decoration: none;
-		transition: color 0.2s ease;
-	}
-
-	.corp-breadcrumbs__link:hover {
-		color: #ffffff;
-	}
-
-	.corp-breadcrumbs__separator {
-		color: rgba(255, 255, 255, 0.35);
-	}
-
-	.corp-hero__title {
-		font-size: clamp(30px, 4.2vw, 52px);
-		font-weight: 800;
-		color: #ffffff;
-		letter-spacing: -0.02em;
-		margin: 0 0 14px 0;
-		line-height: 1.18;
-		text-shadow: 0 2px 10px rgba(0, 0, 0, 0.6);
-		word-break: auto-phrase !important;
-		line-break: strict !important;
-	}
-
-	.corp-hero__subtitle {
-		font-size: clamp(14.5px, 1.35vw, 16.5px);
-		line-height: 1.85;
-		color: rgba(255, 255, 255, 0.86);
-		max-width: 900px;
-		margin: 0;
-		text-shadow: 0 1px 6px rgba(0, 0, 0, 0.6);
-		word-break: auto-phrase;
 	}
 
 	.corp-hero__phrase {
@@ -538,54 +397,19 @@ const jsonLd = {
 		}
 	}
 
-	/* --- セクション設定 --- */
-	.corp-section {
-		padding: var(--spacing-20) 0;
-		position: relative;
-		background-color: #000000;
-	}
-
 	.corp-section--compact {
 		padding: var(--spacing-12) 0;
 	}
 
-	.corp-section--alt {
-		background-color: #08090b;
-		background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.01) 0%, rgba(255, 255, 255, 0) 100%);
-		border-top: 1px solid rgba(255, 255, 255, 0.1);
-		border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-		box-shadow:
-			inset 0 1px 0 0 rgba(255, 255, 255, 0.04),
-			inset 0 -1px 0 0 rgba(0, 0, 0, 0.45);
-	}
-
 	@media (max-width: 768px) {
-		.corp-section {
-			padding: var(--spacing-12) 0;
-		}
 		.corp-section--compact {
 			padding: var(--spacing-8) 0;
 		}
 	}
 
-	.corp-section-header {
-		margin-bottom: 32px;
-	}
-
-	.corp-section-title {
-		font-size: clamp(22px, 2.8vw, 32px);
-		font-weight: 700;
-		color: #ffffff;
-		letter-spacing: -0.01em;
-		line-height: 1.3;
-		margin: 0 0 8px 0;
-		word-break: auto-phrase !important;
-		line-break: strict !important;
-	}
-
 	.corp-section-subtitle {
 		font-size: 14px;
-		color: rgba(255, 255, 255, 0.62);
+		color: var(--nicole-secondary);
 		margin: 0;
 	}
 
@@ -597,7 +421,7 @@ const jsonLd = {
 	.contact-notes__lead {
 		font-size: 15.5px;
 		font-weight: 500;
-		color: rgba(255, 255, 255, 0.92);
+		color: var(--nicole-text);
 		margin: 0 0 16px;
 		line-height: 1.85;
 	}
@@ -606,7 +430,7 @@ const jsonLd = {
 		padding-left: 20px;
 		margin: 0;
 		font-size: 13.5px;
-		color: rgba(255, 255, 255, 0.6);
+		color: var(--nicole-secondary);
 		line-height: 1.85;
 	}
 
@@ -619,15 +443,15 @@ const jsonLd = {
 	}
 
 	.contact-inline-link {
-		color: #ffffff;
+		color: var(--nicole-text);
 		text-decoration: underline;
 		text-underline-offset: 3px;
-		text-decoration-color: rgba(255, 255, 255, 0.45);
+		text-decoration-color: var(--nicole-border-hover);
 		transition: text-decoration-color 0.2s ease;
 	}
 
 	.contact-inline-link:hover {
-		text-decoration-color: #ffffff;
+		text-decoration-color: var(--nicole-text);
 	}
 
 	/* --- ネイティブフォーム（外枠箱なし・セクション面に直接配置） --- */
@@ -636,7 +460,7 @@ const jsonLd = {
 		flex-direction: column;
 		gap: 36px;
 		padding-top: 36px;
-		border-top: 1px solid rgba(255, 255, 255, 0.12);
+		border-top: 1px solid var(--nicole-border);
 	}
 
 	.form-hp-field {
@@ -680,7 +504,7 @@ const jsonLd = {
 		gap: 10px;
 		font-size: 14px;
 		font-weight: 600;
-		color: rgba(255, 255, 255, 0.92);
+		color: var(--nicole-text);
 		letter-spacing: 0.02em;
 		line-height: 1.4;
 		margin: 0;
@@ -707,15 +531,15 @@ const jsonLd = {
 	}
 
 	.form-badge--required {
-		background-color: rgba(230, 0, 18, 0.18);
-		border: 1px solid rgba(230, 0, 18, 0.55);
-		color: #ff6b76;
+		background-color: color-mix(in srgb, var(--color-accent-red) 8%, transparent);
+		border: 1px solid var(--nicole-red-outline-border);
+		color: var(--nicole-current);
 	}
 
 	.form-badge--optional {
-		background-color: rgba(255, 255, 255, 0.06);
-		border: 1px solid rgba(255, 255, 255, 0.16);
-		color: rgba(255, 255, 255, 0.62);
+		background-color: var(--nicole-fill);
+		border: 1px solid var(--nicole-border-hover);
+		color: var(--nicole-secondary);
 	}
 
 	/* 入力フィールド：マイクロ角丸 4px・AstraグローバルCSS干渉を完全遮断 */
@@ -726,10 +550,10 @@ const jsonLd = {
 		min-height: 52px !important;
 		padding: 0 16px !important;
 		margin: 0 !important;
-		background-color: rgba(0, 0, 0, 0.72) !important;
-		border: 1px solid rgba(255, 255, 255, 0.18) !important;
+		background-color: var(--nicole-background) !important;
+		border: 1px solid var(--nicole-border-hover) !important;
 		border-radius: var(--radius-card, 4px) !important;
-		color: #ffffff !important;
+		color: var(--nicole-text) !important;
 		font-size: 15px !important;
 		font-family: inherit !important;
 		line-height: normal !important;
@@ -739,21 +563,21 @@ const jsonLd = {
 	}
 
 	.form-control::placeholder {
-		color: rgba(255, 255, 255, 0.36);
+		color: color-mix(in srgb, var(--nicole-secondary) 80%, var(--nicole-background));
 	}
 
 	.form-control:hover {
-		border-color: rgba(255, 255, 255, 0.34) !important;
+		border-color: var(--nicole-border-hover) !important;
 	}
 
 	.form-control:focus {
 		outline: none !important;
-		border-color: #ffffff !important;
-		background-color: rgba(0, 0, 0, 0.92) !important;
+		border-color: var(--nicole-text) !important;
+		background-color: var(--nicole-background) !important;
 	}
 
 	.form-control.is-invalid {
-		border-color: #E60012 !important;
+		border-color: var(--nicole-red-outline-border) !important;
 	}
 
 	.form-textarea {
@@ -777,8 +601,8 @@ const jsonLd = {
 		top: 50%;
 		width: 8px;
 		height: 8px;
-		border-right: 1.5px solid rgba(255, 255, 255, 0.7);
-		border-bottom: 1.5px solid rgba(255, 255, 255, 0.7);
+		border-right: 1.5px solid var(--nicole-border-hover);
+		border-bottom: 1.5px solid var(--nicole-border-hover);
 		transform: translateY(-65%) rotate(45deg);
 		pointer-events: none;
 	}
@@ -801,8 +625,8 @@ const jsonLd = {
 	}
 
 	.form-select option {
-		background-color: #08090b;
-		color: #ffffff;
+		background-color: var(--nicole-surface);
+		color: var(--nicole-text);
 	}
 
 	/* ラジオ選択オプション（ゆとりあるサイズ・間隔に統一） */
@@ -819,10 +643,10 @@ const jsonLd = {
 		gap: 10px;
 		min-height: 48px;
 		padding: 12px 22px;
-		background-color: rgba(0, 0, 0, 0.6);
-		border: 1px solid rgba(255, 255, 255, 0.16);
+		background-color: var(--nicole-background);
+		border: 1px solid var(--nicole-border-hover);
 		border-radius: var(--radius-card, 4px);
-		color: rgba(255, 255, 255, 0.86);
+		color: var(--nicole-text);
 		font-size: 14.5px;
 		line-height: 1.4;
 		box-sizing: border-box;
@@ -831,18 +655,18 @@ const jsonLd = {
 	}
 
 	.form-radio-option:hover {
-		border-color: rgba(255, 255, 255, 0.34);
-		background-color: rgba(255, 255, 255, 0.05);
+		border-color: var(--nicole-border-hover);
+		background-color: var(--nicole-fill);
 	}
 
 	.form-radio-option:has(input:checked) {
-		border-color: #ffffff;
-		background-color: rgba(255, 255, 255, 0.1);
-		color: #ffffff;
+		border-color: var(--nicole-text);
+		background-color: var(--nicole-fill);
+		color: var(--nicole-text);
 	}
 
 	.form-radio-option input[type="radio"] {
-		accent-color: #ffffff;
+		accent-color: var(--nicole-text);
 		width: 16px;
 		height: 16px;
 		margin: 0 !important;
@@ -853,7 +677,7 @@ const jsonLd = {
 	/* プライバシー同意チェックボックス（箱なし・上ボーダー区切りのみ） */
 	.form-consent-box {
 		padding-top: 24px;
-		border-top: 1px solid rgba(255, 255, 255, 0.1);
+		border-top: 1px solid var(--nicole-border);
 	}
 
 	.form-checkbox-label {
@@ -861,12 +685,12 @@ const jsonLd = {
 		align-items: center;
 		gap: 12px;
 		font-size: 14.5px;
-		color: rgba(255, 255, 255, 0.88);
+		color: var(--nicole-text);
 		cursor: pointer;
 	}
 
 	.form-checkbox-label input[type="checkbox"] {
-		accent-color: #E60012;
+		accent-color: var(--color-accent-red);
 		width: 18px;
 		height: 18px;
 		margin: 0;
@@ -877,10 +701,10 @@ const jsonLd = {
 	/* エラーバナー */
 	.form-error-banner {
 		padding: 14px 18px;
-		background-color: rgba(230, 0, 18, 0.12);
-		border: 1px solid rgba(230, 0, 18, 0.5);
+		background-color: color-mix(in srgb, var(--color-accent-red) 8%, transparent);
+		border: 1px solid var(--nicole-red-outline-border);
 		border-radius: var(--radius-card, 4px);
-		color: #ffd0d4;
+		color: var(--nicole-current);
 		font-size: 14px;
 		line-height: 1.7;
 	}
@@ -899,10 +723,10 @@ const jsonLd = {
 		gap: 12px;
 		min-width: 280px;
 		padding: 16px 40px;
-		background-color: #E60012;
-		border: 1px solid #E60012;
+		background-color: var(--color-accent-red);
+		border: 1px solid var(--color-accent-red);
 		border-radius: var(--radius-action, 9999px);
-		color: #ffffff;
+		color: var(--color-on-accent-red);
 		font-size: 15px;
 		font-weight: 700;
 		letter-spacing: 0.05em;
@@ -912,8 +736,8 @@ const jsonLd = {
 	}
 
 	.form-submit-btn:hover {
-		background-color: #c4000f;
-		border-color: #c4000f;
+		background-color: var(--color-accent-red-hover);
+		border-color: var(--color-accent-red-hover);
 		transform: translateY(-1px);
 	}
 

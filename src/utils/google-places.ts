@@ -40,6 +40,8 @@ function googleMapsAuthorUrl(value?: string): string | undefined {
 export async function getGooglePlaceReviews(options: {
  placeId?: string | null;
  apiKey?: string | null;
+ /** 評価点と件数だけ使う画面では false（口コミ本文を含めると料金区分が上がる） */
+ includeReviews?: boolean;
 }): Promise<GooglePlaceReviewsData | null> {
  const placeId = options.placeId?.trim();
  const apiKey = options.apiKey?.trim();
@@ -51,9 +53,10 @@ export async function getGooglePlaceReviews(options: {
    {
     headers: {
      'X-Goog-Api-Key': apiKey,
-     'X-Goog-FieldMask': 'rating,userRatingCount,reviews',
+     'X-Goog-FieldMask': options.includeReviews === false ? 'rating,userRatingCount' : 'rating,userRatingCount,reviews',
     },
     signal: AbortSignal.timeout(5000),
+    // Google Maps Platform規約 3.2.3(b) により、評価・口コミは短時間でもキャッシュしない。
     cache: 'no-store',
    },
   );

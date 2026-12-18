@@ -30,6 +30,12 @@ test('Places API New request, attribution, and unavailable states', async () => 
   assert.equal(result.reviews[0].author_name, '投稿者名');
   assert.equal(result.reviews[0].author_url, 'https://www.google.com/maps/contrib/123');
   assert.equal(result.reviews[1].author_url, undefined);
+  globalThis.fetch = async (_url, options) => {
+   assert.equal(options.headers['X-Goog-FieldMask'], 'rating,userRatingCount');
+   return Response.json({ rating: 4.2, userRatingCount: 110 });
+  };
+  const summary = await getGooglePlaceReviews({ placeId: 'id', apiKey: 'test-secret', includeReviews: false });
+  assert.deepEqual([summary.rating, summary.user_ratings_total, summary.reviews.length], [4.2, 110, 0]);
   for (const status of [403, 429, 500]) {
    globalThis.fetch = async () => new Response('', { status });
    assert.equal(await getGooglePlaceReviews({ placeId: 'id', apiKey: 'test-secret' }), null);

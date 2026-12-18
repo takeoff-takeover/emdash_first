@@ -311,8 +311,8 @@ const campaignsJsonLd = [
 	   キャンペーンページ（ミニマル・モノトーン・高密度レイアウト）
 	   ============================================================== */
 	.cmp-page {
-		background: #000000;
-		color: #ffffff;
+		background: var(--nicole-background);
+		color: var(--nicole-text);
 		min-height: 100vh;
 		font-family: var(--font-body, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif);
 	}
@@ -403,8 +403,8 @@ const campaignsJsonLd = [
 	/* 2. フィルターバー */
 	.cmp-filter-section {
 		padding: 24px 0 16px;
-		background: #08080a;
-		border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+		background: var(--nicole-surface);
+		border-bottom: 1px solid var(--nicole-border);
 	}
 	.cmp-filter-box {
 		display: flex;
@@ -421,7 +421,7 @@ const campaignsJsonLd = [
 		font-size: 11px;
 		font-weight: 700;
 		letter-spacing: 0.15em;
-		color: rgba(255, 255, 255, 0.45);
+		color: var(--nicole-secondary);
 		min-width: 70px;
 	}
 	.cmp-filter-group {
@@ -431,9 +431,9 @@ const campaignsJsonLd = [
 		flex-wrap: wrap;
 	}
 	.cmp-filter-btn {
-		background: rgba(255, 255, 255, 0.05);
-		border: 1px solid rgba(255, 255, 255, 0.14);
-		color: rgba(255, 255, 255, 0.85);
+		background: var(--nicole-surface);
+		border: 1px solid var(--nicole-border);
+		color: var(--nicole-text);
 		font-size: 12px;
 		font-weight: 600;
 		padding: 6px 16px;
@@ -442,20 +442,20 @@ const campaignsJsonLd = [
 		transition: all 0.2s ease;
 	}
 	.cmp-filter-btn:hover {
-		background: rgba(255, 255, 255, 0.12);
-		border-color: rgba(255, 255, 255, 0.3);
-		color: #ffffff;
+		background: var(--nicole-fill);
+		border-color: var(--nicole-border-hover);
+		color: var(--nicole-text);
 	}
 	.cmp-filter-btn.is-active {
-		background: #ffffff;
-		border-color: #ffffff;
-		color: #000000;
+		background: var(--nicole-text);
+		border-color: var(--nicole-text);
+		color: var(--nicole-background);
 	}
 
 	.cmp-pill-btn {
 		background: transparent;
-		border: 1px solid rgba(255, 255, 255, 0.12);
-		color: rgba(255, 255, 255, 0.7);
+		border: 1px solid var(--nicole-border);
+		color: var(--nicole-secondary);
 		font-size: 11px;
 		font-weight: 500;
 		padding: 4px 12px;
@@ -464,13 +464,13 @@ const campaignsJsonLd = [
 		transition: all 0.2s ease;
 	}
 	.cmp-pill-btn:hover {
-		border-color: rgba(255, 255, 255, 0.4);
-		color: #ffffff;
+		border-color: var(--nicole-border-hover);
+		color: var(--nicole-text);
 	}
 	.cmp-pill-btn.is-active {
-		background: rgba(255, 255, 255, 0.15);
-		border-color: #ffffff;
-		color: #ffffff;
+		background: var(--nicole-fill);
+		border-color: var(--nicole-text);
+		color: var(--nicole-text);
 	}
 
 	/* 3. カードグリッド */
@@ -486,8 +486,8 @@ const campaignsJsonLd = [
 	/* カード設計（Stretched Link ＆ 高密度） */
 	.cmp-card {
 		position: relative;
-		background: #0d0d0f;
-		border: 1px solid rgba(255, 255, 255, 0.08);
+		background: var(--nicole-surface);
+		border: 1px solid var(--nicole-border);
 		border-radius: 4px;
 		overflow: hidden;
 		display: flex;
@@ -496,10 +496,10 @@ const campaignsJsonLd = [
 		cursor: pointer;
 	}
 	.cmp-card:hover {
-		background: #141418;
-		border-color: rgba(255, 255, 255, 0.25);
+		background: var(--nicole-fill);
+		border-color: var(--nicole-border-hover);
 		transform: translateY(-3px);
-		box-shadow: 0 12px 28px rgba(0, 0, 0, 0.6);
+		box-shadow: var(--shadow-hover);
 	}
 	.cmp-card__hitbox {
 		position: absolute;
@@ -513,7 +513,7 @@ const campaignsJsonLd = [
 		width: 100%;
 		aspect-ratio: 16 / 9;
 		overflow: hidden;
-		background: #18181b;
+		background: var(--nicole-fill);
 	}
 	.cmp-card__img {
 		width: 100%;
@@ -568,7 +568,7 @@ const campaignsJsonLd = [
 		gap: 5px;
 		font-size: 11px;
 		font-weight: 500;
-		color: rgba(255, 255, 255, 0.55);
+		color: var(--nicole-secondary);
 	}
 	.cmp-icon {
 		opacity: 0.7;
@@ -578,14 +578,14 @@ const campaignsJsonLd = [
 		font-weight: 700;
 		line-height: 1.4;
 		margin: 0 0 10px 0;
-		color: #ffffff;
+		color: var(--nicole-text);
 		word-break: keep-all;
 		overflow-wrap: break-word;
 	}
 	.cmp-card__excerpt {
 		font-size: 12.5px;
 		line-height: 1.7;
-		color: rgba(255, 255, 255, 0.6);
+		color: var(--nicole-secondary);
 		margin: 0 0 20px 0;
 		flex: 1;
 		display: -webkit-box;
@@ -598,7 +598,7 @@ const campaignsJsonLd = [
 		align-items: center;
 		justify-content: space-between;
 		padding-top: 14px;
-		border-top: 1px solid rgba(255, 255, 255, 0.08);
+		border-top: 1px solid var(--nicole-border);
 		gap: 12px;
 	}
 	.cmp-target-loc {
@@ -606,39 +606,39 @@ const campaignsJsonLd = [
 		align-items: center;
 		gap: 5px;
 		font-size: 11px;
-		color: rgba(255, 255, 255, 0.45);
+		color: var(--nicole-secondary);
 		overflow: hidden;
 		text-overflow: ellipsis;
 		white-space: nowrap;
 	}
 	.cmp-card__arrow {
 		font-size: 14px;
-		color: rgba(255, 255, 255, 0.6);
+		color: var(--nicole-secondary);
 		transition: transform 0.2s ease, color 0.2s ease;
 		flex-shrink: 0;
 	}
 	.cmp-card:hover .cmp-card__arrow {
 		transform: translateX(4px);
-		color: #ffffff;
+		color: var(--nicole-text);
 	}
 
 	/* 該当なし */
 	.cmp-empty {
 		text-align: center;
 		padding: 60px 20px;
-		background: #0d0d0f;
-		border: 1px dashed rgba(255, 255, 255, 0.15);
+		background: var(--nicole-surface);
+		border: 1px dashed var(--nicole-border);
 		border-radius: 4px;
 	}
 	.cmp-empty__text {
 		font-size: 14px;
-		color: rgba(255, 255, 255, 0.65);
+		color: var(--nicole-secondary);
 		margin: 0 0 16px 0;
 	}
 	.cmp-empty__reset {
-		background: rgba(255, 255, 255, 0.1);
-		border: 1px solid rgba(255, 255, 255, 0.2);
-		color: #ffffff;
+		background: var(--nicole-fill);
+		border: 1px solid var(--nicole-border-hover);
+		color: var(--nicole-text);
 		padding: 8px 20px;
 		font-size: 12px;
 		font-weight: 600;
@@ -647,14 +647,14 @@ const campaignsJsonLd = [
 		transition: all 0.2s ease;
 	}
 	.cmp-empty__reset:hover {
-		background: #ffffff;
-		color: #000000;
+		background: var(--nicole-text);
+		color: var(--nicole-background);
 	}
 
 	/* 4. フッターCTA */
 	.cmp-cta {
-		background: #08080a;
-		border-top: 1px solid rgba(255, 255, 255, 0.1);
+		background: var(--nicole-surface);
+		border-top: 1px solid var(--nicole-border);
 		padding: 72px 0;
 		text-align: center;
 	}
@@ -664,14 +664,14 @@ const campaignsJsonLd = [
 	.cmp-cta__title {
 		font-size: 26px;
 		font-weight: 700;
-		color: #ffffff;
+		color: var(--nicole-text);
 		margin: 0 0 16px 0;
 		letter-spacing: -0.01em;
 	}
 	.cmp-cta__desc {
 		font-size: 14px;
 		line-height: 1.8;
-		color: rgba(255, 255, 255, 0.6);
+		color: var(--nicole-secondary);
 		margin: 0 0 32px 0;
 	}
 	.cmp-cta__actions {
@@ -694,22 +694,22 @@ const campaignsJsonLd = [
 		transition: all 0.2s ease;
 	}
 	.cmp-btn-cta--primary {
-		background: #ffffff;
-		color: #000000;
-		border: 1px solid #ffffff;
+		background: var(--nicole-text);
+		color: var(--nicole-background);
+		border: 1px solid var(--nicole-text);
 	}
 	.cmp-btn-cta--primary:hover {
-		background: rgba(255, 255, 255, 0.85);
+		background: var(--nicole-text);
 		transform: translateY(-1px);
 	}
 	.cmp-btn-cta--outline {
 		background: transparent;
-		color: #ffffff;
-		border: 1px solid rgba(255, 255, 255, 0.3);
+		color: var(--nicole-text);
+		border: 1px solid var(--nicole-border-hover);
 	}
 	.cmp-btn-cta--outline:hover {
-		border-color: #ffffff;
-		background: rgba(255, 255, 255, 0.08);
+		border-color: var(--nicole-text);
+		background: var(--nicole-fill);
 	}
 
 	/* レスポンシブ対応（モバイル密度ルール徹底） */
