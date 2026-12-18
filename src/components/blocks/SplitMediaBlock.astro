@@ -1,4 +1,5 @@
 ---
+import { resolveBlockImage } from "../../utils/contentHelpers";
 // src/components/blocks/SplitMediaBlock.astro
 // 左右分割ブロック（比率変更 50:50 / 60:40 / 65:35 / 40:60 ＆ 自動ジグザグ複数段対応）
 interface SplitItem {
@@ -13,20 +14,11 @@ interface SplitItem {
 const props = Astro.props;
 const data = props.node || props.value || props;
 
-function resolveImg(val: any): string {
-	if (!val) return "";
-	if (typeof val === "object") return val.src || val.url || "";
-	if (typeof val === "string" && val.trim().startsWith("{")) {
-		try { return JSON.parse(val).src || ""; } catch { return ""; }
-	}
-	return String(val).trim();
-}
-
 let rows: SplitItem[] = [];
 if (Array.isArray(data.items) && data.items.length > 0) {
 	rows = data.items
 		.map((it: any) => ({
-			image: resolveImg(it.image),
+			image: resolveBlockImage(it.image),
 			title: (it.title || "").trim(),
 			text: (it.text || "").trim(),
 			button_label: (it.button_label || "").trim(),
@@ -34,7 +26,7 @@ if (Array.isArray(data.items) && data.items.length > 0) {
 		}))
 		.filter((r: SplitItem) => r.image || r.title || r.text);
 } else {
-	const singleImg = resolveImg(data.image);
+	const singleImg = resolveBlockImage(data.image);
 	const singleTitle = (data.title || "").trim();
 	const singleText = (data.text || "").trim();
 	if (singleImg || singleTitle || singleText) {

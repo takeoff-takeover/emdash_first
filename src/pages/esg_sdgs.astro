@@ -8,6 +8,7 @@ import fs from "node:fs";
 import NicoleLayout from "../layouts/NicoleLayout.astro";
 import PageHero from "../components/PageHero.astro";
 import { isNoticeArticle, isESGArticle } from "../lib/magazinePolicy";
+import { resolveMediaUrl } from "../utils/contentHelpers";
 
 const pageTitle = "ESG / SDGs活動（持続可能な未来への取り組み） | Nicole Group 公式";
 const pageDescription = "ニコル・グループの持続可能な未来への取り組み。環境保全、地域社会貢献活動、誠実なガバナンスへの取り組みと、最新の活動レポートをご紹介します。";
@@ -70,34 +71,6 @@ try {
 		}
 	}
 } catch (e) {}
-
-// 画像URL解決ヘルパー
-function resolveMediaUrl(img: unknown, fallback: string = "/images/placeholder-replace.jpg"): string {
-	if (!img) return fallback;
-	let target: any = img;
-	if (typeof target === "string") {
-		const trimmed = target.trim();
-		if (trimmed.startsWith("{") && trimmed.endsWith("}")) {
-			try {
-				target = JSON.parse(trimmed);
-			} catch {
-				return trimmed;
-			}
-		} else {
-			return trimmed || fallback;
-		}
-	}
-	if (typeof target === "object" && target !== null) {
-		if (typeof target.src === "string" && target.src.trim()) {
-			return target.src.trim();
-		}
-		const storageKey = target.meta?.storageKey || target.storageKey || target.id;
-		if (storageKey) {
-			return `/_emdash/api/media/file/${storageKey}`;
-		}
-	}
-	return fallback;
-}
 
 // 3. ESG記事の動的抽出と整形（マガジンと完全同一仕様）
 const allCmsEntries = [...cmsMagazines, ...cmsPosts.filter(p => !cmsMagazines.some(m => m.id === p.id))];
@@ -307,7 +280,7 @@ const jsonLd = {
 				<!-- 4カラム・コンパクトカードグリッド（マガジンと完全同一仕様） -->
 				<div class="esg-cards-grid" id="esg-cards-grid">
 					{esgArticles.map((art, index) => (
-						<article class={`esg-card ${index >= 8 ? 'is-collapsed' : ''}`} data-esg-index={index}>
+						<article class={`esg-card card-lift ${index >= 8 ? 'is-collapsed' : ''}`} data-esg-index={index}>
 							<a href={art.url} class="esg-card__link">
 								<div class="esg-card__media">
 									<img
@@ -337,9 +310,9 @@ const jsonLd = {
 
 				{esgArticles.length > 8 && (
 					<div class="esg-more-wrap" id="esg-more-wrap">
-						<button type="button" id="btn-toggle-esg-more" class="btn-esg-more" data-total={esgArticles.length}>
-							<span class="btn-esg-more__text">もっと見る（残り{esgArticles.length - 8}件）</span>
-							<svg class="btn-esg-more__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+						<button type="button" id="btn-toggle-esg-more" class="btn-load-more" data-total={esgArticles.length}>
+							<span class="btn-load-more__text">もっと見る（残り{esgArticles.length - 8}件）</span>
+							<svg class="btn-load-more__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
 						</button>
 					</div>
 				)}
@@ -358,7 +331,7 @@ const jsonLd = {
 			const STEP_COUNT = 8;
 			let visibleCount = INITIAL_COUNT;
 			const totalCount = cards.length;
-			const textSpan = toggleBtn.querySelector('.btn-esg-more__text');
+			const textSpan = toggleBtn.querySelector('.btn-load-more__text');
 			const wrap = document.getElementById('esg-more-wrap');
 
 			toggleBtn.addEventListener('click', () => {
@@ -388,7 +361,7 @@ const jsonLd = {
 	width: 100%;
 	background-color: var(--nicole-background);
 	color: var(--nicole-text);
-	font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", "Hiragino Kaku Gothic ProN", "Yu Gothic", Meiryo, sans-serif;
+	font-family: var(--font-body);
 	line-height: 1.8;
 	padding-bottom: 120px;
 	overflow-x: clip;
@@ -641,13 +614,6 @@ const jsonLd = {
 	padding: 36px 32px;
 	display: flex;
 	flex-direction: column;
-	transition: border-color 0.3s ease, transform 0.3s ease, box-shadow 0.3s ease;
-}
-
-.esg-pillar-card:hover {
-	border-color: var(--nicole-border-hover);
-	transform: translateY(-3px);
-	box-shadow: var(--shadow-hover);
 }
 
 .esg-pillar-card__top {
@@ -733,7 +699,7 @@ const jsonLd = {
 }
 
 .esg-activities-header__title {
-	font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif;
+	font-family: var(--font-body);
 	font-size: clamp(26px, 3vw, 36px);
 	font-weight: 700;
 	letter-spacing: -0.01em;
@@ -807,17 +773,10 @@ const jsonLd = {
 	border: 1px solid var(--nicole-border);
 	overflow: hidden;
 	box-shadow: none;
-	transition: border-color 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease;
 }
 
 .esg-card.is-collapsed {
 	display: none;
-}
-
-.esg-card:hover {
-	border-color: var(--nicole-border-hover);
-	transform: translateY(-3px);
-	box-shadow: var(--shadow-hover);
 }
 
 .esg-card__link {
@@ -840,11 +799,6 @@ const jsonLd = {
 	width: 100%;
 	height: 100%;
 	object-fit: cover;
-	transition: transform 0.4s ease;
-}
-
-.esg-card:hover .esg-card__img {
-	transform: scale(1.05);
 }
 
 .esg-card__badge {
@@ -916,42 +870,11 @@ const jsonLd = {
 	line-break: strict;
 }
 
-.esg-card:hover .esg-card__title {
-	color: var(--nicole-text);
-}
-
 /* もっと見るボタン */
 .esg-more-wrap {
 	display: flex;
 	justify-content: center;
 	margin-top: 40px;
-}
-
-.btn-esg-more {
-	display: inline-flex;
-	align-items: center;
-	gap: 8px;
-	font-size: 13px;
-	font-weight: 600;
-	color: var(--nicole-text);
-	background: var(--nicole-surface);
-	border: 1px solid var(--nicole-border);
-	padding: 12px 28px;
-	border-radius: 9999px;
-	cursor: pointer;
-	transition: all 0.25s ease;
-}
-
-.btn-esg-more:hover {
-	background: var(--nicole-fill);
-	border-color: var(--nicole-border-hover);
-}
-
-.btn-esg-more__icon {
-	width: 14px;
-	height: 14px;
-	stroke: var(--nicole-text);
-	transition: transform 0.25s ease;
 }
 
 /* --- レスポンシブ対応 --- */

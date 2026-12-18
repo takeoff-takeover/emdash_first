@@ -214,16 +214,6 @@
 }
 
 /* 5. メタ情報・パンくず・補助情報（控えめなグレーで主役を邪魔しない） */
-.is-magazine-page .article-breadcrumb .bc-link {
-	color: var(--magazine-text-secondary) !important;
-}
-.is-magazine-page .article-breadcrumb .bc-sep {
-	color: var(--magazine-text-muted) !important;
-}
-.is-magazine-page .article-breadcrumb .bc-current {
-	color: var(--magazine-text-body) !important;
-}
-
 .is-magazine-page :is(.meta-date, .meta-views, .meta-views-unit, .sidebar-story-date, .sidebar-story-views) {
 	color: var(--magazine-text-muted) !important;
 }

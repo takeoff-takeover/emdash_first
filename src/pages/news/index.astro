@@ -8,6 +8,8 @@ import NicoleLayout from "../../layouts/NicoleLayout.astro";
 import { getSiteUrl } from "../../utils/siteUrl";
 import { getNoticeCategory, NOTICE_CATEGORIES } from "../../utils/noticeCategory";
 import { getNoticeUrl, getNoticeDestLabel } from "../../utils/noticeLink";
+import { formatNoticeDate } from "../../utils/contentHelpers";
+import PageHero from "../../components/PageHero.astro";
 
 const siteUrl = getSiteUrl(Astro.site);
 
@@ -61,13 +63,6 @@ function categoryOf(post: any): string {
 // 標準の3区分に加え、管理画面で追加された区分も記事があれば絞り込みボタンに出す
 const filterCategories = [...new Set([...NOTICE_CATEGORIES, ...posts.map(categoryOf)])];
 
-function formatNoticeDate(raw: any, fallbackStr: string = ""): string {
-	if (!raw) return fallbackStr;
-	const d = new Date(raw);
-	if (isNaN(d.getTime())) return fallbackStr;
-	return `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, "0")}.${String(d.getDate()).padStart(2, "0")}`;
-}
-
 const pageTitle = "お知らせ | INFORMATION - ニコル・グループ公式";
 const pageDescription = "ニコル・グループからの最新のお知らせ、営業日・休業日のご案内、各種告知を掲載しています。";
 
@@ -117,46 +112,22 @@ const jsonLd = [
 
 	<main class="news-editorial-page">
 		<!-- 1. ヒーローセクション（共通背景画像＋シネマティックグラデーションオーバーレイ） -->
-		<section class="news-hero">
-			<div class="news-hero__media">
-				<img 
-					src="/uploads/2026/02/DSC3504.jpg" 
-					alt="Nicole Group Information" 
-					class="news-hero__img" 
-					loading="eager"
-				/>
-				<div class="news-hero__overlay"></div>
-			</div>
-
-			<div class="news-container news-hero__inner">
-				<!-- パンくずナビゲーション -->
-				<nav class="news-breadcrumbs" aria-label="Breadcrumb">
-					<ol class="news-breadcrumbs__list">
-						<li><a href="/" class="news-breadcrumbs__link">HOME</a></li>
-						<li class="news-breadcrumbs__sep" aria-hidden="true">/</li>
-						<li aria-current="page" class="news-breadcrumbs__current">NEWS</li>
-					</ol>
-				</nav>
-
-				<div class="news-hero__content">
-					<h1 class="news-hero__title">
-						<span class="news-hero__en">INFORMATION</span>
-						<span class="news-hero__jp">お知らせ</span>
-					</h1>
-					<p class="news-hero__lead">
-						ニコル・グループからの最新のお知らせ、各ショールームの営業案内、公式リリースをご案内いたします。
-					</p>
-				</div>
-			</div>
-		</section>
+		<PageHero
+			size="compact"
+			imageSrc="/uploads/2026/02/DSC3504.jpg"
+			imageDecorative={true}
+			breadcrumbs={[{ label: "HOME", href: "/" }, { label: "お知らせ" }]}
+			title="お知らせ"
+			subtitle="ニコル・グループからの最新のお知らせ、各ショールームの営業案内、公式リリースをご案内いたします。"
+		/>
 
 		<!-- 2. カテゴリーフィルターバー -->
 		<section class="news-filter-section">
 			<div class="news-container">
 				<div class="news-filter-box" id="category-filters">
-					<button type="button" class="news-filter-btn is-active" data-cat="all">すべて</button>
+					<button type="button" class="news-filter-btn filter-chip is-active" data-cat="all">すべて</button>
 					{filterCategories.map((cat) => (
-						<button type="button" class="news-filter-btn" data-cat={cat}>{cat}</button>
+						<button type="button" class="news-filter-btn filter-chip" data-cat={cat}>{cat}</button>
 					))}
 				</div>
 			</div>
@@ -183,7 +154,7 @@ const jsonLd = [
 								<article class="news-item" data-cat={cat}>
 									<a href={url} class="news-item__link" target={url.startsWith("http") ? "_blank" : undefined} rel={url.startsWith("http") ? "noopener noreferrer" : undefined}>
 										<div class="news-item__meta">
-											<time datetime={String(rawDate)} class="news-item__date">{formattedDate}</time>
+											<time datetime={formattedDate ? String(rawDate) : undefined} class="news-item__date">{formattedDate}</time>
 											<span class="news-item__cat">{cat}</span>
 										</div>
 										<h2 class="news-item__title">{post.data?.title}{destLabel && <>{"\u3000"}<span class="news-item__dest">{destLabel}</span></>}</h2>
@@ -278,120 +249,6 @@ const jsonLd = [
 		box-sizing: border-box;
 	}
 
-	/* 1. ヒーローセクション（共通大判写真背景） */
-	.news-hero {
-		position: relative;
-		min-height: 380px;
-		display: flex;
-		align-items: flex-end;
-		padding: 100px 0 44px 0;
-		overflow: hidden;
-		background: #08090a;
-		border-bottom: 1px solid rgba(255, 255, 255, 0.12);
-	}
-
-	.news-hero__media {
-		position: absolute;
-		inset: 0;
-		z-index: 0;
-		overflow: hidden;
-	}
-
-	.news-hero__img {
-		width: 100%;
-		height: 100%;
-		object-fit: cover;
-		object-position: center 38%;
-		filter: brightness(0.5) contrast(1.08);
-		transform: scale(1.02);
-	}
-
-	.news-hero__overlay {
-		position: absolute;
-		inset: 0;
-		background: 
-			linear-gradient(180deg, rgba(0, 0, 0, 0.4) 0%, rgba(0, 0, 0, 0.8) 75%, #000000 100%),
-			linear-gradient(90deg, rgba(0, 0, 0, 0.92) 0%, rgba(0, 0, 0, 0.55) 55%, rgba(0, 0, 0, 0.8) 100%);
-	}
-
-	.news-hero__inner {
-		position: relative;
-		z-index: 1;
-		width: 100%;
-	}
-
-	.news-hero__content {
-		max-width: 860px;
-	}
-
-	/* パンくずリスト */
-	.news-breadcrumbs {
-		margin-bottom: 24px;
-	}
-
-	.news-breadcrumbs__list {
-		display: flex;
-		align-items: center;
-		flex-wrap: wrap;
-		gap: 8px;
-		list-style: none;
-		margin: 0;
-		padding: 0;
-		font-family: var(--font-helvetica);
-		font-size: 11px;
-		letter-spacing: 0.14em;
-	}
-
-	.news-breadcrumbs__link {
-		color: rgba(255, 255, 255, 0.5);
-		text-decoration: none;
-		transition: color 0.2s ease;
-	}
-
-	.news-breadcrumbs__link:hover {
-		color: #ffffff;
-	}
-
-	.news-breadcrumbs__sep {
-		color: rgba(255, 255, 255, 0.25);
-	}
-
-	.news-breadcrumbs__current {
-		color: rgba(255, 255, 255, 0.9);
-	}
-
-	.news-hero__title {
-		margin: 0 0 16px;
-		display: flex;
-		align-items: baseline;
-		gap: 16px;
-		flex-wrap: wrap;
-	}
-
-	.news-hero__en {
-		font-family: var(--font-helvetica);
-		font-size: clamp(32px, 4vw, 48px);
-		font-weight: 700;
-		letter-spacing: -0.01em;
-		color: #ffffff;
-		line-height: 1.1;
-	}
-
-	.news-hero__jp {
-		font-size: 16px;
-		font-weight: 500;
-		color: rgba(255, 255, 255, 0.65);
-		letter-spacing: 0.08em;
-	}
-
-	.news-hero__lead {
-		font-size: 15px;
-		color: rgba(255, 255, 255, 0.7);
-		line-height: 1.75;
-		margin: 0;
-		max-width: 800px;
-	}
-
 	/* 2. フィルターバー */
 	.news-filter-section {
 		padding: 24px 0;
@@ -404,33 +261,6 @@ const jsonLd = [
 		flex-wrap: wrap;
 		gap: 8px;
 		align-items: center;
-	}
-
-	.news-filter-btn {
-		font-family: var(--font-helvetica);
-		font-size: 12px;
-		font-weight: 500;
-		letter-spacing: 0.04em;
-		padding: 6px 14px;
-		background: transparent;
-		color: var(--nicole-secondary);
-		border: 1px solid var(--nicole-border-hover);
-		border-radius: var(--radius-action, 9999px);
-		cursor: pointer;
-		transition: all 0.2s ease;
-	}
-
-	.news-filter-btn:hover {
-		color: var(--nicole-text);
-		border-color: var(--nicole-border-hover);
-		background: var(--nicole-surface);
-	}
-
-	.news-filter-btn.is-active {
-		color: var(--nicole-background);
-		background: var(--nicole-text);
-		border-color: var(--nicole-text);
-		font-weight: 600;
 	}
 
 	/* 3. リストセクション（トップページと同一の news-row 設計） */
@@ -635,11 +465,6 @@ const jsonLd = [
 	@media (max-width: 768px) {
 		.news-container {
 			padding: 0 20px;
-		}
-
-		.news-hero {
-			padding: 80px 0 32px;
-			min-height: 280px;
 		}
 
 		.news-item__link {

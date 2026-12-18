@@ -7,7 +7,6 @@ import { DatabaseSync } from "node:sqlite";
 import fs from "node:fs";
 import path from "node:path";
 import { env } from "cloudflare:workers";
-import ConnectModeToggle from "../../components/ConnectModeToggle.astro";
 import NicoleLayout from "../../layouts/NicoleLayout.astro";
 import "../../styles/magazine-text.css";
 import { isNoticeArticle, isESGArticle } from "../../lib/magazinePolicy";
@@ -16,6 +15,7 @@ import QuickLeadModal from "../../components/QuickLeadModal.astro";
 import "../../styles/prose.css";
 import "../../styles/magazine-sidebar-tokens.css";
 import { getSiteUrl } from "../../utils/siteUrl";
+import Breadcrumbs from "../../components/Breadcrumbs.astro";
 
 const siteUrl = getSiteUrl(Astro.site);
 
@@ -1434,14 +1434,7 @@ if (Array.isArray(post.data?.content)) {
 			<div class="article-header-container">
 				{/* パンくずナビゲーション & 編集リンク */}
 				<div class="article-breadcrumb-row">
-					<nav class="article-breadcrumb" aria-label="Breadcrumb">
-						<a href="/" class="bc-link">HOME</a>
-						<span class="bc-sep">/</span>
-						<a href="/magazine/" class="bc-link">MAGAZINE</a>
-						<span class="bc-sep">/</span>
-						<span class="bc-current">{post.data.title}</span>
-					</nav>
-					<ConnectModeToggle />
+					<Breadcrumbs tone="page" items={[{ label: "HOME", href: "/" }, { label: "マガジン", href: "/magazine/" }, { label: post.data.title }]} />
 				</div>
 
 				{/* 記事タイトル（自然な文節で改行） */}
@@ -2105,7 +2098,7 @@ if (Array.isArray(post.data?.content)) {
 	.modern-article-page {
 		background-color: var(--nicole-background);
 		color: var(--magazine-text-color);
-		font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Hiragino Kaku Gothic ProN", sans-serif;
+		font-family: var(--font-body);
 		min-height: 100vh;
 	}
 
@@ -2137,39 +2130,6 @@ if (Array.isArray(post.data?.content)) {
 		padding-bottom: 14px;
 		margin-bottom: 28px;
 		border-bottom: 1px solid var(--nicole-border);
-	}
-
-	.article-breadcrumb {
-		display: flex;
-		align-items: center;
-		gap: 8px;
-		font-size: 11px;
-		font-weight: 700;
-		letter-spacing: 0.15em;
-		color: var(--magazine-text-color);
-		min-width: 0;
-	}
-
-	.bc-link {
-		color: var(--magazine-text-color);
-		text-decoration: none;
-		transition: color 0.2s ease;
-	}
-
-	.bc-link:hover {
-		color: var(--color-nicole-red, #E60012);
-	}
-
-	.bc-sep {
-		color: var(--magazine-text-muted);
-	}
-
-	.bc-current {
-		color: var(--magazine-text-body, #d4d4d8);
-		white-space: nowrap;
-		overflow: hidden;
-		text-overflow: ellipsis;
-		max-width: 480px;
 	}
 
 	/* 編集ボタン（パンくず右端） */
@@ -2205,7 +2165,7 @@ if (Array.isArray(post.data?.content)) {
 
 	/* タイトル（自然な文節改行を担保） */
 	.article-main-title {
-		font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Yu Gothic", "SF Pro Display", sans-serif;
+		font-family: var(--font-body);
 		font-size: clamp(24px, 2.8vw, 40px);
 		font-weight: 700;
 		line-height: 1.48;
@@ -2711,7 +2671,7 @@ if (Array.isArray(post.data?.content)) {
 	.sidebar-heading {
 		display: flex;
 		align-items: center;
-		font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif;
+		font-family: var(--font-body);
 		font-size: 15px;
 		font-weight: 700;
 		letter-spacing: 0.04em;
@@ -2727,7 +2687,7 @@ if (Array.isArray(post.data?.content)) {
 
 	/* 見出し横の右揃え「もっと見る →」リンク */
 	.sidebar-heading-more {
-		font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif;
+		font-family: var(--font-body);
 		font-size: 11.5px;
 		font-weight: 600;
 		color: var(--magazine-text-muted, #a1a1aa);
@@ -3672,7 +3632,7 @@ if (Array.isArray(post.data?.content)) {
 	}
 
 	.share-label {
-		font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif;
+		font-family: var(--font-body);
 		font-size: 15.5px;
 		font-weight: 700;
 		letter-spacing: 0.04em;
@@ -3728,7 +3688,7 @@ if (Array.isArray(post.data?.content)) {
 		padding: 4px 8px;
 		background: rgba(18, 18, 24, 0.96);
 		color: #ffffff;
-		font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+		font-family: var(--font-body);
 		font-size: 11px;
 		font-weight: 500;
 		letter-spacing: 0.02em;
@@ -3897,164 +3857,14 @@ if (Array.isArray(post.data?.content)) {
 		height: 14px;
 	}
 
-	/* ============================================================== */
-	/* 3. おすすめ記事セクション */
-	/* ============================================================== */
-	.recommended-stories-section {
-		padding: 80px 0 100px 0;
-		background: var(--nicole-background);
-		border-top: 1px solid var(--nicole-border);
-	}
-
-	.recommended-container {
-		width: 100%;
-		max-width: 1200px;
-		margin: 0 auto;
-		padding: 0 30px;
-	}
-
-	.recommended-header {
-		display: flex;
-		justify-content: space-between;
-		align-items: flex-end;
-		margin-bottom: 36px;
-		padding-bottom: 16px;
-		border-bottom: 1px solid var(--nicole-border);
-	}
-
-	.rec-kicker {
-		font-size: 10.5px;
-		font-weight: 800;
-		letter-spacing: 0.22em;
-		color: var(--color-nicole-red, #E60012);
-		display: block;
-		margin-bottom: 4px;
-	}
-
-	.rec-title {
-		font-size: 24px;
-		font-weight: 700;
-		color: var(--magazine-text-color);
-		margin: 0;
-	}
-
-	.rec-all-link {
-		font-size: 12.5px;
-		color: var(--magazine-text-color);
-		text-decoration: none;
-		transition: color 0.2s ease;
-	}
-
-	.rec-all-link:hover {
-		color: var(--color-nicole-red, #E60012);
-	}
-
-	.recommended-grid {
-		display: grid;
-		grid-template-columns: repeat(3, 1fr);
-		gap: 24px;
-	}
-
-	.rec-card {
-		background: var(--nicole-surface);
-		border: 1px solid var(--nicole-border);
-		border-radius: var(--radius-card, 4px);
-		overflow: hidden;
-		transition: transform 0.35s ease, border-color 0.35s ease;
-	}
-
-	.rec-card:hover {
-		transform: translateY(-5px);
-		border-color: var(--nicole-border-hover);
-	}
-
-	.rec-card-link {
-		display: flex;
-		flex-direction: column;
-		height: 100%;
-		text-decoration: none;
-		color: inherit;
-	}
-
-	.rec-card-media {
-		position: relative;
-		height: 190px;
-		background: #000;
-		overflow: hidden;
-	}
-
-	.rec-card-media img {
-		width: 100%;
-		height: 100%;
-		object-fit: cover;
-		transition: transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
-	}
-
-	.rec-card:hover .rec-card-media img {
-		transform: scale(1.05);
-	}
-
-	.rec-card-brand {
-		position: absolute;
-		top: 12px;
-		left: 12px;
-		padding: 3px 9px;
-		background: rgba(0, 0, 0, 0.85);
-		border: 1px solid rgba(255, 255, 255, 0.2);
-		border-radius: var(--radius-meta, 0);
-		font-size: 10px;
-		font-weight: 700;
-		color: #ffffff;
-		backdrop-filter: blur(6px);
-	}
-
-	.rec-card-body {
-		padding: 20px;
-		display: flex;
-		flex-direction: column;
-		flex-grow: 1;
-	}
-
-	.rec-card-meta {
-		display: flex;
-		align-items: center;
-		gap: 6px;
-		font-size: 11px;
-		color: var(--color-nicole-red, #E60012);
-		font-weight: 600;
-		margin-bottom: 8px;
-	}
-
 	.rec-meta-sep {
 		opacity: 0.4;
 		color: var(--magazine-text-color);
 	}
 
-	.rec-card-title {
-		font-size: 14.5px;
-		font-weight: 600;
-		line-height: 1.45;
-		color: var(--magazine-text-color);
-		margin: 0;
-		display: -webkit-box;
-		-webkit-line-clamp: 2;
-		-webkit-box-orient: vertical;
-		overflow: hidden;
-		transition: color 0.25s ease;
-	}
-
-	.rec-card:hover .rec-card-title {
-		color: var(--color-nicole-red, #E60012);
-	}
-
 	/* ============================================================== */
 	/* レスポンシブ対応 */
 	/* ============================================================== */
-	@media (max-width: 992px) {
-		.recommended-grid {
-			grid-template-columns: 1fr;
-		}
-	}
 
 	@media (max-width: 768px) {
 		.article-header-container,
@@ -4073,10 +3883,6 @@ if (Array.isArray(post.data?.content)) {
 
 		.article-breadcrumb-row {
 			gap: 10px;
-		}
-
-		.bc-current {
-			max-width: 170px;
 		}
 
 		.article-content-wrapper {
@@ -4200,7 +4006,6 @@ if (Array.isArray(post.data?.content)) {
 	.monotone-spec-table .highlight-row {
 		background: var(--nicole-surface);
 	}
-
 
 	/* Monotone Luxury Table Styling - 均等な線幅・全列が収まる最適パディング ＆ 白背景完全撤廃 */
 	:global(.emdash-table-wrapper),

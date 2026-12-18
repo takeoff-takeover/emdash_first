@@ -24,6 +24,8 @@ export interface Props {
 	subnav?: SubnavItem[];
 	subnavAriaLabel?: string;
 	containerClass?: string;
+	/** compact: 一覧ページ用。高さを抑え、下の一覧を早く見せる */
+	size?: "default" | "compact";
 	class?: string;
 }
 
@@ -41,6 +43,7 @@ const {
 	subnav = [],
 	subnavAriaLabel = "ページ内目次",
 	containerClass = "corp-container",
+	size = "default",
 	class: className = "",
 } = Astro.props;
 
@@ -48,7 +51,7 @@ const hasTitleSlot = Astro.slots.has("title");
 const hasSubtitleSlot = Astro.slots.has("subtitle");
 ---
 
-<header class:list={["corp-hero nc-page-hero", className]}>
+<header class:list={["corp-hero nc-page-hero", size === "compact" && "nc-page-hero--compact", className]}>
 	<div class="corp-hero__media" aria-hidden={imageDecorative ? "true" : undefined}>
 		<img
 			src={imageSrc}
@@ -116,6 +119,26 @@ const hasSubtitleSlot = Astro.slots.has("subtitle");
 		.nc-page-hero {
 			min-height: 440px;
 			padding: 100px 0 40px 0;
+		}
+	}
+
+	.nc-page-hero.nc-page-hero--compact {
+		min-height: 400px;
+		padding: 110px 0 44px 0;
+	}
+
+	.nc-page-hero.nc-page-hero--compact .corp-hero__title {
+		font-size: clamp(28px, 3.6vw, 44px);
+	}
+
+	.nc-page-hero.nc-page-hero--compact .corp-hero__subtitle {
+		margin-bottom: 0;
+	}
+
+	@media (max-width: 768px) {
+		.nc-page-hero.nc-page-hero--compact {
+			min-height: 340px;
+			padding: 96px 0 32px 0;
 		}
 	}
 

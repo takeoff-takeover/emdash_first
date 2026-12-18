@@ -5,11 +5,11 @@ import { getEmDashCollection, getTermsForEntries } from "emdash";
 import { env } from "cloudflare:workers";
 import { DatabaseSync } from "node:sqlite";
 import fs from "node:fs";
-import ConnectModeToggle from "../../components/ConnectModeToggle.astro";
 import NicoleLayout from "../../layouts/NicoleLayout.astro";
 import "../../styles/magazine-text.css";
 import { isNoticeArticle, isESGArticle } from "../../lib/magazinePolicy";
 import { getSiteUrl } from "../../utils/siteUrl";
+import { resolveMediaUrl, resolveArticleCategory } from "../../utils/contentHelpers";
 
 const siteUrl = getSiteUrl(Astro.site);
 
@@ -74,8 +74,6 @@ try {
 	// DB取得エラー時はフォールバック
 }
 
-
-
 // 本文からリード文（2〜3行の冒頭テキスト）を自動抽出するヘルパー
 function extractLead(p: any): string {
 	const rawExcerpt = p.data?.excerpt ? p.data.excerpt.trim().replace(/\[&hellip;\]/g, '…').replace(/&hellip;/g, '…') : '';
@@ -96,76 +94,6 @@ function extractLead(p: any): string {
 	}
 	return rawExcerpt || "";
 }
-
-// アイキャッチ画像のURL解決ヘルパー（EmDash R2ストレージ key, オブジェクト, JSON文字列, 外部URLのすべてに対応）
-function resolveMediaUrl(img: unknown, fallback: string = ""): string {
-	if (!img) return fallback;
-	let target: any = img;
-	if (typeof target === "string") {
-		const trimmed = target.trim();
-		if (trimmed.startsWith("{") && trimmed.endsWith("}")) {
-			try {
-				target = JSON.parse(trimmed);
-			} catch {
-				return trimmed;
-			}
-		} else {
-			return trimmed || fallback;
-		}
-	}
-	if (typeof target === "object" && target !== null) {
-		if (typeof target.src === "string" && target.src.trim()) {
-			return target.src.trim();
-		}
-		const storageKey = target.meta?.storageKey || target.storageKey || target.id;
-		if (storageKey) {
-			return `/_emdash/api/media/file/${storageKey}`;
-		}
-	}
-	return fallback;
-}
-
-// 記事カテゴリー判定ヘルパー (Cars / People / ESG / Buyer's Guide)
-function determineArticleCategory(p: any): string {
-	const slug = (p.slug || p.id || "").toLowerCase();
-	const title = (p.title || p.data?.title || "").toLowerCase();
-	const topic = (p.topic || "").toLowerCase();
-
-	// Campaign 判定
-	if (slug.includes("campaign") || slug.includes("fair") || slug.includes("debut") || title.includes("フェア") || title.includes("キャンペーン")) {
-		return "Campaign";
-	}
-
-	// Buyer's Guide 判定
-	if (slug.includes("guide") || slug.includes("buyer") || title.includes("ガイド") || title.includes("選び方") || title.includes("購入") || topic === "guide") {
-		return "Buyer's Guide";
-	}
-
-	// ESG 判定
-	const esgKeywords = [
-		"tamagawa", "cleanup", "japanesenight", "inspire_hub", "traffic-safety",
-		"food-for-community", "sustainable", "emergency", "kids-mechanic", "haruhinofes",
-		"norimonofes", "sdgs", "summerconference", "esg", "美化活動", "クリーンアップ", "交通安全", "防災", "寄付"
-	];
-	if (esgKeywords.some(kw => slug.includes(kw) || title.includes(kw)) || topic.includes("esg") || topic.includes("sdgs")) {
-		return "ESG";
-	}
-
-	// People 判定
-	const peopleKeywords = [
-		"people", "interview", "staff", "mechanic", "craft", "職人", "社員", "インタビュー",
-		"ストーリー", "story", "マイスター", "junior_high", "work-experience", "international-employee",
-		"fire-department", "mochitsuki", "餅つき", "交流会", "感謝状", "職場体験", "alpina-heritage", "rolls-royce-bespoke"
-	];
-	if (peopleKeywords.some(kw => slug.includes(kw) || title.includes(kw)) || topic === "people") {
-		return "People";
-	}
-
-	// デフォルトは Cars
-	return "Cars";
-}
-
-
 
 // CMS記事がある場合は統合
 // magazineコレクションおよびpostsコレクションの記事を統合
@@ -193,10 +121,7 @@ const cmsArticles = allCmsEntries.map((p: any) => {
 	);
 	const entryDbId = p.data?.id || p.id;
 	const assignedCategories = (categoryTermsByEntry.get(entryDbId) || []).map((term: any) => term.label).filter(Boolean);
-	const inferredCat = determineArticleCategory(p);
-	const cat = isESGArticle(p) ? "ESG" : (inferredCat === "Campaign")
-		? "Campaign"
-		: (assignedCategories.length > 0 ? assignedCategories[0] : inferredCat);
+	const cat = resolveArticleCategory(p, assignedCategories);
 
 	const s = (p.id || "").toLowerCase();
 	const t = (p.data.title || "").toLowerCase();
@@ -218,7 +143,7 @@ const cmsArticles = allCmsEntries.map((p: any) => {
 	else if (t.includes("alpina") || s.includes("alpina") || t.includes("アルピナ")) b = "ALPINA";
 	else if (p.data.related_location) b = "BMW";
 
-	const articleUrl = (s.includes("mini-new-generation-debut-fair") || cat === "Campaign")
+	const articleUrl = cat === "Campaign"
 		? `/campaigns/${p.id}`
 		: `/magazine/${p.id}/`;
 
@@ -354,8 +279,6 @@ const magazineJsonLd = [
 				<div class="magazine-hero__side-vignette"></div>
 			</div>
 
-
-
 			<!-- 表紙コンテンツ -->
 			<div class="magazine-hero__content">
 				<div class="mag-container magazine-hero__container">
@@ -412,7 +335,6 @@ const magazineJsonLd = [
 		<section class="toc-section latest-carousel-section" id="table-of-contents">
 			<div class="mag-container">
 				<div class="toc-header">
-					<div class="connect-mode-row"><ConnectModeToggle /></div>
 					<h2 class="toc-heading">LATEST STORIES</h2>
 					<p class="toc-sub">ニコル・グループが厳選した最新の特集ストーリーをお届けします。</p>
 				</div>
@@ -520,7 +442,7 @@ const magazineJsonLd = [
 
 				<div class="popular-grid">
 					{popularArticles.map((story, index) => (
-						<article class="popular-card">
+						<article class="popular-card card-lift">
 							<a href={story.url} class="popular-card__link">
 								<div class="popular-card__media">
 									<img src={story.image} alt={story.title} loading="lazy" class="popular-card__img" onerror="this.onerror=null;this.src='/images/placeholder-replace.jpg';" />
@@ -571,7 +493,7 @@ const magazineJsonLd = [
 								{brandsList.map((b) => (
 									<button 
 										type="button" 
-										class={`filter-pill ${b === 'ALL' ? 'is-active' : ''}`} 
+										class={`filter-pill filter-chip ${b === 'ALL' ? 'is-active' : ''}`}
 										data-filter-type="brand" 
 										data-value={b}
 									>
@@ -589,7 +511,7 @@ const magazineJsonLd = [
 									{topicsList.map((t) => (
 										<button 
 											type="button" 
-											class={`filter-pill ${t === 'ALL' ? 'is-active' : ''}`} 
+											class={`filter-pill filter-chip ${t === 'ALL' ? 'is-active' : ''}`}
 											data-filter-type="topic" 
 											data-value={t}
 										>
@@ -623,7 +545,7 @@ const magazineJsonLd = [
 
 						return (
 							<article 
-								class={`article-item motion-reveal--scale ${featuredClass}`} 
+								class={`article-item card-lift motion-reveal--scale ${featuredClass}`}
 								data-id={art.id}
 								data-is-top3={featuredArticleIds.has(art.id) ? "true" : "false"}
 								data-brand={art.brand} 
@@ -665,9 +587,9 @@ const magazineJsonLd = [
 
 				<!-- 「もっと見る」ボタン（初期9件、クリックで古い記事を順次展開） -->
 				<div class="all-articles-more-wrap" id="articles-more-wrap" style="display: none;">
-					<button type="button" id="btn-articles-load-more" class="btn-articles-load-more">
-						<span class="btn-articles-load-more__text">もっと見る</span>
-						<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="btn-articles-load-more__icon"><path d="M6 9l6 6 6-6"/></svg>
+					<button type="button" id="btn-articles-load-more" class="btn-load-more">
+						<span class="btn-load-more__text">もっと見る</span>
+						<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="btn-load-more__icon"><path d="M6 9l6 6 6-6"/></svg>
 					</button>
 				</div>
 
@@ -705,7 +627,7 @@ const magazineJsonLd = [
 				<!-- 4カラム・コンパクトカードグリッド（初期4件、もっと見るで展開） -->
 				<div class="esg-cards-grid" id="esg-cards-grid">
 					{esgArticles.map((art, index) => (
-						<article class={`esg-card ${index >= 4 ? 'is-collapsed' : ''}`} data-esg-index={index}>
+						<article class={`esg-card card-lift ${index >= 4 ? 'is-collapsed' : ''}`} data-esg-index={index}>
 							<a href={art.url} class="esg-card__link">
 								<div class="esg-card__media">
 									<img src={art.image} alt={art.title} loading="lazy" class="esg-card__img" onerror="this.onerror=null;this.src='/images/placeholder-replace.jpg';" />
@@ -729,9 +651,9 @@ const magazineJsonLd = [
 
 				{esgArticles.length > 4 && (
 					<div class="esg-more-wrap" id="esg-more-wrap">
-						<button type="button" id="btn-toggle-esg-more" class="btn-esg-more" data-total={esgArticles.length}>
-							<span class="btn-esg-more__text">もっと見る（残り{esgArticles.length - 4}件）</span>
-							<svg class="btn-esg-more__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+						<button type="button" id="btn-toggle-esg-more" class="btn-load-more" data-total={esgArticles.length}>
+							<span class="btn-load-more__text">もっと見る（残り{esgArticles.length - 4}件）</span>
+							<svg class="btn-load-more__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
 						</button>
 					</div>
 				)}
@@ -897,7 +819,7 @@ const magazineJsonLd = [
 				if (visibleCount < totalCount) {
 					moreWrap.style.display = 'flex';
 					const remaining = totalCount - visibleCount;
-					const btnText = loadMoreBtn.querySelector('.btn-articles-load-more__text');
+					const btnText = loadMoreBtn.querySelector('.btn-load-more__text');
 					if (btnText) {
 						btnText.textContent = `もっと見る（残り${remaining}件）`;
 					}
@@ -1027,7 +949,7 @@ const magazineJsonLd = [
 			const ESG_STEP = 4;
 			let visibleEsgCount = ESG_INITIAL;
 			const totalEsgCount = esgCards.length;
-			const btnText = toggleEsgBtn.querySelector('.btn-esg-more__text');
+			const btnText = toggleEsgBtn.querySelector('.btn-load-more__text');
 
 			function updateEsgDisplay() {
 				esgCards.forEach((card, idx) => {
@@ -1456,7 +1378,6 @@ const magazineJsonLd = [
 		);
 	}
 
-
 	/* 表紙コンテンツ */
 	.magazine-hero__content {
 		position: relative;
@@ -1730,7 +1651,7 @@ const magazineJsonLd = [
 	}
 
 	.toc-heading {
-		font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif;
+		font-family: var(--font-body);
 		font-size: clamp(32px, 3.4vw, 42px);
 		font-weight: 700;
 		letter-spacing: -0.01em;
@@ -2296,10 +2217,6 @@ const magazineJsonLd = [
 	.esg-card {
 		opacity: 0;
 		transform: translateY(24px) scale(0.985);
-		transition: opacity 0.75s cubic-bezier(0.16, 1, 0.3, 1), 
-		            transform 0.75s cubic-bezier(0.16, 1, 0.3, 1), 
-		            border-color 0.35s ease, 
-		            box-shadow 0.35s ease;
 		will-change: opacity, transform;
 	}
 
@@ -2353,18 +2270,6 @@ const magazineJsonLd = [
 		transition-delay: 0s !important;
 	}
 
-	.popular-card.is-revealed:hover {
-		transform: translateY(-4px) scale(1);
-	}
-
-	.article-item.is-revealed:hover {
-		transform: translateY(-5px) scale(1);
-	}
-
-	.esg-card.is-revealed:hover {
-		transform: translateY(-5px) scale(1);
-	}
-
 	@media (prefers-reduced-motion: reduce) {
 		.popular-card,
 		.article-item,
@@ -2392,7 +2297,7 @@ const magazineJsonLd = [
 	}
 
 	.popular-heading {
-		font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif;
+		font-family: var(--font-body);
 		font-size: clamp(26px, 2.8vw, 34px);
 		font-weight: 700;
 		letter-spacing: -0.01em;
@@ -2421,11 +2326,6 @@ const magazineJsonLd = [
 		box-shadow: none;
 	}
 
-	.popular-card:hover {
-		border-color: var(--nicole-border);
-		box-shadow: var(--shadow-hover);
-	}
-
 	.popular-card__link {
 		display: flex;
 		flex-direction: column;
@@ -2436,7 +2336,7 @@ const magazineJsonLd = [
 
 	.popular-card__media {
 		position: relative;
-		height: 140px;
+		aspect-ratio: 16 / 10;
 		overflow: hidden;
 		background: #000000;
 	}
@@ -2445,11 +2345,6 @@ const magazineJsonLd = [
 		width: 100%;
 		height: 100%;
 		object-fit: cover;
-		transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
-	}
-
-	.popular-card:hover .popular-card__img {
-		transform: scale(1.05);
 	}
 
 	.popular-card__overlay {
@@ -2532,10 +2427,6 @@ const magazineJsonLd = [
 		transition: color 0.3s ease;
 	}
 
-	.popular-card:hover .popular-card__title {
-		color: var(--magazine-text-title) !important;
-	}
-
 	@media (max-width: 1024px) {
 		.popular-grid {
 			grid-template-columns: repeat(3, 1fr);
@@ -2607,7 +2498,7 @@ const magazineJsonLd = [
 	.filter-group__label {
 		display: inline-flex;
 		align-items: center;
-		font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Hiragino Kaku Gothic ProN", sans-serif;
+		font-family: var(--font-body);
 		font-size: 12px;
 		font-weight: 700;
 		letter-spacing: 0.08em;
@@ -2624,40 +2515,6 @@ const magazineJsonLd = [
 		align-items: center;
 		gap: 6px;
 		flex-wrap: nowrap;
-	}
-
-	.filter-pill {
-		background: var(--nicole-surface);
-		border: 1px solid var(--mag-color-border);
-		box-shadow: none;
-		color: var(--mag-color-lead);
-		padding: 5px 13px;
-		border-radius: var(--radius-action, 9999px);
-		font-size: 11.5px;
-		font-weight: 600;
-		letter-spacing: 0.04em;
-		cursor: pointer;
-		white-space: nowrap;
-		transition: all 0.25s ease;
-	}
-
-	.filter-pill:hover {
-		background: var(--nicole-fill);
-		color: var(--mag-color-heading);
-		border-color: var(--nicole-border-hover);
-	}
-
-	.filter-pill:focus-visible {
-		outline: 2px solid currentColor;
-		outline-offset: -3px;
-	}
-
-	/* ブランドを選択するボタン：今押されている（アクティブ）ボタンは赤地に白文字 */
-	.filter-pill.is-active {
-		background: var(--color-accent-red);
-		border-color: var(--color-accent-red);
-		color: #ffffff;
-		font-weight: 700;
 	}
 
 	.filter-controls-right {
@@ -2729,7 +2586,7 @@ const magazineJsonLd = [
 	}
 
 	.section-num {
-		font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif;
+		font-family: var(--font-body);
 		font-size: 11px;
 		font-weight: 700;
 		color: var(--mag-color-meta);
@@ -2739,7 +2596,7 @@ const magazineJsonLd = [
 	}
 
 	.section-heading {
-		font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif;
+		font-family: var(--font-body);
 		font-size: clamp(32px, 3.4vw, 42px);
 		font-weight: 700;
 		color: var(--mag-color-heading) !important;
@@ -2774,10 +2631,6 @@ const magazineJsonLd = [
 		height: 100%;
 	}
 
-	.article-item:hover {
-		border-color: var(--nicole-border-hover);
-	}
-
 	.article-item__link {
 		display: flex;
 		flex-direction: column;
@@ -2788,7 +2641,7 @@ const magazineJsonLd = [
 
 	.article-item__media {
 		position: relative;
-		height: 220px;
+		aspect-ratio: 16 / 10;
 		overflow: hidden;
 		background: #000;
 	}
@@ -2797,11 +2650,6 @@ const magazineJsonLd = [
 		width: 100%;
 		height: 100%;
 		object-fit: cover;
-		transition: transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
-	}
-
-	.article-item:hover .article-item__img {
-		transform: scale(1.05);
 	}
 
 	.article-item__overlay {
@@ -2866,11 +2714,6 @@ const magazineJsonLd = [
 		overflow: hidden;
 		min-height: 2.9em;
 		transition: color 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-	}
-
-	.article-item:hover .article-item__title {
-		text-decoration: underline;
-		text-underline-offset: 0.18em;
 	}
 
 	.article-item__lead {
@@ -2954,6 +2797,7 @@ const magazineJsonLd = [
 		}
 
 		.article-item.is-featured-lead .article-item__media {
+			aspect-ratio: auto;
 			height: 100%;
 			min-height: 280px;
 		}
@@ -2968,6 +2812,7 @@ const magazineJsonLd = [
 
 		.article-item.is-featured-reverse .article-item__media {
 			order: 2;
+			aspect-ratio: auto;
 			height: 100%;
 			min-height: 280px;
 		}
@@ -3081,38 +2926,6 @@ const magazineJsonLd = [
 		margin-top: 48px;
 		padding-top: 36px;
 		border-top: 1px solid var(--nicole-border);
-	}
-
-	.btn-articles-load-more {
-		display: inline-flex;
-		align-items: center;
-		gap: 10px;
-		font-size: 13.5px;
-		font-weight: 600;
-		color: var(--magazine-text-color);
-		background: var(--nicole-surface);
-		border: 1px solid var(--nicole-border);
-		border-radius: 9999px;
-		padding: 12px 34px;
-		cursor: pointer;
-		transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
-		user-select: none;
-	}
-
-	.btn-articles-load-more:hover {
-		background: var(--nicole-fill);
-		border-color: var(--nicole-border-hover);
-		transform: translateY(-2px);
-	}
-
-	.btn-articles-load-more__icon {
-		width: 15px;
-		height: 15px;
-		transition: transform 0.2s ease;
-	}
-
-	.btn-articles-load-more:hover .btn-articles-load-more__icon {
-		transform: translateY(2px);
 	}
 
 	/* 検索該当なし状態 */
@@ -3324,12 +3137,6 @@ const magazineJsonLd = [
 			display: none;
 		}
 
-		.filter-pill {
-			flex-shrink: 0;
-			padding: 5px 12px;
-			font-size: 11px;
-		}
-
 		.filter-controls-right {
 			flex-direction: column;
 			align-items: stretch;
@@ -3408,8 +3215,6 @@ const magazineJsonLd = [
 			box-sizing: border-box;
 		}
 
-
-
 		.esg-cards-grid {
 			grid-template-columns: repeat(2, 1fr);
 			gap: 12px;
@@ -3460,7 +3265,7 @@ const magazineJsonLd = [
 	}
 
 	.esg-section__heading {
-		font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif;
+		font-family: var(--font-body);
 		font-size: clamp(30px, 3.2vw, 40px);
 		font-weight: 700;
 		letter-spacing: -0.01em;
@@ -3548,11 +3353,6 @@ const magazineJsonLd = [
 		display: none;
 	}
 
-	.esg-card:hover {
-		border-color: var(--nicole-border);
-		box-shadow: var(--shadow-hover);
-	}
-
 	.esg-card__link {
 		display: flex;
 		flex-direction: column;
@@ -3564,7 +3364,7 @@ const magazineJsonLd = [
 	.esg-card__media {
 		position: relative;
 		width: 100%;
-		aspect-ratio: 16 / 9;
+		aspect-ratio: 16 / 10;
 		overflow: hidden;
 		background: #000000;
 	}
@@ -3573,11 +3373,6 @@ const magazineJsonLd = [
 		width: 100%;
 		height: 100%;
 		object-fit: cover;
-		transition: transform 0.4s ease;
-	}
-
-	.esg-card:hover .esg-card__img {
-		transform: scale(1.04);
 	}
 
 	.esg-card__badge {
@@ -3650,45 +3445,11 @@ const magazineJsonLd = [
 		transition: color 0.2s ease;
 	}
 
-	.esg-card:hover .esg-card__title {
-		color: var(--magazine-text-title) !important;
-	}
-
 	/* もっと見るボタン */
 	.esg-more-wrap {
 		display: flex;
 		justify-content: center;
 		margin-top: 36px;
-	}
-
-	.btn-esg-more {
-		display: inline-flex;
-		align-items: center;
-		gap: 8px;
-		font-size: 13px;
-		font-weight: 700;
-		color: var(--magazine-text-title) !important;
-		background: var(--nicole-surface);
-		border: 1px solid var(--nicole-border);
-		border-radius: 9999px;
-		padding: 11px 28px;
-		cursor: pointer;
-		box-shadow: none;
-		transition: all 0.25s ease;
-	}
-
-	.btn-esg-more:hover {
-		background: var(--nicole-fill);
-		border-color: var(--nicole-border-hover);
-		transform: translateY(-2px);
-		box-shadow: none;
-	}
-
-	.btn-esg-more__icon {
-		width: 14px;
-		height: 14px;
-		transition: transform 0.25s ease;
-		stroke: currentColor;
 	}
 
 	@media (max-width: 1024px) {

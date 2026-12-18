@@ -9,6 +9,8 @@ import { protectPhrases, formatLocationNameHtml } from "../utils/locationHelper"
 import { getGooglePlaceReviews } from "../utils/google-places";
 import { getSiteUrl } from "../utils/siteUrl";
 import { env } from "cloudflare:workers";
+import { resolveBlockImage } from "../utils/contentHelpers";
+import PageHero from "../components/PageHero.astro";
 
 const siteUrl = getSiteUrl(Astro.site);
 
@@ -18,16 +20,6 @@ const googleApiKey = (typeof env !== "undefined" && (env as any)?.GOOGLE_PLACES_
 	|| (typeof env !== "undefined" && (env as any)?.GOOGLE_MAPS_API_KEY)
 	|| (typeof process !== "undefined" && process.env?.GOOGLE_MAPS_API_KEY)
 	|| (import.meta.env?.GOOGLE_MAPS_API_KEY);
-
-// 管理画面の画像フィールドは {src, alt} 形式で保存されるため、文字列パスと両方に対応
-const imgSrc = (v: any): string => {
-	if (!v) return "";
-	if (typeof v === "object") return v.src || "";
-	if (typeof v === "string" && v.trim().startsWith("{")) {
-		try { return JSON.parse(v).src || ""; } catch { return ""; }
-	}
-	return v;
-};
 
 // 1. EmDash 公式APIから全拠点データを直接取得（一本化）
 let emdashEntries: any[] = [];
@@ -107,7 +99,7 @@ const rawLocationsDataNested = await Promise.all(emdashEntries.map(async (entry)
 				postal: row.postal || "",
 				address: addr,
 				tel: row.sales_tel || row.tel || "",
-				image: imgSrc(row.featured_image) || "",
+				image: resolveBlockImage(row.featured_image) || "",
 				lat: lat || 35.6025,
 				lng: lng || 139.4975,
 				detailUrl: '/location/nicole-bmw-shinyurigaoka',
@@ -125,7 +117,7 @@ const rawLocationsDataNested = await Promise.all(emdashEntries.map(async (entry)
 				postal: row.postal || "",
 				address: addr,
 				tel: row.used_tel || row.tel || "",
-				image: imgSrc(row.featured_image) || "",
+				image: resolveBlockImage(row.featured_image) || "",
 				lat: lat || 35.6025,
 				lng: lng || 139.4975,
 				detailUrl: '/location/nicole-bmw-shinyurigaoka', // 詳細は共通の総合ページへ！
@@ -153,7 +145,7 @@ const rawLocationsDataNested = await Promise.all(emdashEntries.map(async (entry)
 				postal: row.postal || "",
 				address: addr,
 				tel: row.sales_tel || row.tel || "",
-				image: imgSrc(row.featured_image) || "",
+				image: resolveBlockImage(row.featured_image) || "",
 				lat: lat || 35.6025,
 				lng: lng || 139.4975,
 				detailUrl: '/location/mini-shinyurigaoka',
@@ -171,7 +163,7 @@ const rawLocationsDataNested = await Promise.all(emdashEntries.map(async (entry)
 				postal: row.postal || "",
 				address: addr,
 				tel: row.used_tel || row.tel || "",
-				image: imgSrc(row.featured_image) || "",
+				image: resolveBlockImage(row.featured_image) || "",
 				lat: lat || 35.6025,
 				lng: lng || 139.4975,
 				detailUrl: '/location/mini-shinyurigaoka', // 詳細は共通の総合ページへ！
@@ -188,8 +180,8 @@ const rawLocationsDataNested = await Promise.all(emdashEntries.map(async (entry)
 		const serviceServices = servicesList.filter((s: string) => s.includes('サービス') || s.includes('点検') || s.includes('車検'));
 		const usedName = protectPhrases(row.used_subtitle || 'Nicole Competizione プレオウンド ショールーム');
 		const serviceName = protectPhrases(row.service_subtitle || 'Nicole Competizione サービスセンター');
-		const featuredSrc = imgSrc(row.featured_image) || "";
-		const serviceImgSrc = imgSrc(row.gallery_image_2) || featuredSrc;
+		const featuredSrc = resolveBlockImage(row.featured_image) || "";
+		const serviceImgSrc = resolveBlockImage(row.gallery_image_2) || featuredSrc;
 		return [
 			{
 				id: 'nicole-competizione-pre-owned',
@@ -240,7 +232,7 @@ const rawLocationsDataNested = await Promise.all(emdashEntries.map(async (entry)
 		postal: row.postal || "",
 		address: addr,
 		tel: row.tel || row.sales_tel || "",
-		image: imgSrc(row.featured_image) || "/uploads/2026/01/Nicole-BMW-本社.jpg",
+		image: resolveBlockImage(row.featured_image) || "/uploads/2026/01/Nicole-BMW-本社.jpg",
 		lat: lat || 35.54589,
 		lng: lng || 139.69708,
 		detailUrl: row.slug === 'nicole-competizione-service-centre'
@@ -487,39 +479,18 @@ const locationsJsonLd = [
 
 	<main class="locs-page">
 		<!-- 1. Hero Showcase -->
-		<section class="locs-hero">
-			<div class="locs-hero__media">
-				<img 
-					src="/uploads/2026/01/Nicole-BMW-本社.jpg" 
-					alt="Nicole Group Network" 
-					class="locs-hero__img" 
-					loading="eager"
-				/>
-				<div class="locs-hero__overlay"></div>
-			</div>
-			<div class="locs-container locs-hero__inner">
-				<!-- パンくずナビ -->
-				<nav class="locs-breadcrumbs" aria-label="Breadcrumb">
-					<ol class="locs-breadcrumbs__list">
-						<li><a href="/">HOME</a></li>
-						<li class="locs-breadcrumbs__sep">/</li>
-						<li><a href="/corporate">CORPORATE</a></li>
-						<li class="locs-breadcrumbs__sep">/</li>
-						<li aria-current="page">LOCATIONS</li>
-					</ol>
-				</nav>
-
-				<div class="locs-hero__content">
-					<h1 class="locs-hero__title">
-						<span class="heading-phrase">卓越したサービスをお届けする、</span><br />
-						<span class="heading-phrase">拠点ネットワーク。</span>
-					</h1>
-					<p class="locs-hero__lead">
-						東京都内および神奈川県の主要ロケーションに展開する正規ディーラーショールーム、認定中古車センター、最高峰のサービスファクトリー。
-					</p>
-				</div>
-			</div>
-		</section>
+		<PageHero
+			size="compact"
+			imageSrc="/uploads/2026/01/Nicole-BMW-本社.jpg"
+			imageDecorative={true}
+			breadcrumbs={[{ label: "HOME", href: "/" }, { label: "会社概要", href: "/corporate" }, { label: "拠点一覧" }]}
+			subtitle="東京都内および神奈川県の主要ロケーションに展開する正規ディーラーショールーム、認定中古車センター、最高峰のサービスファクトリー。"
+		>
+			<Fragment slot="title">
+				<span class="heading-phrase">卓越したサービスをお届けする、</span><br />
+				<span class="heading-phrase">拠点ネットワーク。</span>
+			</Fragment>
+		</PageHero>
 
 		<!-- 2. 【最上部】インタラクティブ・ネットワークマップ -->
 		<section class="locs-map-section">
@@ -559,12 +530,12 @@ const locationsJsonLd = [
 					<div class="filter-row filter-row--brand">
 						<span class="filter-label">ブランド</span>
 						<div class="locs-filter-group" id="brand-filters">
-							<button type="button" class="locs-filter-btn is-active" data-filter="all">すべて</button>
-							<button type="button" class="locs-filter-btn" data-filter="BMW">BMW</button>
-							<button type="button" class="locs-filter-btn" data-filter="MINI">MINI</button>
-							<button type="button" class="locs-filter-btn" data-filter="Rolls-Royce">Rolls-Royce</button>
-							<button type="button" class="locs-filter-btn" data-filter="Ferrari">Ferrari</button>
-							<button type="button" class="locs-filter-btn" data-filter="ALPINA">ALPINA / Nicole</button>
+							<button type="button" class="locs-filter-btn filter-chip is-active" data-filter="all">すべて</button>
+							<button type="button" class="locs-filter-btn filter-chip" data-filter="BMW">BMW</button>
+							<button type="button" class="locs-filter-btn filter-chip" data-filter="MINI">MINI</button>
+							<button type="button" class="locs-filter-btn filter-chip" data-filter="Rolls-Royce">Rolls-Royce</button>
+							<button type="button" class="locs-filter-btn filter-chip" data-filter="Ferrari">Ferrari</button>
+							<button type="button" class="locs-filter-btn filter-chip" data-filter="ALPINA">ALPINA / Nicole</button>
 						</div>
 					</div>
 
@@ -574,10 +545,10 @@ const locationsJsonLd = [
 					<div class="filter-row filter-row--service">
 						<span class="filter-label">サービス</span>
 						<div class="locs-filter-group" id="service-filters">
-							<button type="button" class="locs-pill-btn is-active" data-service="all">すべて</button>
-							<button type="button" class="locs-pill-btn" data-service="sales">新車販売</button>
-							<button type="button" class="locs-pill-btn" data-service="used">中古車販売</button>
-							<button type="button" class="locs-pill-btn" data-service="service">サービス整備</button>
+							<button type="button" class="locs-pill-btn filter-chip is-active" data-service="all">すべて</button>
+							<button type="button" class="locs-pill-btn filter-chip" data-service="sales">新車販売</button>
+							<button type="button" class="locs-pill-btn filter-chip" data-service="used">中古車販売</button>
+							<button type="button" class="locs-pill-btn filter-chip" data-service="service">サービス整備</button>
 						</div>
 					</div>
 				</div>
@@ -1543,95 +1514,7 @@ const locationsJsonLd = [
 	}
 	@media (max-width: 480px) {
 		.locs-container { padding: 0 16px; }
-	}
-
-	/* Breadcrumbs */
-	.locs-breadcrumbs {
-		padding: 24px 0;
-	}
-	.locs-breadcrumbs__list {
-		display: flex;
-		align-items: center;
-		gap: 8px;
-		list-style: none;
-		margin: 0;
-		padding: 0;
-		font-size: 11px;
-		font-weight: 500;
-		letter-spacing: 0.1em;
-		color: rgba(255, 255, 255, 0.4);
-	}
-	.locs-breadcrumbs__list a {
-		color: rgba(255, 255, 255, 0.6);
-		text-decoration: none;
-		transition: color 0.2s ease;
-	}
-	.locs-breadcrumbs__list a:hover {
-		color: #ffffff;
-	}
-	.locs-breadcrumbs__sep {
-		opacity: 0.3;
-	}
-
-	/* Hero */
-	.locs-hero {
-		position: relative;
-		min-height: 400px;
-		display: flex;
-		align-items: flex-end;
-		padding: 90px 0 44px 0;
-		overflow: hidden;
-		background: #08090a;
-		border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-	}
-	.locs-hero__media {
-		position: absolute;
-		inset: 0;
-		z-index: 0;
-		overflow: hidden;
-	}
-	.locs-hero__img {
-		width: 100%;
-		height: 100%;
-		object-fit: cover;
-		object-position: center 38%;
-		filter: brightness(0.65) contrast(1.08);
-		transform: scale(1.02);
-	}
-	.locs-hero__overlay {
-		position: absolute;
-		inset: 0;
-		background: 
-			linear-gradient(180deg, rgba(8, 9, 10, 0.4) 0%, rgba(8, 9, 10, 0.82) 75%, #08090a 100%),
-			linear-gradient(90deg, rgba(8, 9, 10, 0.92) 0%, rgba(8, 9, 10, 0.52) 55%, rgba(8, 9, 10, 0.8) 100%);
-	}
-	.locs-hero__inner {
-		position: relative;
-		z-index: 1;
-		width: 100%;
-	}
-	.locs-hero__content {
-		max-width: 840px;
-	}
-	.locs-eyebrow {
-		display: inline-block;
-		font-size: 11px;
-		font-weight: 600;
-		letter-spacing: 0.2em;
-		color: rgba(255, 255, 255, 0.5);
-		margin-bottom: 12px;
-	}
-	.locs-hero__title {
-		font-size: clamp(2.0rem, 1.6rem + 1.8vw, 3.2rem);
-		font-weight: 400;
-		line-height: 1.3;
-		letter-spacing: -0.02em;
-		margin: 0 0 14px 0;
-		color: #ffffff;
-		text-wrap: balance;
-		word-break: auto-phrase;
-	}
-	.heading-phrase {
+	}	.heading-phrase {
 		display: inline-block;
 		white-space: nowrap;
 	}
@@ -1641,13 +1524,6 @@ const locationsJsonLd = [
 			word-break: auto-phrase;
 		}
 	}
-	.locs-hero__lead {
-		font-size: clamp(0.9rem, 0.85rem + 0.2vw, 1.05rem);
-		line-height: 1.8;
-		color: rgba(255, 255, 255, 0.7);
-		margin: 0;
-	}
-
 	/* ==============================================================
 	   マップセクション（最上部設置）
 	   ============================================================== */
@@ -1790,7 +1666,7 @@ const locationsJsonLd = [
 		width: 38px;
 		height: 38px;
 		border-radius: 50%;
-		background: #000000;
+		background: var(--nicole-logo-plate);
 		border: 2px solid #ffffff;
 		box-shadow: var(--shadow-overlay);
 		display: flex;
@@ -2048,33 +1924,6 @@ const locationsJsonLd = [
 		gap: 6px;
 		flex: 1;
 	}
-
-	/* ブランド ＆ サービス機能ボタン（スタイル統一） */
-	.locs-filter-btn,
-	.locs-pill-btn {
-		background: var(--nicole-surface);
-		border: 1px solid var(--nicole-border);
-		color: var(--nicole-secondary);
-		padding: 6px 12px;
-		font-size: 12px;
-		font-weight: 500;
-		border-radius: var(--radius-action, 9999px);
-		cursor: pointer;
-		transition: all 0.2s ease;
-		white-space: nowrap;
-	}
-	.locs-filter-btn:hover,
-	.locs-pill-btn:hover {
-		border-color: var(--nicole-border-hover);
-		color: var(--nicole-text);
-	}
-	.locs-filter-btn.is-active,
-	.locs-pill-btn.is-active {
-		background: var(--nicole-fill);
-		border-color: var(--nicole-border-hover);
-		color: var(--nicole-text);
-		font-weight: 600;
-	}
 	.locs-filter-count {
 		font-size: 11px;
 		opacity: 0.75;
@@ -2174,7 +2023,7 @@ const locationsJsonLd = [
 		width: 44px;
 		height: 44px;
 		flex-shrink: 0;
-		background: var(--nicole-surface);
+		background: var(--nicole-logo-plate);
 		border: 1px solid var(--nicole-border);
 		border-radius: 4px;
 		display: flex;
@@ -2442,11 +2291,6 @@ const locationsJsonLd = [
 		.filter-label {
 			font-size: 12px;
 			min-width: 50px;
-		}
-		.locs-filter-btn,
-		.locs-pill-btn {
-			padding: 5px 9px;
-			font-size: 11px;
 		}
 
 		/* スマホ時：NETWORK MAPの隣の文字（説明文）を綺麗に下段へ改行 */

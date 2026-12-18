@@ -1,4 +1,5 @@
 ---
+import { resolveBlockImage } from "../../utils/contentHelpers";
 // src/components/blocks/FeatureBand3ColBlock.astro
 // 全幅帯 × 3カラム写真カードブロック（写真＋見出し＋説明文、背景色ダーク/ライト選択可）
 interface Props {
@@ -9,19 +10,10 @@ interface Props {
 const props = Astro.props;
 const data = props.node || props.value || props;
 
-function resolveImg(val: any): string {
-	if (!val) return "";
-	if (typeof val === "object") return val.src || val.url || "";
-	if (typeof val === "string" && val.trim().startsWith("{")) {
-		try { return JSON.parse(val).src || ""; } catch { return ""; }
-	}
-	return String(val);
-}
-
 const isLight = data.theme === "light";
 const cards = [1, 2, 3]
 	.map((i) => ({
-		image: resolveImg(data[`card${i}_image`]),
+		image: resolveBlockImage(data[`card${i}_image`]),
 		title: data[`card${i}_title`] || "",
 		text: data[`card${i}_text`] || "",
 	}))

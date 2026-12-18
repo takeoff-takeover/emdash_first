@@ -9,6 +9,8 @@ import RichPortableText from "../../components/blocks/RichPortableText.astro";
 import { getSiteUrl } from "../../utils/siteUrl";
 import { getNoticeCategory } from "../../utils/noticeCategory";
 import { getNoticeLink, getNoticeUrl } from "../../utils/noticeLink";
+import { formatNoticeDate } from "../../utils/contentHelpers";
+import Breadcrumbs from "../../components/Breadcrumbs.astro";
 
 const siteUrl = getSiteUrl(Astro.site);
 
@@ -81,14 +83,7 @@ if (linkUrl) {
 
 const post = cmsPost;
 const title = post.data?.title || "お知らせ";
-const rawDate = post.data?.published_at || post.data?.publishedAt || post.published_at || post.data?.created_at || post.data?.createdAt || post.created_at || new Date().toISOString();
-
-function formatNoticeDate(raw: any, fallbackStr: string = "2026.10.20"): string {
-	if (!raw) return fallbackStr;
-	const d = new Date(raw);
-	if (isNaN(d.getTime())) return fallbackStr;
-	return `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, "0")}.${String(d.getDate()).padStart(2, "0")}`;
-}
+const rawDate = post.data?.published_at || post.data?.publishedAt || post.published_at || post.data?.created_at || post.data?.createdAt || post.created_at;
 
 const formattedDate = formatNoticeDate(rawDate);
 
@@ -147,8 +142,10 @@ const jsonLd = [
 		"@context": "https://schema.org",
 		"@type": "NewsArticle",
 		"headline": title,
-		"datePublished": String(rawDate),
-		"dateModified": post.data?.updated_at || String(rawDate),
+		...(rawDate && {
+			"datePublished": String(rawDate),
+			"dateModified": post.data?.updated_at || String(rawDate),
+		}),
 		"description": post.data?.excerpt || `${title} - ニコル・グループからのお知らせです。`,
 		"publisher": {
 			"@type": "Organization",
@@ -193,20 +190,12 @@ const jsonLd = [
 			<div class="news-container news-article-hero__inner">
 				<!-- パンくずナビゲーション & 編集ボタン -->
 				<div class="news-breadcrumb-row">
-					<nav class="news-breadcrumbs" aria-label="Breadcrumb">
-						<ol class="news-breadcrumbs__list">
-							<li><a href="/" class="news-breadcrumbs__link">HOME</a></li>
-							<li class="news-breadcrumbs__sep" aria-hidden="true">/</li>
-							<li><a href="/news" class="news-breadcrumbs__link">NEWS</a></li>
-							<li class="news-breadcrumbs__sep" aria-hidden="true">/</li>
-							<li aria-current="page" class="news-breadcrumbs__current">{title}</li>
-						</ol>
-					</nav>
+					<Breadcrumbs items={[{ label: "HOME", href: "/" }, { label: "お知らせ", href: "/news" }, { label: title }]} />
 				</div>
 
 				<!-- メタ行（日付・カテゴリー） -->
 				<div class="news-meta-row">
-					<time datetime={String(rawDate)} class="news-meta-date">{formattedDate}</time>
+					{formattedDate && <time datetime={String(rawDate)} class="news-meta-date">{formattedDate}</time>}
 					<span class="news-meta-cat">{category}</span>
 				</div>
 
@@ -379,41 +368,6 @@ const jsonLd = [
 		align-items: center;
 		gap: 16px;
 		margin-bottom: 24px;
-	}
-
-	.news-breadcrumbs__list {
-		display: flex;
-		align-items: center;
-		flex-wrap: wrap;
-		gap: 8px;
-		list-style: none;
-		margin: 0;
-		padding: 0;
-		font-family: var(--font-helvetica);
-		font-size: 11px;
-		letter-spacing: 0.14em;
-	}
-
-	.news-breadcrumbs__link {
-		color: rgba(255, 255, 255, 0.5);
-		text-decoration: none;
-		transition: color 0.2s ease;
-	}
-
-	.news-breadcrumbs__link:hover {
-		color: #ffffff;
-	}
-
-	.news-breadcrumbs__sep {
-		color: rgba(255, 255, 255, 0.25);
-	}
-
-	.news-breadcrumbs__current {
-		color: rgba(255, 255, 255, 0.85);
-		max-width: 380px;
-		overflow: hidden;
-		text-overflow: ellipsis;
-		white-space: nowrap;
 	}
 
 	.news-edit-btn {
@@ -1021,10 +975,6 @@ const jsonLd = [
 			flex-direction: column;
 			align-items: flex-start;
 			gap: 12px;
-		}
-
-		.news-breadcrumbs__current {
-			max-width: 200px;
 		}
 
 		.news-post-nav__inner {

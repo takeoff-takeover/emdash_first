@@ -5,6 +5,7 @@ import { decodeSlug, getEmDashEntry } from "emdash";
 import NicoleLayout from "../../layouts/NicoleLayout.astro";
 import RichPortableText from "../../components/blocks/RichPortableText.astro";
 import "../../styles/prose.css";
+import Breadcrumbs from "../../components/Breadcrumbs.astro";
 
 const slug = decodeSlug(Astro.params.slug);
 
@@ -64,13 +65,11 @@ if (!cmsPage) {
 <NicoleLayout title={cmsPage.title} description={cmsPage.excerpt || cmsPage.title}>
   <div class="cms-page-wrapper">
     <!-- パンくずリスト -->
-    <nav class="cms-page-breadcrumb" aria-label="Breadcrumb">
+    <div class="cms-page-breadcrumb">
       <div class="breadcrumb-container">
-        <a href="/">HOME</a>
-        <span class="separator">/</span>
-        <span class="current">{cmsPage.title}</span>
+        <Breadcrumbs tone="page" items={[{ label: "HOME", href: "/" }, { label: cmsPage.title }]} />
       </div>
-    </nav>
+    </div>
 
     <!-- ページヘッダー -->
     <header class="cms-page-header">
@@ -112,25 +111,6 @@ if (!cmsPage) {
       align-items: center;
       gap: 8px;
       color: var(--nicole-secondary);
-    }
-
-    .breadcrumb-container a {
-      color: var(--nicole-secondary);
-      text-decoration: none;
-      transition: color 0.2s;
-    }
-
-    .breadcrumb-container a:hover {
-      color: var(--nicole-text);
-    }
-
-    .breadcrumb-container .separator {
-      opacity: 0.4;
-    }
-
-    .breadcrumb-container .current {
-      color: var(--nicole-text);
-      font-weight: 500;
     }
 
     .cms-page-header {

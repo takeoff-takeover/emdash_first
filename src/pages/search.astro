@@ -90,7 +90,7 @@ const pageTitle = query ? `「${query}」の検索結果 | Nicole Group 公式` 
 					{rows.length > 0 ? (
 						<ul class="nicole-search-list">
 							{rows.map((row) => (
-								<li class="nicole-search-item">
+								<li class="nicole-search-item card-lift">
 									<a href={row.path} class="nicole-search-link">
 										<div class="nicole-search-item-badge">{row.collectionLabel}</div>
 										<h2 class="nicole-search-item-title">
@@ -246,13 +246,6 @@ const pageTitle = query ? `「${query}」の検索結果 | Nicole Group 公式` 
 		background: var(--nicole-surface);
 		border: 1px solid var(--nicole-border);
 		border-radius: var(--radius-card, 4px);
-		transition: all 0.2s ease;
-	}
-
-	.nicole-search-item:hover {
-		background: var(--nicole-fill);
-		border-color: var(--nicole-border-hover);
-		transform: translateY(-2px);
 	}
 
 	.nicole-search-link {

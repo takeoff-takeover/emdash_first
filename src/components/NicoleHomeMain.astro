@@ -3,12 +3,12 @@
 // ニコル・グループ公式 トップページ（洗練されたラグジュアリー・ミニマル新デザイン）
 
 import fs from "node:fs";
-import ConnectModeToggle from "./ConnectModeToggle.astro";
 import { getNoticeCategory } from "../utils/noticeCategory";
 import { getNoticeUrl, getNoticeDestLabel } from "../utils/noticeLink";
 import { DatabaseSync } from "node:sqlite";
 import { getEmDashCollection, getEmDashEntry, getTermsForEntries } from "emdash";
 import { isNoticeArticle, isESGArticle } from "../lib/magazinePolicy";
+import { resolveMediaUrl, formatNoticeDate, resolveArticleCategory } from "../utils/contentHelpers";
 
 // 閲覧数の表示フラグ（移行データなしのためデフォルト非表示）
 const SHOW_ARTICLE_VIEWS = false;
@@ -67,34 +67,6 @@ function buildYouTubeEmbedUrl(videoId: string, start?: number | null, end?: numb
 	}
 
 	return `https://www.youtube-nocookie.com/embed/${videoId}?${params.toString()}`;
-}
-
-// メディアURL解決ヘルパー（EmDash R2/ローカルストレージ key, オブジェクト, JSON文字列, 外部URLのすべてに対応）
-function resolveMediaUrl(img: unknown, fallback: string = ""): string {
-	if (!img) return fallback;
-	let target: any = img;
-	if (typeof target === "string") {
-		const trimmed = target.trim();
-		if (trimmed.startsWith("{") && trimmed.endsWith("}")) {
-			try {
-				target = JSON.parse(trimmed);
-			} catch {
-				return trimmed;
-			}
-		} else {
-			return trimmed || fallback;
-		}
-	}
-	if (typeof target === "object" && target !== null) {
-		if (typeof target.src === "string" && target.src.trim()) {
-			return target.src.trim();
-		}
-		const storageKey = target.meta?.storageKey || target.storageKey || target.id;
-		if (storageKey) {
-			return `/_emdash/api/media/file/${storageKey}`;
-		}
-	}
-	return fallback;
 }
 
 const DEFAULT_VIDEO_ID = "1Z0CddMzQBM";
@@ -266,23 +238,6 @@ if (SHOW_ARTICLE_VIEWS) {
 			}
 		}
 	} catch (e) {}
-}
-
-// 記事カテゴリー判定ヘルパー（マガジンの正規カテゴリー: Cars / People / ESG / Buyer's Guide）
-function determineArticleCategory(p: any): string {
-	const slug = (p.id || p.slug || "").toLowerCase();
-	const title = (p.data?.title || p.title || "").toLowerCase();
-
-	if (slug.includes("guide") || slug.includes("buyer") || title.includes("ガイド") || title.includes("選び") || title.includes("購入") || title.includes("比較")) {
-		return "Buyer's Guide";
-	}
-	if (isESGArticle(p) || slug.includes("clean") || title.includes("美化活動") || title.includes("クリーンアップ") || title.includes("esg") || title.includes("sdgs")) {
-		return "ESG";
-	}
-	if (title.includes("体験") || title.includes("整備") || title.includes("メカニック") || title.includes("人") || title.includes("スタッフ") || title.includes("インタビュー") || title.includes("職人")) {
-		return "People";
-	}
-	return "Cars";
 }
 
 // CMS（magazineコレクション および postsコレクション）から最新記事を取得（エラー時は安全にフォールバック）
@@ -480,7 +435,6 @@ const fallbackInsights = [
 	}
 ];
 
-
 // 両コレクションを結合して正規化・フィルタリング
 const rawCmsEntries = [...cmsMagazines, ...cmsPosts];
 const validCmsEntries = rawCmsEntries.filter(entry => {
@@ -558,14 +512,7 @@ const formattedCmsArticles = uniqueCmsArticles.map((p: any) => {
 	const assignedBrands = (brandTermsByEntry.get(entryDbId) || []).map((term: any) => term.label).filter(Boolean);
 
 	// 正規カテゴリー（Cars, People, ESG, Buyer's Guide）
-	let category = "Cars";
-	if (isESGArticle(p)) {
-		category = "ESG";
-	} else if (assignedCategories.length > 0) {
-		category = assignedCategories[0];
-	} else {
-		category = determineArticleCategory(p);
-	}
+	const category = resolveArticleCategory(p, assignedCategories);
 
 	// 正規ブランド（BMW, MINI, Rolls-Royce, Ferrari, ALPINA, ALL BRANDS）
 	const t = (p.data?.title || "").toLowerCase();
@@ -594,8 +541,7 @@ const formattedCmsArticles = uniqueCmsArticles.map((p: any) => {
 		for (let i = 0; i < s.length; i++) { h = (h << 5) - h + s.charCodeAt(i); h |= 0; }
 		viewsCount = 750 + (Math.abs(h) % 450);
 	}
-	const isCampaign = s.includes("mini-new-generation-debut-fair") || 
-		category === "Campaign" || 
+	const isCampaign = category === "Campaign" ||
 		(Array.isArray(p.data?.tags) && p.data.tags.includes("campaign"));
 	const articleUrl = isCampaign ? `/campaigns/${p.id}` : `/magazine/${p.id}/`;
 
@@ -629,13 +575,6 @@ const featuredInsights = allInsights.slice(0, 2);
 const subInsights = allInsights.slice(2, 5);
 
 // 最新インフォメーション（CMS "posts" コレクションからお知らせを取得）
-function formatNoticeDate(raw: any, fallbackStr: string = "2026.10.20"): string {
-	if (!raw) return fallbackStr;
-	const d = new Date(raw);
-	if (isNaN(d.getTime())) return fallbackStr;
-	return `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, "0")}.${String(d.getDate()).padStart(2, "0")}`;
-}
-
 let liveNewsList: any[] = [];
 if (Array.isArray(cmsPosts) && cmsPosts.length > 0) {
 	const publishedOnly = cmsPosts.filter((p: any) => p.data?.status === "published" || !p.data?.status);
@@ -825,7 +764,6 @@ const newsList = liveNewsList.length > 0 ? liveNewsList : fallbackNewsList;
 							<span class="phrase">公式Webマガジン『Nicole Connect』の最新エピソードより抜粋。</span><span class="phrase">試乗インプレッションから職人のクラフトマンシップまで。</span>
 						</p>
 					</div>
-					<ConnectModeToggle />
 				</div>
 
 				<!-- グリッドコンテナ：上段2件（大）＋下段3件（小） -->
@@ -833,7 +771,7 @@ const newsList = liveNewsList.length > 0 ? liveNewsList : fallbackNewsList;
 					<!-- 上段：大きく2つ並べる（スタッガー波形） -->
 					<div class="insights-featured-grid motion-stagger-wave">
 						{featuredInsights.map((item, idx) => (
-							<article class="insight-featured-card motion-reveal--scale" data-delay={idx * 120}>
+							<article class="insight-featured-card card-lift motion-reveal--scale" data-delay={idx * 120}>
 							<a href={item.url} class="insight-featured-card__link">
 								<div class="insight-featured-card__media">
 									<img
@@ -878,7 +816,7 @@ const newsList = liveNewsList.length > 0 ? liveNewsList : fallbackNewsList;
 				<!-- 下段：小さく3つ並べる（スタッガー波形） -->
 				<div class="insights-sub-grid motion-stagger-wave">
 					{subInsights.map((item, idx) => (
-						<article class="insight-sub-card motion-reveal--scale" data-delay={200 + idx * 80}>
+						<article class="insight-sub-card card-lift motion-reveal--scale" data-delay={200 + idx * 80}>
 							<a href={item.url} class="insight-sub-card__link">
 								<div class="insight-sub-card__media">
 									<img
@@ -2034,7 +1972,6 @@ const newsList = liveNewsList.length > 0 ? liveNewsList : fallbackNewsList;
 		}
 	}
 
-
 	.hero-scroll-indicator {
 		position: absolute;
 		bottom: 36px;
@@ -2253,15 +2190,9 @@ const newsList = liveNewsList.length > 0 ? liveNewsList : fallbackNewsList;
 		border: 1px solid var(--nicole-border);
 		border-radius: var(--radius-card, 4px);
 		overflow: hidden;
-		transition: transform 0.35s ease, border-color 0.35s ease;
 		display: flex;
 		flex-direction: column;
 		height: 100%;
-	}
-
-	.insight-featured-card:hover {
-		transform: translateY(-5px);
-		border-color: var(--nicole-border-hover);
 	}
 
 	.insight-featured-card__link {
@@ -2284,12 +2215,7 @@ const newsList = liveNewsList.length > 0 ? liveNewsList : fallbackNewsList;
 		width: 100%;
 		height: 100%;
 		object-fit: cover;
-		transition: transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
 		will-change: transform;
-	}
-
-	.insight-featured-card:hover .insight-featured-card__img {
-		transform: scale(1.05);
 	}
 
 	.insight-featured-card__overlay {
@@ -2323,11 +2249,6 @@ const newsList = liveNewsList.length > 0 ? liveNewsList : fallbackNewsList;
 		transition: color 0.3s ease;
 	}
 
-	.insight-featured-card:hover .insight-featured-card__title {
-		text-decoration: underline;
-		text-underline-offset: 4px;
-	}
-
 	.insight-featured-card__lead {
 		font-size: 13.5px;
 		line-height: 1.65;
@@ -2353,15 +2274,9 @@ const newsList = liveNewsList.length > 0 ? liveNewsList : fallbackNewsList;
 		border: 1px solid var(--nicole-border);
 		border-radius: var(--radius-card, 4px);
 		overflow: hidden;
-		transition: transform 0.35s ease, border-color 0.35s ease;
 		display: flex;
 		flex-direction: column;
 		height: 100%;
-	}
-
-	.insight-sub-card:hover {
-		transform: translateY(-5px);
-		border-color: var(--nicole-border-hover);
 	}
 
 	.insight-sub-card__link {
@@ -2384,12 +2299,7 @@ const newsList = liveNewsList.length > 0 ? liveNewsList : fallbackNewsList;
 		width: 100%;
 		height: 100%;
 		object-fit: cover;
-		transition: transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
 		will-change: transform;
-	}
-
-	.insight-sub-card:hover .insight-sub-card__img {
-		transform: scale(1.05);
 	}
 
 	.insight-sub-card__overlay {
@@ -2421,11 +2331,6 @@ const newsList = liveNewsList.length > 0 ? liveNewsList : fallbackNewsList;
 		-webkit-box-orient: vertical;
 		overflow: hidden;
 		transition: color 0.3s ease;
-	}
-
-	.insight-sub-card:hover .insight-sub-card__title {
-		text-decoration: underline;
-		text-underline-offset: 4px;
 	}
 
 	.insight-sub-card__lead {

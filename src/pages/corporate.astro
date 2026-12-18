@@ -14,7 +14,6 @@ const groupCompanies = [
 		id: "racing-japan",
 		name: "ニコル・レーシング・ジャパン合同会社",
 		role: "グループ中枢",
-		est: "1977年設立",
 		url: "/corporate/nicole-racing-japan",
 		desc: "ニコル・グループ全体の経営資源を最適化し、事業成長を支える中枢機能を担っています。経理・財務、総務、人事といった管理部門業務を集約するシェアードサービス機能に加え、グループ全体のブランド価値を高めるマーケティング戦略を立案・実行。各事業会社がお客様へのサービス提供に専念できる強固な経営支援体制を構築するとともに、グループのガバナンス強化とシナジーの最大化を推進しています。",
 		logoIndex: 0
@@ -23,7 +22,6 @@ const groupCompanies = [
 		id: "automobiles",
 		name: "ニコル・オートモビルズ合同会社",
 		role: "独国アルピナ社日本総代理店（-2025）",
-		est: "1982年設立",
 		url: "/corporate/nicole-automobiles",
 		desc: "アルピナ社日本総代理店として、これまで46年の長きに渡り8000台におよぶ名車を日本の選ばれたお客様にお届けしてまいりました。2025年12月31日アルピナ社によるBMW社へのアルピナ商標譲渡完了を経て、2026年1月1日からは、引き続き在庫車、中古車を中心にニコル世田谷、ニコル青山ショールームおよび、全国のBMW正規ディーラー・ネットワークを通じて販売とアフターサービスを提供してまいります。",
 		logoIndex: 1
@@ -32,7 +30,6 @@ const groupCompanies = [
 		id: "cars",
 		name: "ニコル・カーズ合同会社",
 		role: "BMW / MINI 正規ディーラー",
-		est: "1988年設立",
 		url: "/corporate/nicole-cars",
 		desc: "BMWならびにMINI正規ディーラーとして、東京都内にBMW新車ショールームを1拠点、神奈川エリアにBMW新車ショールームを4拠点、MINIショールームを3拠点、サービスセンター1拠点、ならびにBMW・MINI併設の認定中古車センター2箇所（BMW 2拠点・MINI 2拠点）にて活動しています。全国BMW最優秀・優秀ディーラー賞 通算23回獲得、全国唯一となるBMW最優秀ディーラー賞7度受賞、全国MINI最優秀・優秀ディーラー賞通算3度獲得。",
 		logoIndex: 4
@@ -41,7 +38,6 @@ const groupCompanies = [
 		id: "motorcars",
 		name: "Nicole MotorCars合同会社",
 		role: "ロールス・ロイス・モーター・カーズ正規ディーラー",
-		est: "2009年設立",
 		url: "/corporate/nicole-motorcars",
 		desc: "2009年に英国ロールス・ロイス・モーター・カーズより神奈川エリアの正規ディーラーとして指名を受け設立されました。横浜みなとみらいに拠点を構え、2024年には日本初となる最新CIに基づいた新ショールームをオープン。同年、「グローバル・ビスポーク・オブ・ザ・イヤー」を受賞するなど、世界最高峰のラグジュアリーブランドに相応しい実績を誇ります。限られたお客様へ、比類なき満足と歓びを提供し続けています。",
 		logoIndex: 6
@@ -50,42 +46,47 @@ const groupCompanies = [
 		id: "competizione",
 		name: "Nicole Competizione合同会社",
 		role: "フェラーリ正規ディーラー",
-		est: "2014年設立",
 		url: "/corporate/nicole-competizione",
 		desc: "イタリアが誇る至高のブランド「フェラーリ」の正規ディーラーとして、横浜を拠点に包括的なサービスを展開しています。設立10年目となる2024年に初の日本最優秀ディーラーを獲得し、2025年には2年連続となる最優秀ディーラー賞を受賞いたしました。その確かな実績と情熱をもって、フェラーリという特別な世界観とライフスタイルをお届けしながら、お客様との揺るぎない信頼関係を築いています。",
 		logoIndex: 8
 	}
 ];
 
-// 企業データ（4大指標：アイコン実測値に合わせて3,300台・22拠点に修正）
+// 企業データ（表記は公式アイコンの「約400名・3,300台+・22拠点・11名在籍（日本トップクラス）」に合わせる）
+// iconBox: アイコンの絵だけを見せる表示範囲（元データの下側には数字が入っているため）
 const corporateStats = [
 	{
+		prefix: "約",
 		num: "400",
 		unit: "名",
 		label: "社員数",
 		sub: "グループ総従業員",
-		svgIndex: 9
+		svgIndex: 9,
+		iconBox: "22.5 32.8 165 84"
 	},
 	{
 		num: "3,300",
-		unit: "台",
+		unit: "台+",
 		label: "年間販売台数",
 		sub: "新車・認定中古車",
-		svgIndex: 10
+		svgIndex: 10,
+		iconBox: "20 37 165 84"
 	},
 	{
 		num: "22",
 		unit: "拠点",
 		label: "拠点数",
 		sub: "東京・神奈川ネットワーク",
-		svgIndex: 11
+		svgIndex: 11,
+		iconBox: "22.5 24 165 84"
 	},
 	{
-		num: "No.1",
-		unit: "水準",
+		num: "11",
+		unit: "名在籍",
 		label: "BMW認定メカニック",
-		sub: "BMWマイスター多数在籍",
-		svgIndex: 12
+		sub: "日本トップクラス",
+		svgIndex: 12,
+		iconBox: "22.5 27 165 84"
 	}
 ];
 
@@ -376,16 +377,13 @@ const jsonLd = {
 
 				<div class="corp-companies-grid">
 					{groupCompanies.map((comp) => (
-						<article class="corp-company-card">
+						<article class="corp-company-card card-lift">
 							<header class="corp-company-card__header">
 								<div class="corp-company-card__logo-wrap">
 									<div class="corp-company-card__main-logo" set:html={svgs[comp.logoIndex]} />
 									<div class="corp-company-card__logo-line" aria-hidden="true" />
 								</div>
-								<div class="corp-company-card__badges">
-									<span class="corp-badge corp-badge--subtle">{comp.role}</span>
-									<span class="corp-badge corp-badge--outline">{comp.est}</span>
-								</div>
+								<p class="corp-company-card__role">{comp.role}</p>
 								<h3 class="corp-company-card__title">{comp.name}</h3>
 							</header>
 
@@ -403,7 +401,7 @@ const jsonLd = {
 			</div>
 		</section>
 
-		<!-- 5. 企業データ（丸アイコン拡大・3,300台・22拠点） -->
+		<!-- 5. 企業データ -->
 		<section id="corporatedata" class="corp-section corp-section--alt">
 			<div class="corp-container">
 				<header class="corp-section-header corp-section-header--center">
@@ -414,9 +412,10 @@ const jsonLd = {
 				<div class="corp-stats-grid">
 					{corporateStats.map((stat) => (
 						<div class="corp-stat-card">
-							<div class="corp-stat-card__badge" set:html={svgs[stat.svgIndex]} />
+							<div class="corp-stat-card__icon" aria-hidden="true" set:html={svgs[stat.svgIndex].replace(/viewBox="[^"]*"/, `viewBox="${stat.iconBox}"`)} />
 							<div class="corp-stat-card__content">
 								<div class="corp-stat-card__figure">
+									{stat.prefix && <span class="corp-stat-card__unit">{stat.prefix}</span>}
 									<span class="corp-stat-card__num">{stat.num}</span>
 									<span class="corp-stat-card__unit">{stat.unit}</span>
 								</div>
@@ -582,7 +581,7 @@ const jsonLd = {
 							</tr>
 							<tr>
 								<th scope="row">年間販売台数</th>
-								<td>約3,300台（新車・認定中古車）</td>
+								<td>3,300台以上（新車・認定中古車）</td>
 							</tr>
 							<tr>
 								<th scope="row">拠点数</th>
@@ -681,7 +680,7 @@ const jsonLd = {
 
 		background-color: var(--color-bg);
 		color: var(--color-text);
-		font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+		font-family: var(--font-body);
 		min-height: 100vh;
 		position: relative;
 		overflow-x: hidden;
@@ -1172,6 +1171,7 @@ const jsonLd = {
 	}
 
 	.corp-company-card {
+		position: relative;
 		background: var(--color-surface);
 		border: 1px solid var(--color-border);
 		border-radius: var(--radius-card, 4px);
@@ -1179,14 +1179,6 @@ const jsonLd = {
 		display: flex;
 		flex-direction: column;
 		justify-content: space-between;
-		transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-	}
-
-	.corp-company-card:hover {
-		background: var(--color-surface);
-		border-color: var(--color-border-hover);
-		transform: translateY(-3px);
-		box-shadow: var(--shadow-hover);
 	}
 
 	.corp-company-card__logo-wrap {
@@ -1223,30 +1215,12 @@ const jsonLd = {
 		width: 64px;
 	}
 
-	.corp-company-card__badges {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 8px;
-		margin-bottom: 14px;
-	}
-
-	.corp-badge {
-		display: inline-flex;
-		align-items: center;
-		padding: 4px 10px;
-		border-radius: var(--radius-meta, 0);
-		font-size: 11.5px;
+	.corp-company-card__role {
+		font-size: 12.5px;
 		font-weight: 500;
-	}
-
-	.corp-badge--subtle {
-		background: var(--color-surface);
-		color: var(--color-text);
-	}
-
-	.corp-badge--outline {
-		border: 1px solid var(--color-border);
+		line-height: 1.5;
 		color: var(--color-text-secondary);
+		margin: 0 0 6px 0;
 	}
 
 	.corp-company-card__title {
@@ -1255,6 +1229,11 @@ const jsonLd = {
 		color: var(--color-text);
 		margin: 0 0 14px 0;
 		line-height: 1.35;
+	}
+
+	/* 会社名には、共通カードの見出し下線を付けない */
+	.corp-company-card:hover .corp-company-card__title {
+		text-decoration: none;
 	}
 
 	.corp-company-card__desc {
@@ -1281,6 +1260,23 @@ const jsonLd = {
 		transition: gap 0.25s ease, color 0.25s ease;
 	}
 
+	/* リンクの押せる範囲をカード全体に広げる */
+	.corp-company-card__link::after {
+		content: "";
+		position: absolute;
+		inset: 0;
+		border-radius: var(--radius-card, 4px);
+	}
+
+	.corp-company-card__link:focus-visible {
+		outline: none;
+	}
+
+	.corp-company-card__link:focus-visible::after {
+		outline: 2px solid var(--color-text);
+		outline-offset: 2px;
+	}
+
 	.corp-company-card__link .arrow-icon {
 		width: 16px;
 		height: 16px;
@@ -1297,82 +1293,34 @@ const jsonLd = {
 	}
 
 	/* ============================================================== */
-	/* 5. 企業データ（丸アイコン大型化＆3300台・22拠点） */
+	/* 5. 企業データ（縦並びカード・PC/タブレット4列、スマホ2列） */
 	/* ============================================================== */
 	.corp-stats-grid {
 		display: grid;
-		grid-template-columns: repeat(4, 1fr);
+		grid-template-columns: repeat(4, minmax(0, 1fr));
 		gap: 20px;
-	}
-
-	@media (max-width: 1180px) {
-		.corp-stats-grid {
-			grid-template-columns: repeat(2, 1fr);
-		}
-	}
-
-	@media (max-width: 540px) {
-		.corp-stats-grid {
-			grid-template-columns: 1fr;
-			gap: 14px;
-		}
 	}
 
 	.corp-stat-card {
 		background: var(--color-surface);
 		border: 1px solid var(--color-border);
 		border-radius: var(--radius-card, 4px);
-		padding: 26px 22px;
+		padding: 28px 16px;
 		display: flex;
+		flex-direction: column;
 		align-items: center;
-		gap: 20px;
-		transition: all 0.3s ease;
+		gap: 16px;
+		text-align: center;
 	}
 
-	@media (max-width: 1380px) and (min-width: 1181px) {
-		.corp-stat-card {
-			padding: 22px 16px;
-			gap: 14px;
-		}
-	}
-
-	.corp-stat-card:hover {
-		background: var(--color-surface);
-		border-color: var(--color-border-hover);
-		transform: translateY(-2px);
-	}
-
-	/* 左側の丸アイコン：文字がはっきり読めるようサイズ拡大 */
-	.corp-stat-card__badge {
-		width: 96px;
-		height: 96px;
-		flex-shrink: 0;
-		display: flex;
-		align-items: center;
-		justify-content: center;
+	.corp-stat-card__icon {
+		width: 112px;
+		aspect-ratio: 165 / 84;
 		color: var(--color-text);
-		background: var(--color-surface);
-		border: 1px solid var(--color-border);
-		border-radius: 50%;
-		padding: 6px;
-		box-shadow: none;
 	}
 
-	@media (max-width: 1380px) and (min-width: 1181px) {
-		.corp-stat-card__badge {
-			width: 80px;
-			height: 80px;
-		}
-	}
-
-	@media (max-width: 540px) {
-		.corp-stat-card__badge {
-			width: 82px;
-			height: 82px;
-		}
-	}
-
-	.corp-stat-card__badge :global(svg) {
+	.corp-stat-card__icon :global(svg) {
+		display: block;
 		width: 100%;
 		height: 100%;
 		fill: currentColor;
@@ -1381,14 +1329,41 @@ const jsonLd = {
 	.corp-stat-card__content {
 		display: flex;
 		flex-direction: column;
+		align-items: center;
 		min-width: 0;
+	}
+
+	@media (max-width: 1024px) {
+		.corp-stats-grid {
+			gap: 14px;
+		}
+
+		.corp-stat-card {
+			padding: 24px 10px;
+		}
+	}
+
+	@media (max-width: 640px) {
+		.corp-stats-grid {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+			gap: 12px;
+		}
+
+		.corp-stat-card {
+			padding: 20px 8px;
+			gap: 12px;
+		}
+
+		.corp-stat-card__icon {
+			width: 96px;
+		}
 	}
 
 	.corp-stat-card__figure {
 		display: flex;
 		align-items: baseline;
 		gap: 4px;
-		margin-bottom: 2px;
+		margin-bottom: 8px;
 	}
 
 	.corp-stat-card__num {
@@ -1419,6 +1394,20 @@ const jsonLd = {
 		color: var(--color-text-secondary);
 		word-break: auto-phrase;
 		line-break: strict;
+	}
+
+	@media (max-width: 360px) {
+		.corp-stat-card {
+			padding-inline: 4px;
+		}
+
+		.corp-stat-card__label {
+			font-size: 12.5px;
+		}
+
+		.corp-stat-card__sub {
+			font-size: 11px;
+		}
 	}
 
 	/* ============================================================== */
@@ -1454,17 +1443,9 @@ const jsonLd = {
 		display: flex;
 		gap: 20px;
 		align-items: center;
-		transition: all 0.3s ease;
 		min-width: 0;
 		box-sizing: border-box;
 		overflow: hidden;
-	}
-
-	.corp-award-card:hover {
-		background: var(--color-surface);
-		border-color: var(--color-border-hover);
-		transform: translateY(-2px);
-		box-shadow: var(--shadow-hover);
 	}
 
 	@media (max-width: 768px) {

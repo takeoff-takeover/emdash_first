@@ -1,4 +1,6 @@
 ---
+import ConnectModeToggle from "./ConnectModeToggle.astro";
+
 // src/components/NicoleHeader.astro
 // ニコル・グループ公式 グローバルナビゲーション（シネマティック＆ミニマル・エディトリアル新デザイン）
 
@@ -40,6 +42,9 @@ const brands = [
 		desc: "跳ね馬の情熱とレーシングスピリットを横浜から体現"
 	}
 ];
+
+// 50周年特設ページは専用の配色で、昼夜の切り替えがない
+const showModeToggle = !Astro.url.pathname.startsWith("/50th");
 
 const corporateLinks = [
 	{ title: "お知らせ", desc: "最新ニュース・営業日のご案内", url: "/news" },
@@ -185,6 +190,8 @@ const corporateLinks = [
 			</ul>
 		</nav>
 
+		{showModeToggle && <div class="header-mode"><ConnectModeToggle /></div>}
+
 		<!-- モバイル・ハンバーガーボタン -->
 		<button 
 			type="button" 
@@ -297,7 +304,10 @@ const corporateLinks = [
 				<a href="/contact" class="mobile-contact-btn">
 					お問い合わせフォーム
 				</a>
-				<p class="mobile-copyright">© Nicole Group. All rights reserved.</p>
+				<div class="mobile-drawer__meta">
+					<p class="mobile-copyright">© Nicole Group. All rights reserved.</p>
+					{showModeToggle && <ConnectModeToggle />}
+				</div>
 			</div>
 		</div>
 	</div>
@@ -546,6 +556,17 @@ const corporateLinks = [
 	.desktop-nav {
 		display: flex;
 		align-items: baseline;
+		margin-inline-start: auto;
+	}
+
+	/* 昼夜の切り替え（PCはCONTACTの右。モバイルはメニューの中に置く） */
+	.header-mode {
+		display: flex;
+		align-self: center;
+		margin-inline: 10px -9px;
+		translate: 0 1.7px; /* CONTACTの中心と高さをそろえる */
+		color: #ffffff;
+		z-index: 10001;
 	}
 
 	.nav-list {
@@ -1048,24 +1069,44 @@ const corporateLinks = [
 	/* モバイル・フルスクリーンドロワー */
 	/* ============================================================== */
 	.mobile-drawer {
+		--drawer-height: 100vh;
+		/* 6項目が一画面に収まるよう、残りの高さを各項目の上下に分ける（465px＝ロゴ・文字・下部の合計） */
+		--drawer-row-padding: clamp(4px, calc((var(--drawer-height) - 465px) / 12), 18px);
 		position: fixed;
 		top: 0;
 		left: 0;
 		width: 100vw;
-		height: 100vh;
+		height: var(--drawer-height);
+		box-sizing: border-box;
 		background: rgba(6, 7, 9, 0.97);
 		backdrop-filter: blur(28px);
 		-webkit-backdrop-filter: blur(28px);
 		z-index: 9999;
 		display: flex;
 		flex-direction: column;
-		justify-content: space-between;
-		padding: 100px 28px 40px 28px;
+		padding-top: 76px; /* ロゴと×の高さ。項目はこの下だけで動き、ロゴに重ならない */
 		opacity: 0;
 		visibility: hidden;
 		pointer-events: none;
 		transition: opacity 0.4s ease, visibility 0.4s ease;
+		overflow: hidden;
+	}
+
+	/* スマホのブラウザは上下のバーで高さが変わるため、実際に見えている高さを使う */
+	@supports (height: 100dvh) {
+		.mobile-drawer {
+			--drawer-height: 100dvh;
+		}
+	}
+
+	.mobile-drawer__inner {
+		display: flex;
+		flex: 1;
+		flex-direction: column;
+		min-height: 0;
+		padding: 0 28px max(6px, env(safe-area-inset-bottom));
 		overflow-y: auto;
+		overscroll-behavior: contain;
 	}
 
 	.nicole-header.is-menu-open .mobile-drawer {
@@ -1089,7 +1130,6 @@ const corporateLinks = [
 		padding: 0;
 		display: flex;
 		flex-direction: column;
-		gap: 16px;
 	}
 
 	.mobile-accordion-toggle {
@@ -1099,7 +1139,8 @@ const corporateLinks = [
 		align-items: center;
 		background: none;
 		border: none;
-		padding: 14px 0;
+		border-radius: 0;
+		padding: var(--drawer-row-padding) 0;
 		border-bottom: 1px solid rgba(255, 255, 255, 0.1);
 		cursor: pointer;
 		text-align: left;
@@ -1117,8 +1158,8 @@ const corporateLinks = [
 		font-weight: 600;
 		letter-spacing: 0.12em;
 		color: #ffffff;
-		margin-bottom: 4px;
-		line-height: 1.2;
+		margin-bottom: 2px;
+		line-height: 1.3;
 	}
 
 	.accordion-arrow {
@@ -1237,7 +1278,7 @@ const corporateLinks = [
 	.mobile-main-link {
 		display: flex;
 		flex-direction: column;
-		padding: 14px 0;
+		padding: var(--drawer-row-padding) 0;
 		border-bottom: 1px solid rgba(255, 255, 255, 0.1);
 		text-decoration: none;
 	}
@@ -1252,23 +1293,25 @@ const corporateLinks = [
 		font-weight: 600;
 		letter-spacing: 0.12em;
 		color: #ffffff;
-		margin-bottom: 4px;
+		margin-bottom: 2px;
+		line-height: 1.3;
 	}
 
 	.mobile-main-link__50th-row {
 		display: flex;
 		align-items: center;
 		gap: 10px;
-		margin-bottom: 4px;
+		margin-bottom: 2px;
 	}
 
 	.mobile-main-link__50th-row span:last-child {
 		font-family: 'Inter', sans-serif;
-		font-size: 18px;
+		font-size: clamp(15px, 4.8vw, 18px);
 		font-weight: 600;
 		letter-spacing: 0.12em;
 		color: #ffffff;
-		line-height: 1;
+		line-height: 1.3;
+		white-space: nowrap;
 	}
 
 	.mobile-main-link__50th-pill {
@@ -1294,19 +1337,21 @@ const corporateLinks = [
 
 	.mobile-link-sub {
 		font-size: 12px;
+		line-height: 1.5;
 		color: rgba(255, 255, 255, 0.45);
 	}
 
 	.mobile-drawer__footer {
-		margin-top: 40px;
-		padding-top: 24px;
+		margin-top: auto;
+		padding-top: 14px;
 		border-top: 1px solid rgba(255, 255, 255, 0.1);
 	}
 
 	.mobile-contact-btn {
 		display: block;
 		text-align: center;
-		padding: 15px;
+		padding: 13px;
+		line-height: 1.4;
 		background: #ffffff;
 		border-radius: var(--radius-action, 9999px);
 		color: #000000;
@@ -1314,7 +1359,7 @@ const corporateLinks = [
 		font-size: 14px;
 		letter-spacing: 0.1em;
 		text-decoration: none;
-		margin-bottom: 12px;
+		margin-bottom: 6px;
 		transition: background 0.2s ease, opacity 0.2s ease;
 	}
 
@@ -1322,6 +1367,26 @@ const corporateLinks = [
 		background: #f0f0f0;
 	}
 
+
+	.mobile-drawer__meta {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 12px;
+		color: #ffffff;
+	}
+
+	/* 指で押しやすい大きさにし、絵の右端を上の項目とそろえる */
+	.mobile-drawer__meta :global(.connect-mode-toggle) {
+		inline-size: 44px;
+		block-size: 44px;
+		margin-inline-end: -12px;
+	}
+
+	.mobile-drawer__meta :global(.connect-mode-toggle svg) {
+		inline-size: 20px;
+		block-size: 20px;
+	}
 
 	.mobile-copyright {
 		font-size: 11px;
@@ -1333,14 +1398,14 @@ const corporateLinks = [
 	/* ============================================================== */
 	/* レスポンシブ切り替え */
 	/* ============================================================== */
-	@media (max-width: 1200px) {
+	@media (max-width: 1279px) {
 		.nav-list {
 			gap: 20px;
 		}
 	}
 
 	/* 横並びのロゴとメニューが収まる幅まで、ドロワーを使用する。 */
-	@media (max-width: 1152px) {
+	@media (max-width: 1190px) {
 		.header-container,
 		.nicole-header.is-scrolled .header-container {
 			padding: 16px 24px !important;
@@ -1349,6 +1414,10 @@ const corporateLinks = [
 
 		.desktop-nav {
 			display: none !important;
+		}
+
+		.header-mode {
+			display: none;
 		}
 
 		.hamburger-btn {

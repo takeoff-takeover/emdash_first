@@ -66,6 +66,14 @@
   - 評価・口コミは短時間でもキャッシュ禁止（保存できるのはプレイスIDなど一部のみ）。Places APIの内容をGoogle以外の地図と一緒に表示することは原則禁止。[規約](https://cloud.google.com/maps-platform/terms)・[Placesのポリシー](https://developers.google.com/maps/documentation/places/web-service/policies)
   - 評価・件数は月1,000件まで無料、以降1,000件20ドル。口コミ本文を含むと月1,000件まで無料、以降25ドル。地図の表示は月10,000回まで無料、以降1,000回7ドル。[料金表](https://developers.google.com/maps/billing-and-pricing/pricing)
 
+### 1-3. 閲覧数・ランキングの実数化
+
+**現状（2026-12-19）**: ランキング表示のテスト用に、記録のない記事へ計算で作った「750〜1,199 views」を入れている（トップページ・マガジン一覧・ESGページ）。記事ページのおすすめ欄にも仮の数字がある（`src/pages/magazine/[slug].astro` の `s.viewsCount || (2400 - …)`）。
+
+- [ ] サイト内の閲覧数をリアルタイムの実数で表示する（`article_views` テーブルと `/api/views`）。
+- [ ] GA4と1日1回連携し、閲覧数とランキングを見直す。
+- [ ] **公開前に、テスト用の仮の数字をすべて外す。** `article_views` に入っているテスト用の数値も実数に置き換える。
+
 ### 2. 50周年フォトコンテスト（自宅作業の再開点）
 
 - [ ] **新規応募のテーマタイトル・Instagramユーザー名・投稿文の冒頭1〜2行を、受付台帳から写真カードへ自動反映する。**

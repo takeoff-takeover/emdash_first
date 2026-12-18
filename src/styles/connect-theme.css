@@ -5,6 +5,7 @@
 	--nicole-secondary: #b8b8bf;
 	--nicole-border: #303036;
 	--nicole-fill: #1d1d23;
+	--nicole-logo-plate: #33333a; /* 白いブランドロゴを載せる台座（昼夜共通） */
 	--nicole-red-outline-fill: #14151a;
 	--nicole-red-outline-text: #fff;
 	--nicole-red-outline-border: var(--color-accent-red-bright);
@@ -76,12 +77,6 @@
 	box-shadow: var(--shadow-overlay);
 }
 
-.connect-mode-row {
-	display: flex;
-	justify-content: flex-end;
-	margin-bottom: var(--spacing-4);
-}
-
 /* テーマ切り替えの描画では、文字色と背景色を同時に更新する。 */
 [data-connect-switching] *,
 [data-connect-switching] *::before,
@@ -96,30 +91,19 @@ html[data-connect-theme] #content[data-connect-theme] #primary {
 	color: var(--nicole-text);
 }
 
-.site-color-mode-row {
-	display: flex;
-	justify-content: center;
-	padding: var(--spacing-4);
-}
-
 /* 無彩色のボタンとバッジは、背景と文字をセットで切り替える。 */
 html[data-connect-theme] :is(
-	.corp-badge--subtle,
-	.corp-badge--outline,
 	.form-badge--optional,
 	.cmp-badge--brand,
 	.cmp-badge--cat,
 	.nicole-search-item-badge,
 	.nicole-archive-badge,
-	.cmp-filter-btn:not(.is-active),
-	.cmp-pill-btn:not(.is-active),
-	.locs-pill-btn:not(.is-active),
 	.locs-map-toggle-btn,
 	.cmp-btn-cta--outline,
 	.locs-btn-large--outline,
 	.loc-btn--detail:not(.is-disabled),
 	.nicole-search-btn-outline,
-	.btn-esg-more
+	.btn-load-more
 ):not([style]) {
 	background: var(--nicole-fill);
 	border-color: var(--nicole-border-hover);
@@ -127,19 +111,128 @@ html[data-connect-theme] :is(
 }
 
 html[data-connect-theme] :is(
-	.cmp-filter-btn:not(.is-active),
-	.cmp-pill-btn:not(.is-active),
-	.locs-pill-btn:not(.is-active),
 	.locs-map-toggle-btn,
 	.cmp-btn-cta--outline,
 	.locs-btn-large--outline,
 	.loc-btn--detail:not(.is-disabled),
 	.nicole-search-btn-outline,
-	.btn-esg-more
+	.btn-load-more
 ):not([style]):is(:hover, :focus-visible) {
 	background: var(--nicole-surface);
 	border-color: var(--nicole-border-hover);
 	color: var(--nicole-text);
+}
+
+/* 一覧の続きを開く「もっと見る」ボタン。色は上のグレーボタンと共通。 */
+.btn-load-more {
+	display: inline-flex;
+	align-items: center;
+	gap: 10px;
+	padding: 12px 34px;
+	border: 1px solid;
+	border-radius: var(--radius-action);
+	font-family: var(--font-body);
+	font-size: 13.5px;
+	font-weight: 600;
+	cursor: pointer;
+	user-select: none;
+	transition: background-color 0.25s ease, transform 0.25s ease;
+}
+
+.btn-load-more:hover {
+	transform: translateY(-2px);
+}
+
+.btn-load-more__icon {
+	width: 15px;
+	height: 15px;
+	transition: transform 0.25s ease;
+}
+
+/* 押せるカード（記事・キャンペーン）の共通の動き。カードごとにホバーを作らない。
+   登場アニメーションの transform と重ならないよう、浮く動きは translate で付ける。 */
+html .card-lift {
+	transition:
+		opacity 0.75s cubic-bezier(0.16, 1, 0.3, 1),
+		transform 0.75s cubic-bezier(0.16, 1, 0.3, 1),
+		translate 0.3s ease,
+		border-color 0.3s ease,
+		box-shadow 0.3s ease;
+}
+
+html .card-lift:hover {
+	translate: 0 -3px;
+	border-color: var(--nicole-border-hover);
+	box-shadow: var(--shadow-hover);
+	transition-delay: 0s !important;
+}
+
+html .card-lift img {
+	transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+html .card-lift:hover img {
+	transform: scale(1.05);
+}
+
+html .card-lift:hover :is(h2, h3) {
+	text-decoration: underline;
+	text-underline-offset: 0.18em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	html .card-lift,
+	html .card-lift img {
+		transition: none;
+	}
+
+	html .card-lift:hover,
+	html .card-lift:hover img {
+		translate: none;
+		transform: none;
+	}
+}
+
+/* 一覧ページの絞り込みボタン。選択中は昼が黒、ナイトが白。 */
+.filter-chip {
+	flex-shrink: 0;
+	padding: 6px 14px;
+	border: 1px solid var(--nicole-border);
+	border-radius: var(--radius-action, 9999px);
+	background: var(--nicole-surface);
+	color: var(--nicole-secondary);
+	font-family: var(--font-body);
+	font-size: 12px;
+	font-weight: 600;
+	line-height: 1.5;
+	letter-spacing: 0.04em;
+	white-space: nowrap;
+	cursor: pointer;
+	transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.filter-chip:hover {
+	border-color: var(--nicole-border-hover);
+	background: var(--nicole-fill);
+	color: var(--nicole-text);
+}
+
+.filter-chip.is-active {
+	border-color: var(--nicole-text);
+	background: var(--nicole-text);
+	color: var(--nicole-background);
+}
+
+.filter-chip:focus-visible {
+	outline: 2px solid var(--nicole-text);
+	outline-offset: 2px;
+}
+
+@media (max-width: 768px) {
+	.filter-chip {
+		padding: 5px 12px;
+		font-size: 11.5px;
+	}
 }
 
 [data-connect-theme][data-connect-mode] .cms-cta-btn--secondary:not(.cms-bg-band:not([data-connect-day-band]) *, [style]) {
@@ -199,14 +292,19 @@ html[data-connect-mode="light"] :is(.btn-dept-call .act-icon, .btn-sidebar-tel .
 }
 
 /* ブランドロゴは白い図柄なので、昼も暗い台座に載せて元の色のまま見せる。 */
-html[data-connect-mode="light"] :is(.feat-brand-logo, .dealer-brand-logo, .hub-brand-logo, .sidebar-related-hub__logo, .loc-slim-row__brand) {
-	background: #171717;
+html[data-connect-mode="light"] :is(.dealer-brand-logo, .hub-brand-logo, .sidebar-related-hub__logo, .loc-slim-row__brand) {
+	background: var(--nicole-logo-plate);
 	border-radius: var(--radius-card);
 }
 
-html[data-connect-mode="light"] :is(.feat-brand-logo, .dealer-brand-logo, .hub-brand-logo, .sidebar-related-hub__logo) {
+html[data-connect-mode="light"] :is(.dealer-brand-logo, .hub-brand-logo, .sidebar-related-hub__logo) {
 	box-sizing: content-box;
 	padding: 3px;
+}
+
+/* ロールス・ロイスのロゴは縦長で他より大きく見えるため、一覧と地図では90%にする。 */
+:is(.loc-slim-row__logo, .map-pin__logo)[src*="rolls-royce"] {
+	scale: 0.9;
 }
 
 /* ページの下地。トップページと50周年特設ページは専用の背景を使うため対象外。 */

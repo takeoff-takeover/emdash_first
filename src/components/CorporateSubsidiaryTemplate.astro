@@ -19,6 +19,7 @@ import {
 	type GalleryItem,
 } from "../data/corporateSubsidiaries";
 import "../styles/corporate.css";
+import { resolveArticleCategory } from "../utils/contentHelpers";
 
 export interface Props {
 	slug: SubsidiarySlug;
@@ -372,36 +373,6 @@ const resolvedAwards =
 		: config.awardsList || [];
 
 // 5. 記事カテゴリー判定ヘルパー（マガジン「Nicole Connect」と完全共通）
-function determineArticleCategory(p: any): string {
-	const s = (p.slug || p.id || "").toLowerCase();
-	const t = (p.title || p.data?.title || "").toLowerCase();
-	const topic = (p.topic || "").toLowerCase();
-
-	if (s.includes("campaign") || s.includes("fair") || s.includes("debut") || t.includes("フェア") || t.includes("キャンペーン")) {
-		return "Campaign";
-	}
-	if (s.includes("guide") || s.includes("buyer") || t.includes("ガイド") || t.includes("選び方") || t.includes("購入") || topic === "guide") {
-		return "Buyer's Guide";
-	}
-	const esgKeywords = [
-		"tamagawa", "cleanup", "japanesenight", "inspire_hub", "traffic-safety",
-		"food-for-community", "sustainable", "emergency", "kids-mechanic", "haruhinofes",
-		"norimonofes", "sdgs", "summerconference", "esg", "美化活動", "クリーンアップ", "交通安全", "防災", "寄付",
-	];
-	if (esgKeywords.some((kw) => s.includes(kw) || t.includes(kw)) || topic.includes("esg") || topic.includes("sdgs")) {
-		return "ESG";
-	}
-	const peopleKeywords = [
-		"people", "interview", "staff", "mechanic", "craft", "職人", "社員", "インタビュー",
-		"ストーリー", "story", "マイスター", "junior_high", "work-experience", "international-employee",
-		"fire-department", "mochitsuki", "餅つき", "交流会", "感謝状", "職場体験", "alpina-heritage", "rolls-royce-bespoke",
-	];
-	if (peopleKeywords.some((kw) => s.includes(kw) || t.includes(kw)) || topic === "people") {
-		return "People";
-	}
-	return "Cars";
-}
-
 // マガジンコレクションから関連最新記事4件を動的取得
 let relatedArticles: Array<{
 	title: string;
@@ -510,8 +481,7 @@ try {
 			}
 
 			const assignedCategories = (categoryTermsByEntry.get(entryDbId) || []).map((term: any) => term.label).filter(Boolean);
-			const inferredCat = determineArticleCategory({ slug: artSlug, title, topic: entry.data?.topic || entry.topic });
-			const category = assignedCategories.length > 0 ? assignedCategories[0] : inferredCat;
+			const category = resolveArticleCategory({ slug: artSlug, title, topic: entry.data?.topic || entry.topic }, assignedCategories);
 
 			const brand =
 				slug === "nicole-cars"
@@ -525,7 +495,7 @@ try {
 				date: dateStr,
 				category,
 				brand,
-				url: `/magazine/${artSlug}/`,
+				url: category === "Campaign" ? `/campaigns/${artSlug}` : `/magazine/${artSlug}/`,
 				img: imgPath,
 			};
 		});

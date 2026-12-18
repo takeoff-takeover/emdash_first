@@ -4,7 +4,6 @@
 if (!import.meta.env.DEV) {
 	return new Response(null, { status: 404 });
 }
-import ConnectModeToggle from "../../components/ConnectModeToggle.astro";
 import NicoleLayout from "../../layouts/NicoleLayout.astro";
 
 const demoStories = [
@@ -39,7 +38,6 @@ const demoStories = [
 		<!-- ページヘッダー -->
 		<section class="sample-intro">
 			<div class="sample-container">
-				<div class="connect-mode-row"><ConnectModeToggle /></div>
 				<span class="sample-tag">MOTION SHOWCASE & PROTOTYPE</span>
 				<h1 class="sample-title">LATEST STORIES モーション演出 比較サンプル</h1>
 				<p class="sample-lead">
@@ -355,7 +353,7 @@ const demoStories = [
 	.sample-page {
 		background-color: var(--nicole-background);
 		color: var(--nicole-text);
-		font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", sans-serif;
+		font-family: var(--font-body);
 		min-height: 100vh;
 		padding-top: 100px;
 	}

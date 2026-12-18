@@ -679,7 +679,6 @@ body:has(.corporate-magazine-main) .ast-container {
 		background: var(--corp-surface);
 		border: 1px solid var(--corp-border);
 		border-radius: var(--radius-card, 4px);
-		transition: all 0.3s ease;
 		min-width: 0;
 		box-sizing: border-box;
 	}
@@ -689,12 +688,6 @@ body:has(.corporate-magazine-main) .ast-container {
 		align-items: center;
 		gap: 24px;
 		padding: 28px 26px;
-	}
-
-	.corp-awards-grid .corp-award-card:hover {
-		background: var(--corp-surface);
-		border-color: var(--corp-border-hover);
-		transform: translateY(-2px);
 	}
 
 	@media (max-width: 768px) {
@@ -1256,13 +1249,6 @@ body:has(.corporate-magazine-main) .ast-container {
 		overflow: hidden;
 		display: flex;
 		flex-direction: column;
-		transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-	}
-
-	.corp-loc-card:hover {
-		transform: translateY(-3px);
-		border-color: var(--corp-border-hover);
-		background: var(--corp-surface);
 	}
 
 	.corp-loc-card__media {
@@ -1277,11 +1263,6 @@ body:has(.corporate-magazine-main) .ast-container {
 		height: 100%;
 		object-fit: cover;
 		display: block;
-		transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
-	}
-
-	.corp-loc-card:hover .corp-loc-card__img {
-		transform: scale(1.05);
 	}
 
 	.corp-loc-card__badge {
@@ -1511,12 +1492,6 @@ body:has(.corporate-magazine-main) .ast-container {
 	padding: 32px;
 	display: flex;
 	flex-direction: column;
-	transition: border-color 0.3s ease, transform 0.25s ease;
-}
-
-.corp-function-card:hover {
-	border-color: var(--corp-border-hover);
-	transform: translateY(-2px);
 }
 
 .corp-function-card__header {

@@ -4,6 +4,7 @@
 import NicoleLayout from "../layouts/NicoleLayout.astro";
 import { getEmDashCollection, getTermsForEntries } from "emdash";
 import { getSiteUrl } from "../utils/siteUrl";
+import PageHero from "../components/PageHero.astro";
 
 const siteUrl = getSiteUrl(Astro.site);
 
@@ -95,35 +96,18 @@ const campaignsJsonLd = [
 >
 	<main class="cmp-page">
 		<!-- 1. Hero Showcase -->
-		<section class="cmp-hero">
-			<div class="cmp-hero__media">
-				<img 
-					src="/uploads/2026/02/DSC2293-scaled.avif" 
-					alt="Nicole Group Campaigns" 
-					class="cmp-hero__img" 
-					loading="eager" 
-				/>
-				<div class="cmp-hero__overlay"></div>
-			</div>
-			<div class="cmp-container cmp-hero__inner">
-				<nav class="cmp-breadcrumbs" aria-label="Breadcrumb">
-					<ol class="cmp-breadcrumbs__list">
-						<li><a href="/">HOME</a></li>
-						<li class="cmp-breadcrumbs__sep">/</li>
-						<li aria-current="page">CAMPAIGNS</li>
-					</ol>
-				</nav>
-				<div class="cmp-hero__content">
-					<h1 class="cmp-hero__title">
-						<span class="heading-phrase">特別な体験をお届けする、</span><br />
-						<span class="heading-phrase">最新キャンペーン情報。</span>
-					</h1>
-					<p class="cmp-hero__lead">
-						新車特別低金利ローン、特選認定中古車フェア、正規ファクトリーによる特別整備プログラムなど、Nicole Group各ブランドの最新オファーをご案内します。
-					</p>
-				</div>
-			</div>
-		</section>
+		<PageHero
+			size="compact"
+			imageSrc="/uploads/2026/02/DSC2293-scaled.avif"
+			imageDecorative={true}
+			breadcrumbs={[{ label: "HOME", href: "/" }, { label: "キャンペーン" }]}
+			subtitle="新車特別低金利ローン、特選認定中古車フェア、正規ファクトリーによる特別整備プログラムなど、ニコル・グループ各ブランドの最新オファーをご案内します。"
+		>
+			<Fragment slot="title">
+				<span class="heading-phrase">特別な体験をお届けする、</span><br />
+				<span class="heading-phrase">最新キャンペーン情報。</span>
+			</Fragment>
+		</PageHero>
 
 		<!-- 2. ブランド ＆ 種別 フィルターバー -->
 		<section class="cmp-filter-section">
@@ -133,12 +117,12 @@ const campaignsJsonLd = [
 					<div class="cmp-filter-row">
 						<span class="cmp-filter-label">BRAND</span>
 						<div class="cmp-filter-group" id="brand-filters">
-							<button type="button" class="cmp-filter-btn is-active" data-brand="all">すべて</button>
-							<button type="button" class="cmp-filter-btn" data-brand="BMW">BMW</button>
-							<button type="button" class="cmp-filter-btn" data-brand="MINI">MINI</button>
-							<button type="button" class="cmp-filter-btn" data-brand="Rolls-Royce">Rolls-Royce</button>
-							<button type="button" class="cmp-filter-btn" data-brand="Ferrari">Ferrari</button>
-							<button type="button" class="cmp-filter-btn" data-brand="ALPINA">ALPINA</button>
+							<button type="button" class="cmp-filter-btn filter-chip is-active" data-brand="all">すべて</button>
+							<button type="button" class="cmp-filter-btn filter-chip" data-brand="BMW">BMW</button>
+							<button type="button" class="cmp-filter-btn filter-chip" data-brand="MINI">MINI</button>
+							<button type="button" class="cmp-filter-btn filter-chip" data-brand="Rolls-Royce">Rolls-Royce</button>
+							<button type="button" class="cmp-filter-btn filter-chip" data-brand="Ferrari">Ferrari</button>
+							<button type="button" class="cmp-filter-btn filter-chip" data-brand="ALPINA">ALPINA</button>
 						</div>
 					</div>
 
@@ -146,10 +130,10 @@ const campaignsJsonLd = [
 					<div class="cmp-filter-row">
 						<span class="cmp-filter-label">CATEGORY</span>
 						<div class="cmp-filter-group" id="category-filters">
-							<button type="button" class="cmp-pill-btn is-active" data-cat="all">すべて</button>
-							<button type="button" class="cmp-pill-btn" data-cat="新車">新車フェア</button>
-							<button type="button" class="cmp-pill-btn" data-cat="認定中古車">認定中古車</button>
-							<button type="button" class="cmp-pill-btn" data-cat="サービス">サービス・車検</button>
+							<button type="button" class="cmp-pill-btn filter-chip is-active" data-cat="all">すべて</button>
+							<button type="button" class="cmp-pill-btn filter-chip" data-cat="新車">新車フェア</button>
+							<button type="button" class="cmp-pill-btn filter-chip" data-cat="認定中古車">認定中古車</button>
+							<button type="button" class="cmp-pill-btn filter-chip" data-cat="サービス">サービス・車検</button>
 						</div>
 					</div>
 				</div>
@@ -165,7 +149,7 @@ const campaignsJsonLd = [
 
 						return (
 							<article 
-								class="cmp-card" 
+								class="cmp-card card-lift"
 								data-brand={item.brand} 
 								data-category={item.category}
 							>
@@ -324,82 +308,6 @@ const campaignsJsonLd = [
 		box-sizing: border-box;
 	}
 
-	/* 1. Hero Showcase */
-	.cmp-hero {
-		position: relative;
-		min-height: 380px;
-		display: flex;
-		align-items: flex-end;
-		padding: 100px 0 48px;
-		overflow: hidden;
-		border-bottom: 1px solid rgba(255, 255, 255, 0.12);
-	}
-	.cmp-hero__media {
-		position: absolute;
-		inset: 0;
-		z-index: 0;
-	}
-	.cmp-hero__img {
-		width: 100%;
-		height: 100%;
-		object-fit: cover;
-		filter: brightness(0.35) contrast(1.15) grayscale(0.2);
-	}
-	.cmp-hero__overlay {
-		position: absolute;
-		inset: 0;
-		background: linear-gradient(180deg, rgba(0,0,0,0.5) 0%, rgba(0,0,0,0.85) 100%);
-	}
-	.cmp-hero__inner {
-		position: relative;
-		z-index: 1;
-	}
-	.cmp-breadcrumbs__list {
-		display: flex;
-		align-items: center;
-		gap: 8px;
-		list-style: none;
-		margin: 0 0 20px 0;
-		padding: 0;
-		font-size: 11px;
-		letter-spacing: 0.12em;
-		color: rgba(255, 255, 255, 0.45);
-	}
-	.cmp-breadcrumbs__list a {
-		color: rgba(255, 255, 255, 0.7);
-		text-decoration: none;
-		transition: color 0.2s ease;
-	}
-	.cmp-breadcrumbs__list a:hover {
-		color: #ffffff;
-	}
-	.cmp-breadcrumbs__sep {
-		opacity: 0.3;
-	}
-	.cmp-eyebrow {
-		display: inline-block;
-		font-size: 11px;
-		font-weight: 700;
-		letter-spacing: 0.22em;
-		color: rgba(255, 255, 255, 0.7);
-		margin-bottom: 12px;
-	}
-	.cmp-hero__title {
-		font-size: 38px;
-		font-weight: 700;
-		line-height: 1.25;
-		letter-spacing: -0.02em;
-		margin: 0 0 16px 0;
-		color: #ffffff;
-	}
-	.cmp-hero__lead {
-		font-size: 14px;
-		line-height: 1.8;
-		color: rgba(255, 255, 255, 0.7);
-		max-width: 680px;
-		margin: 0;
-	}
-
 	/* 2. フィルターバー */
 	.cmp-filter-section {
 		padding: 24px 0 16px;
@@ -430,48 +338,6 @@ const campaignsJsonLd = [
 		gap: 8px;
 		flex-wrap: wrap;
 	}
-	.cmp-filter-btn {
-		background: var(--nicole-surface);
-		border: 1px solid var(--nicole-border);
-		color: var(--nicole-text);
-		font-size: 12px;
-		font-weight: 600;
-		padding: 6px 16px;
-		border-radius: var(--radius-action, 9999px);
-		cursor: pointer;
-		transition: all 0.2s ease;
-	}
-	.cmp-filter-btn:hover {
-		background: var(--nicole-fill);
-		border-color: var(--nicole-border-hover);
-		color: var(--nicole-text);
-	}
-	.cmp-filter-btn.is-active {
-		background: var(--nicole-text);
-		border-color: var(--nicole-text);
-		color: var(--nicole-background);
-	}
-
-	.cmp-pill-btn {
-		background: transparent;
-		border: 1px solid var(--nicole-border);
-		color: var(--nicole-secondary);
-		font-size: 11px;
-		font-weight: 500;
-		padding: 4px 12px;
-		border-radius: 9999px;
-		cursor: pointer;
-		transition: all 0.2s ease;
-	}
-	.cmp-pill-btn:hover {
-		border-color: var(--nicole-border-hover);
-		color: var(--nicole-text);
-	}
-	.cmp-pill-btn.is-active {
-		background: var(--nicole-fill);
-		border-color: var(--nicole-text);
-		color: var(--nicole-text);
-	}
 
 	/* 3. カードグリッド */
 	.cmp-grid-section {
@@ -492,14 +358,7 @@ const campaignsJsonLd = [
 		overflow: hidden;
 		display: flex;
 		flex-direction: column;
-		transition: all 0.25s ease;
 		cursor: pointer;
-	}
-	.cmp-card:hover {
-		background: var(--nicole-fill);
-		border-color: var(--nicole-border-hover);
-		transform: translateY(-3px);
-		box-shadow: var(--shadow-hover);
 	}
 	.cmp-card__hitbox {
 		position: absolute;
@@ -511,7 +370,7 @@ const campaignsJsonLd = [
 	.cmp-card__thumb-wrap {
 		position: relative;
 		width: 100%;
-		aspect-ratio: 16 / 9;
+		aspect-ratio: 16 / 10;
 		overflow: hidden;
 		background: var(--nicole-fill);
 	}
@@ -519,10 +378,6 @@ const campaignsJsonLd = [
 		width: 100%;
 		height: 100%;
 		object-fit: cover;
-		transition: transform 0.4s ease;
-	}
-	.cmp-card:hover .cmp-card__img {
-		transform: scale(1.04);
 	}
 	.cmp-card__tags-floating {
 		position: absolute;
@@ -717,13 +572,6 @@ const campaignsJsonLd = [
 		.cmp-container {
 			padding: 0 20px;
 		}
-		.cmp-hero {
-			padding: 80px 0 36px;
-			min-height: 300px;
-		}
-		.cmp-hero__title {
-			font-size: 26px;
-		}
 		.cmp-cta__title {
 			font-size: 20px;
 		}
@@ -740,10 +588,6 @@ const campaignsJsonLd = [
 		.cmp-filter-label {
 			min-width: 60px;
 			font-size: 10px;
-		}
-		.cmp-filter-btn {
-			padding: 5px 12px;
-			font-size: 11px;
 		}
 	}
 </style>
